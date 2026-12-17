@@ -73,28 +73,6 @@
             margin-top: 2px;
         }
 
-        .sync-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            margin-top: 8px;
-            padding: 4px 10px;
-            border-radius: 999px;
-            background: #ecfdf5;
-            border: 1px solid #a7f3d0;
-            color: #065f46;
-            font-size: 11.5px;
-            font-weight: 700;
-        }
-
-        .sync-dot {
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            background: #10b981;
-            transition: transform 0.15s ease;
-        }
-
         .header-actions {
             display: flex;
             flex-wrap: wrap;
@@ -750,20 +728,16 @@
         <div class="page-title">
             <h2>REAL TIME DMS PT MAJAU INTI JAYA</h2>
             <p>Log Activity Upload Excel, Monitoring Unit Kalender Harian & Arsip Data — Terhubung Master Data RIC</p>
-            <div class="sync-pill" id="syncStatusPill">
-                <span class="sync-dot"></span>
-                <span id="syncStatusText">Real Sync 0.1s Aktif • Terhubung Cloud MASTER</span>
-            </div>
         </div>
 
         <div class="header-actions">
-            <button type="button" onclick="refreshAllData()" class="btn-outline">
+            <button onclick="refreshAllData()" class="btn-outline">
                 <i class="fa-solid fa-rotate"></i> Refresh
             </button>
-            <button type="button" onclick="openVendorChoicePopup('template')" class="btn-outline">
+            <button onclick="openVendorChoicePopup('template')" class="btn-outline">
                 <i class="fa-solid fa-file-arrow-down"></i> Template Excel
             </button>
-            <button type="button" onclick="openVendorChoicePopup('upload')" class="btn-grad">
+            <button onclick="openVendorChoicePopup('upload')" class="btn-grad">
                 <i class="fa-solid fa-file-excel"></i> Input / Upload Log Activity
             </button>
         </div>
@@ -810,13 +784,13 @@
 
     <!-- NAVIGASI 3 SUB MENU -->
     <div class="sub-nav">
-        <button type="button" class="sub-tab active" id="tabBtn-log" onclick="switchSubMenu('log')">
+        <button class="sub-tab active" id="tabBtn-log" onclick="switchSubMenu('log')">
             <i class="fa-solid fa-clock-rotate-left"></i> Sub Menu 1 : Log Activity
         </button>
-        <button type="button" class="sub-tab" id="tabBtn-monitoring" onclick="switchSubMenu('monitoring')">
+        <button class="sub-tab" id="tabBtn-monitoring" onclick="switchSubMenu('monitoring')">
             <i class="fa-solid fa-calendar-check"></i> Sub Menu 2 : Monitoring Unit
         </button>
-        <button type="button" class="sub-tab" id="tabBtn-arsip" onclick="switchSubMenu('arsip')">
+        <button class="sub-tab" id="tabBtn-arsip" onclick="switchSubMenu('arsip')">
             <i class="fa-solid fa-box-archive"></i> Sub Menu 3 : Arsip Data
         </button>
     </div>
@@ -838,10 +812,10 @@
             <select id="logFilterPengawas" onchange="renderLogActivity()" class="filter-select-box">
                 <option value="all">Semua Pengawas</option>
             </select>
-            <button type="button" onclick="resetLogFilter()" class="btn-tool">
+            <button onclick="resetLogFilter()" class="btn-tool">
                 <i class="fa-solid fa-filter-circle-xmark"></i> Reset Filter
             </button>
-            <button type="button" onclick="openVendorChoicePopup('upload')" class="btn-grad" style="padding:8px 14px; font-size:12px;">
+            <button onclick="openVendorChoicePopup('upload')" class="btn-grad" style="padding:8px 14px; font-size:12px;">
                 <i class="fa-solid fa-plus"></i> Pop-up Upload Excel
             </button>
             <div class="counter-box">
@@ -904,10 +878,10 @@
                 <option value="IGNITION OFF">IGNITION OFF</option>
                 <option value="LOST VISIBILITY">LOST VISIBILITY</option>
             </select>
-            <button type="button" onclick="resetMonitoringFilter()" class="btn-tool">
+            <button onclick="resetMonitoringFilter()" class="btn-tool">
                 <i class="fa-solid fa-filter-circle-xmark"></i> Reset Filter
             </button>
-            <button type="button" onclick="exportMonitoringExcel()" class="btn-tool">
+            <button onclick="exportMonitoringExcel()" class="btn-tool">
                 <i class="fa-solid fa-file-excel" style="color:#059669;"></i> Export Matrix Excel
             </button>
             <div class="counter-box">
@@ -963,13 +937,13 @@
             <select id="arsipFilterPengawas" onchange="renderArsipData()" class="filter-select-box">
                 <option value="all">Semua Pengawas</option>
             </select>
-            <button type="button" onclick="resetArsipFilter()" class="btn-tool">
+            <button onclick="resetArsipFilter()" class="btn-tool">
                 <i class="fa-solid fa-filter-circle-xmark"></i> Reset Filter
             </button>
-            <button type="button" onclick="exportArsipExcel()" class="btn-tool">
+            <button onclick="exportArsipExcel()" class="btn-tool">
                 <i class="fa-solid fa-file-excel" style="color:#059669;"></i> Download Arsip Excel
             </button>
-            <button type="button" onclick="confirmResetAllRealData()" class="btn-danger-outline" style="padding:8px 12px; font-size:12px;">
+            <button onclick="confirmResetAllRealData()" class="btn-danger-outline" style="padding:8px 12px; font-size:12px;">
                 <i class="fa-solid fa-trash-can"></i> Reset Semua Data
             </button>
             <div class="counter-box">
@@ -1001,7 +975,7 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- POP-UP PILIHAN VENDOR                                                 -->
+    <!-- POP-UP PILIHAN VENDOR (SATU POP UP DENGAN PILIHAN DI DALAMNYA)        -->
     <!-- ===================================================================== -->
     <div id="vendorChoiceModal" class="modal-overlay hidden">
         <div class="modal-card">
@@ -1046,7 +1020,7 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- POP-UP INPUT LOG ACTIVITY                                             -->
+    <!-- POP-UP INPUT LOG ACTIVITY (TANGGAL INPUT > NAMA PENGAWAS > UPLOAD)    -->
     <!-- ===================================================================== -->
     <div id="uploadLogModal" class="modal-overlay hidden">
         <div class="modal-card">
@@ -1099,7 +1073,7 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- POP-UP AKTIVITAS / PERINGATAN                                         -->
+    <!-- POP-UP DETAIL LOG & SELURUH AKTIVITAS / PERINGATAN MASTER DATA        -->
     <!-- ===================================================================== -->
     <div id="activityModal" class="modal-overlay hidden">
         <div class="modal-card activity-modal-card" id="activityModalCard">
@@ -1151,18 +1125,16 @@
 
     <script>
         // =========================================================================
-        // KONFIGURASI CLOUD (DISAMAKAN DENGAN MASTER.HTML) & REAL SYNC 0.1s
+        // KONFIGURASI CLOUD (GOOGLE APPS SCRIPT BARU) & MASTER DATA CONNECTION
         // =========================================================================
-        const CLOUD_API_URL = "https://script.google.com/macros/s/AKfycbz2hiHS3XWrYeBgCgEJQipv8A3ogX-XP2LAw5DsbriE09YcXMNcN0T1ZCe1kP4a0WvRKA/exec";
+        const DEFAULT_GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbz2hiHS3XWrYeBgCgEJQipv8A3ogX-XP2LAw5DsbriE09YcXMNcN0T1ZCe1kP4a0WvRKA/exec";
         const CLOUD_TIMEOUT_MS = 12000;
-        const CLOUD_MASTER_KEY = "ric_master_data_v1";
-        const CLOUD_REALTIME_KEY = "ric_realtime_dms_v1";
-        const MASTER_LOCAL_BACKUP_KEY = "RIC_PT_MIJ_MASTER_BACKUP_V1";
+        const REAL_SYNC_DELAY_MS = 100; // Real sync 0.1 detik
+
         const MASTER_DB_NAME = "RIC_PT_MIJ_PERMANENT_DB";
         const MASTER_DB_VERSION = 1;
         const MASTER_STORE_NAME = "master_store";
         const MASTER_RECORD_KEY = "ric_master_singleton";
-        const REAL_SYNC_INTERVAL_MS = 100; // Real sync 0.1 detik
 
         const STORAGE_KEY_LOGS = "ric_realtime_dms_logs_v1";
         const STORAGE_KEY_RECORDS = "ric_realtime_dms_records_v1";
@@ -1172,15 +1144,6 @@
             units: [],
             pengawas: []
         };
-
-        function escapeHtml(value) {
-            return String(value ?? "")
-                .replace(/&/g, "&amp;")
-                .replace(/</g, "&lt;")
-                .replace(/>/g, "&gt;")
-                .replace(/"/g, "&quot;")
-                .replace(/'/g, "&#39;");
-        }
 
         function safeParseArray(key) {
             try {
@@ -1197,28 +1160,11 @@
         let pendingVendorMode = "upload";
         let isSyncingRealtimeCloud = false;
         let realSyncTimer = null;
-        let syncQueue = Promise.resolve();
+        let realtimeSyncQueue = Promise.resolve();
 
-        function isCloudReady() {
-            return typeof CLOUD_API_URL === "string" && CLOUD_API_URL.trim().length > 0;
-        }
-
-        function enqueueSync(fn) {
-            syncQueue = syncQueue.then(fn).catch((err) => {
-                console.error("Sync queue error:", err);
-                updateSyncIndicator("Sync Siaga", false);
-            });
-            return syncQueue;
-        }
-
-        function updateSyncIndicator(label, isPulse = false) {
-            const textEl = document.getElementById("syncStatusText");
-            const dotEl = document.querySelector(".sync-dot");
-            if (textEl) textEl.textContent = label;
-            if (dotEl) {
-                dotEl.style.transform = isPulse ? "scale(1.35)" : "scale(1)";
-                dotEl.style.background = isPulse ? "#22c55e" : "#10b981";
-            }
+        function enqueueRealtimeSync(fn) {
+            realtimeSyncQueue = realtimeSyncQueue.then(fn).catch(() => {});
+            return realtimeSyncQueue;
         }
 
         function persistRealtimeStorage() {
@@ -1228,38 +1174,30 @@
             } catch (e) {}
         }
 
-        function buildRealtimeStorePayload() {
-            return {
-                logs: uploadLogs,
-                records: realtimeRecords,
-                updatedAt: new Date().toISOString()
-            };
-        }
-
-        function scheduleRealSync01(triggerSource = "click") {
-            updateSyncIndicator("Real Sync 0.1s...", true);
+        // Real sync senyap 0.1s tanpa penambahan tulisan di UI
+        function scheduleSilentRealSync01(triggerName = "click") {
             if (realSyncTimer) {
                 clearTimeout(realSyncTimer);
             }
             realSyncTimer = setTimeout(() => {
                 realSyncTimer = null;
-                enqueueSync(async () => {
+                enqueueRealtimeSync(async () => {
                     persistRealtimeStorage();
                     await pushToCloud({
-                        action: "real_sync_01",
-                        trigger: triggerSource,
+                        action: "realtimeSync01",
+                        trigger: triggerName,
                         module: "realtime",
-                        store: buildRealtimeStorePayload()
+                        logs: uploadLogs,
+                        records: realtimeRecords
                     });
-                    updateSyncIndicator(`Real Sync 0.1s • Terekam ${formatDateTimeDisplay(new Date().toISOString())}`, false);
                 });
-            }, REAL_SYNC_INTERVAL_MS);
+            }, REAL_SYNC_DELAY_MS);
         }
 
         document.addEventListener("click", (event) => {
-            const target = event.target instanceof Element ? event.target.closest("button, a, select, input, .vendor-choice-card, .sub-tab, tr") : null;
-            const label = target ? (target.id || target.tagName.toLowerCase()) : "document_click";
-            scheduleRealSync01(`click:${label}`);
+            const target = event.target instanceof Element ? event.target.closest("button, a, select, input, tr, .vendor-choice-card") : null;
+            const label = target ? (target.id || target.tagName.toLowerCase()) : "click";
+            scheduleSilentRealSync01(label);
         }, true);
 
         function mergeById(primaryList = [], secondaryList = [], idSelector = (x) => x.id) {
@@ -1402,7 +1340,7 @@
         function formatDateTimeDisplay(isoOrStr) {
             if (!isoOrStr) return "-";
             const d = new Date(isoOrStr);
-            if (isNaN(d.getTime())) return String(isoOrStr);
+            if (isNaN(d.getTime())) return isoOrStr;
             const yyyy = d.getFullYear();
             const mm = String(d.getMonth() + 1).padStart(2, "0");
             const dd = String(d.getDate()).padStart(2, "0");
@@ -1419,16 +1357,6 @@
             return `${yyyy}-${mm}-${dd}`;
         }
 
-        async function fetchWithTimeout(url, options, timeoutMs) {
-            const controller = new AbortController();
-            const timer = setTimeout(() => controller.abort(), timeoutMs);
-            try {
-                return await fetch(url, { ...options, signal: controller.signal });
-            } finally {
-                clearTimeout(timer);
-            }
-        }
-
         function applyMasterData(dataObj) {
             if (!dataObj || typeof dataObj !== "object") return;
             connectedMasterData = {
@@ -1439,35 +1367,11 @@
             const pengawasDatalist = document.getElementById("masterPengawasList");
             if (pengawasDatalist) {
                 pengawasDatalist.innerHTML = connectedMasterData.pengawas.map(p =>
-                    `<option value="${escapeHtml(p.nama)}">${escapeHtml(p.jabatan || "Pengawas")} - ${escapeHtml(p.site || "-")}</option>`
+                    `<option value="${p.nama}">${p.jabatan || "Pengawas"} - ${p.site || "-"}</option>`
                 ).join("");
             }
 
             populatePengawasFilterDropdowns();
-        }
-
-        async function pullMasterFromCloud() {
-            if (!isCloudReady()) return false;
-            try {
-                const res = await fetchWithTimeout(`${CLOUD_API_URL.trim()}?action=getMaster&_t=${Date.now()}`, {
-                    method: "GET",
-                    cache: "no-store"
-                }, CLOUD_TIMEOUT_MS);
-                const json = await res.json().catch(() => null);
-                let cloudStore = null;
-                if (json && Array.isArray(json.units) && Array.isArray(json.pengawas)) {
-                    cloudStore = json;
-                } else if (json && json.value && Array.isArray(json.value.units) && Array.isArray(json.value.pengawas)) {
-                    cloudStore = json.value;
-                }
-                if (cloudStore) {
-                    const mergedUnits = mergeById(cloudStore.units, connectedMasterData.units, (u) => `${u.lambung || ""}|${u.site || ""}`);
-                    const mergedPengawas = mergeById(cloudStore.pengawas, connectedMasterData.pengawas, (p) => `${p.nama || ""}|${p.site || ""}|${p.jabatan || ""}`);
-                    applyMasterData({ units: mergedUnits, pengawas: mergedPengawas });
-                    return true;
-                }
-            } catch (e) {}
-            return false;
         }
 
         function loadConnectedMasterData() {
@@ -1477,9 +1381,6 @@
                         applyMasterData(window.parent.RIC_MASTER_DATA);
                     } else if (window.RIC_MASTER_DATA) {
                         applyMasterData(window.RIC_MASTER_DATA);
-                    } else {
-                        const rawBackup = localStorage.getItem(MASTER_LOCAL_BACKUP_KEY);
-                        if (rawBackup) applyMasterData(JSON.parse(rawBackup));
                     }
                 } catch (e) {}
 
@@ -1496,24 +1397,17 @@
                         const tx = db.transaction(MASTER_STORE_NAME, "readonly");
                         const store = tx.objectStore(MASTER_STORE_NAME);
                         const getReq = store.get(MASTER_RECORD_KEY);
-                        getReq.onsuccess = async () => {
+                        getReq.onsuccess = () => {
                             if (getReq.result) {
                                 applyMasterData(getReq.result);
                             }
-                            await pullMasterFromCloud();
                             resolve(connectedMasterData);
                         };
-                        getReq.onerror = async () => {
-                            await pullMasterFromCloud();
-                            resolve(connectedMasterData);
-                        };
+                        getReq.onerror = () => resolve(connectedMasterData);
                     };
-                    req.onerror = async () => {
-                        await pullMasterFromCloud();
-                        resolve(connectedMasterData);
-                    };
+                    req.onerror = () => resolve(connectedMasterData);
                 } catch (err) {
-                    pullMasterFromCloud().finally(() => resolve(connectedMasterData));
+                    resolve(connectedMasterData);
                 }
             });
         }
@@ -1578,7 +1472,7 @@
             if (typeof onConfirm === "function") {
                 actionsBox.innerHTML = `
                     <button type="button" onclick="toggleModal('activityModal', false)" class="btn-outline">Batal</button>
-                    <button type="button" id="btnConfirmPopup" class="btn-danger-outline" style="background:#dc2626; color:#ffffff; border-color:#dc2626;">${escapeHtml(confirmLabel)}</button>
+                    <button type="button" id="btnConfirmPopup" class="btn-danger-outline" style="background:#dc2626; color:#ffffff; border-color:#dc2626;">${confirmLabel}</button>
                 `;
                 document.getElementById("btnConfirmPopup").onclick = async () => {
                     toggleModal("activityModal", false);
@@ -1674,7 +1568,7 @@
             if (!connectedMasterData.pengawas || connectedMasterData.pengawas.length === 0) {
                 showActivityPopup({
                     title: "Master Data Kosong!",
-                    message: "Data Unit & Nama Pengawas pada Master Data (MASTER.HTML) belum tersedia. Silakan isi Master Data terlebih dahulu.",
+                    message: "Data Unit & Nama Pengawas pada Master Data (DATA.HTML) belum tersedia. Silakan isi Master Data terlebih dahulu.",
                     type: "danger"
                 });
                 return;
@@ -1747,7 +1641,9 @@
                             const colC_GpsTime = row[2];
                             const colI_EngineRunning = row[8];
 
-                            if (!colB_Alias && !colC_GpsTime && !colI_EngineRunning) continue;
+                            if (!colB_Alias && !colC_GpsTime && !colI_EngineRunning) {
+                                continue;
+                            }
 
                             vehicleNameRaw = colB_Alias;
                             const masterUnit = findMasterUnit(vehicleNameRaw);
@@ -1765,13 +1661,57 @@
                             const gpsLabel = colC_GpsTime ? formatDateTimeDisplay(parseExcelDateTime(colC_GpsTime) || colC_GpsTime) : "-";
                             const engLabel = colI_EngineRunning ? String(colI_EngineRunning).trim() : "-";
                             locationVal = `GPS: ${gpsLabel} | Engine: ${engLabel}`;
+
+                            const prevUnitRecords = realtimeRecords
+                                .filter(rec => normalizeCode(rec.noLambung) === normalizeCode(masterUnit.lambung))
+                                .sort((a, b) => new Date(b.uploadedAt) - new Date(a.uploadedAt));
+
+                            const latestPrev = prevUnitRecords[0] || null;
+                            let effectiveLastUpdate = uploadTimestamp;
+                            let statusChanged = true;
+
+                            if (latestPrev) {
+                                if (latestPrev.status === normalizedSt) {
+                                    statusChanged = false;
+                                    if (normalizedSt === "LOST VISIBILITY") {
+                                        effectiveLastUpdate = latestPrev.effectiveLastUpdate || latestPrev.uploadedAt;
+                                    } else {
+                                        effectiveLastUpdate = uploadTimestamp;
+                                    }
+                                } else {
+                                    statusChanged = true;
+                                    effectiveLastUpdate = uploadTimestamp;
+                                }
+                            }
+
+                            const recordObj = {
+                                id: `REC-${Date.now()}-${r}`,
+                                logId: logId,
+                                tanggalInput: tanggalInput,
+                                uploadedAt: uploadTimestamp,
+                                effectiveLastUpdate: effectiveLastUpdate,
+                                statusChanged: statusChanged,
+                                pengawas: validPengawas.nama,
+                                noLambung: masterUnit.lambung,
+                                vehicleNameRaw: vehicleNameRaw,
+                                site: masterUnit.site || "-",
+                                vendor: masterUnit.vendor || vendorType,
+                                status: normalizedSt,
+                                speed: speedVal,
+                                location: locationVal
+                            };
+
+                            acceptedRows.push(recordObj);
+                            realtimeRecords.push(recordObj);
                         } else {
                             const colA_VehicleName = (row[0] !== undefined ? row[0] : "").toString().trim();
                             const colD_Status = (row[3] !== undefined ? row[3] : "").toString().trim();
                             const colH_Speed = (row[7] !== undefined ? row[7] : "").toString().trim();
                             const colJ_Location = (row[9] !== undefined ? row[9] : "").toString().trim();
 
-                            if (!colA_VehicleName && !colD_Status && !colH_Speed && !colJ_Location) continue;
+                            if (!colA_VehicleName && !colD_Status && !colH_Speed && !colJ_Location) {
+                                continue;
+                            }
 
                             vehicleNameRaw = colA_VehicleName;
                             const masterUnit = findMasterUnit(vehicleNameRaw);
@@ -1787,49 +1727,53 @@
                             normalizedSt = normalizeStatus(colD_Status);
                             speedVal = colH_Speed === "" ? "0" : colH_Speed;
                             locationVal = colJ_Location || "-";
-                        }
 
-                        const masterUnit = findMasterUnit(vehicleNameRaw);
-                        const prevUnitRecords = realtimeRecords
-                            .filter(rec => normalizeCode(rec.noLambung) === normalizeCode(masterUnit.lambung))
-                            .sort((a, b) => new Date(b.uploadedAt) - new Date(a.uploadedAt));
+                            const prevUnitRecords = realtimeRecords
+                                .filter(rec => normalizeCode(rec.noLambung) === normalizeCode(masterUnit.lambung))
+                                .sort((a, b) => new Date(b.uploadedAt) - new Date(a.uploadedAt));
 
-                        const latestPrev = prevUnitRecords[0] || null;
-                        let effectiveLastUpdate = uploadTimestamp;
-                        let statusChanged = true;
+                            const latestPrev = prevUnitRecords[0] || null;
+                            let effectiveLastUpdate = uploadTimestamp;
+                            let statusChanged = true;
 
-                        if (latestPrev) {
-                            if (latestPrev.status === normalizedSt) {
-                                statusChanged = false;
-                                effectiveLastUpdate = normalizedSt === "LOST VISIBILITY"
-                                    ? (latestPrev.effectiveLastUpdate || latestPrev.uploadedAt)
-                                    : uploadTimestamp;
+                            if (latestPrev) {
+                                if (latestPrev.status === normalizedSt) {
+                                    statusChanged = false;
+                                    if (normalizedSt === "LOST VISIBILITY") {
+                                        effectiveLastUpdate = latestPrev.effectiveLastUpdate || latestPrev.uploadedAt;
+                                    } else {
+                                        effectiveLastUpdate = uploadTimestamp;
+                                    }
+                                } else {
+                                    statusChanged = true;
+                                    effectiveLastUpdate = uploadTimestamp;
+                                }
                             }
+
+                            const recordObj = {
+                                id: `REC-${Date.now()}-${r}`,
+                                logId: logId,
+                                tanggalInput: tanggalInput,
+                                uploadedAt: uploadTimestamp,
+                                effectiveLastUpdate: effectiveLastUpdate,
+                                statusChanged: statusChanged,
+                                pengawas: validPengawas.nama,
+                                noLambung: masterUnit.lambung,
+                                vehicleNameRaw: vehicleNameRaw,
+                                site: masterUnit.site || "-",
+                                vendor: masterUnit.vendor || vendorType,
+                                status: normalizedSt,
+                                speed: speedVal,
+                                location: locationVal
+                            };
+
+                            acceptedRows.push(recordObj);
+                            realtimeRecords.push(recordObj);
                         }
-
-                        const recordObj = {
-                            id: `REC-${Date.now()}-${r}`,
-                            logId,
-                            tanggalInput,
-                            uploadedAt: uploadTimestamp,
-                            effectiveLastUpdate,
-                            statusChanged,
-                            pengawas: validPengawas.nama,
-                            noLambung: masterUnit.lambung,
-                            vehicleNameRaw,
-                            site: masterUnit.site || "-",
-                            vendor: masterUnit.vendor || vendorType,
-                            status: normalizedSt,
-                            speed: speedVal,
-                            location: locationVal
-                        };
-
-                        acceptedRows.push(recordObj);
-                        realtimeRecords.push(recordObj);
                     }
 
                     if (acceptedRows.length === 0) {
-                        const rejPreview = rejectedUnits.slice(0, 10).map(u => `• Baris ${u.rowNum}: <b>${escapeHtml(u.vehicleName)}</b> (${escapeHtml(u.status)})`).join("<br>");
+                        const rejPreview = rejectedUnits.slice(0, 10).map(u => `• Baris ${u.rowNum}: <b>${u.vehicleName}</b> (${u.status})`).join("<br>");
                         showActivityPopup({
                             title: "Semua Data Ditolak!",
                             message: "Tidak ada No. Lambung pada file Excel yang cocok dengan Master Data Unit PT MIJ.",
@@ -1843,13 +1787,13 @@
 
                     const logEntry = {
                         id: logId,
-                        tanggalInput,
+                        tanggalInput: tanggalInput,
                         uploadedAt: uploadTimestamp,
                         pengawas: validPengawas.nama,
                         fileName: `[${vendorType}] ${file.name}`,
                         acceptedCount: acceptedRows.length,
                         rejectedCount: rejectedUnits.length,
-                        rejectedUnits
+                        rejectedUnits: rejectedUnits
                     };
 
                     uploadLogs.unshift(logEntry);
@@ -1862,21 +1806,19 @@
                     populatePengawasFilterDropdowns();
                     renderAllViews();
 
-                    await enqueueSync(async () => {
-                        await pushToCloud({
-                            action: "realtimeUpload",
-                            module: "realtime",
-                            vendor: vendorType,
-                            log: logEntry,
-                            records: acceptedRows,
-                            store: buildRealtimeStorePayload()
-                        });
+                    await pushToCloud({
+                        action: "realtimeUpload",
+                        module: "realtime",
+                        vendor: vendorType,
+                        log: logEntry,
+                        records: acceptedRows,
+                        logs: uploadLogs
                     });
 
                     const escNote = escalatedCount > 0 ? ` ${escalatedCount} unit berstatus LOST VISIBILITY otomatis dieskalasikan ke Waiting List STATUS.HTML.` : "";
 
                     if (rejectedUnits.length > 0) {
-                        const rejPreview = rejectedUnits.map(u => `• Baris ${u.rowNum}: <b>${escapeHtml(u.vehicleName)}</b> (Tidak ada di Master Data)`).join("<br>");
+                        const rejPreview = rejectedUnits.map(u => `• Baris ${u.rowNum}: <b>${u.vehicleName}</b> (Tidak ada di Master Data)`).join("<br>");
                         showActivityPopup({
                             title: "Submit Berhasil dengan Peringatan!",
                             message: `${acceptedRows.length} unit sesuai Master Data berhasil disubmit, namun ${rejectedUnits.length} unit ditolak karena tidak terdaftar di Master Data.${escNote}`,
@@ -1929,20 +1871,20 @@
             }
 
             tbody.innerHTML = filteredLogs.map(log => `
-                <tr onclick="openLogDetailModal('${escapeHtml(log.id)}')" style="cursor:pointer;">
-                    <td><strong>${escapeHtml(formatDateTimeDisplay(log.uploadedAt))}</strong></td>
-                    <td><span class="badge badge-slate">${escapeHtml(log.tanggalInput)}</span></td>
-                    <td><strong>${escapeHtml(log.pengawas)}</strong></td>
-                    <td><i class="fa-solid fa-file-excel" style="color:#059669; margin-right:6px;"></i>${escapeHtml(log.fileName)}</td>
-                    <td style="text-align:center;"><span class="badge badge-green">${Number(log.acceptedCount || 0)} Unit Valid</span></td>
+                <tr onclick="openLogDetailModal('${log.id}')" style="cursor:pointer;">
+                    <td><strong>${formatDateTimeDisplay(log.uploadedAt)}</strong></td>
+                    <td><span class="badge badge-slate">${log.tanggalInput}</span></td>
+                    <td><strong>${log.pengawas}</strong></td>
+                    <td><i class="fa-solid fa-file-excel" style="color:#059669; margin-right:6px;"></i>${log.fileName}</td>
+                    <td style="text-align:center;"><span class="badge badge-green">${log.acceptedCount} Unit Valid</span></td>
                     <td style="text-align:center;">
                         ${log.rejectedCount > 0
-                            ? `<span class="badge badge-red">${Number(log.rejectedCount)} Ditolak</span>`
+                            ? `<span class="badge badge-red">${log.rejectedCount} Ditolak</span>`
                             : `<span class="badge badge-slate">0 Ditolak</span>`
                         }
                     </td>
                     <td style="text-align:right;">
-                        <button type="button" onclick="deleteLogActivity('${escapeHtml(log.id)}', event)" class="btn-icon-del" title="Hapus Log Ini"><i class="fa-solid fa-trash"></i></button>
+                        <button onclick="deleteLogActivity('${log.id}', event)" class="btn-icon-del" title="Hapus Log Ini"><i class="fa-solid fa-trash"></i></button>
                     </td>
                 </tr>
             `).join("");
@@ -1961,7 +1903,7 @@
                 rejBox.innerHTML = `
                     <div class="rejected-list-box">
                         <b>Peringatan — ${log.rejectedUnits.length} Unit Ditolak (Tidak Ada di Master Data):</b><br>
-                        ${log.rejectedUnits.map(u => `• Baris ${u.rowNum}: ${escapeHtml(u.vehicleName)} (${escapeHtml(u.status)})`).join("<br>")}
+                        ${log.rejectedUnits.map(u => `• Baris ${u.rowNum}: ${u.vehicleName} (${u.status})`).join("<br>")}
                     </div>
                 `;
             } else {
@@ -1970,12 +1912,12 @@
 
             document.getElementById("logDetailTableBody").innerHTML = recs.map(r => `
                 <tr>
-                    <td><strong>${escapeHtml(r.noLambung)}</strong></td>
-                    <td>${escapeHtml(r.site)}</td>
+                    <td><strong>${r.noLambung}</strong></td>
+                    <td>${r.site}</td>
                     <td style="text-align:center;">${renderStatusPill(r.status)}</td>
-                    <td style="text-align:center;">${escapeHtml(r.speed)} km/h</td>
-                    <td>${escapeHtml(r.location)}</td>
-                    <td><span style="font-size:11.5px; color:#065f46; font-weight:700;">${escapeHtml(formatDateTimeDisplay(r.effectiveLastUpdate))}</span></td>
+                    <td style="text-align:center;">${r.speed} km/h</td>
+                    <td>${r.location}</td>
+                    <td><span style="font-size:11.5px; color:#065f46; font-weight:700;">${formatDateTimeDisplay(r.effectiveLastUpdate)}</span></td>
                 </tr>
             `).join("");
 
@@ -1995,13 +1937,12 @@
                     realtimeRecords = realtimeRecords.filter(r => r.logId !== logId);
                     persistRealtimeStorage();
                     renderAllViews();
-                    await enqueueSync(async () => {
-                        await pushToCloud({
-                            action: "deleteRealtimeLog",
-                            module: "realtime",
-                            logId,
-                            store: buildRealtimeStorePayload()
-                        });
+                    await pushToCloud({
+                        action: "deleteRealtimeLog",
+                        module: "realtime",
+                        logId: logId,
+                        logs: uploadLogs,
+                        records: realtimeRecords
                     });
                     showActivityPopup({
                         title: "Log Dihapus",
@@ -2013,7 +1954,7 @@
         }
 
         // =========================================================================
-        // RENDER SUB MENU 2 : MONITORING UNIT
+        // RENDER SUB MENU 2 : MONITORING UNIT (BARIS UNIT X KOLOM KALENDER TANGGAL)
         // =========================================================================
         function getCalendarDatesForMonitoring() {
             const startInput = document.getElementById("monStartDate").value;
@@ -2044,7 +1985,7 @@
             if (status === "STANDBY") return `<span class="status-pill st-standby"><i class="fa-solid fa-hourglass-half"></i> STANDBY</span>`;
             if (status === "IGNITION OFF") return `<span class="status-pill st-ignition-off"><i class="fa-solid fa-power-off"></i> IGNITION OFF</span>`;
             if (status === "LOST VISIBILITY") return `<span class="status-pill st-lost"><i class="fa-solid fa-triangle-exclamation"></i> LOST VISIBILITY</span>`;
-            return `<span class="status-pill st-other">${escapeHtml(status)}</span>`;
+            return `<span class="status-pill st-other">${status}</span>`;
         }
 
         function renderMonitoringUnit() {
@@ -2079,7 +2020,7 @@
                 <tr>
                     <th class="sticky-col" style="min-width:210px; width:210px;">Unit Aktif (Master Data)</th>
                     <th class="sticky-col-2" style="min-width:155px; width:155px; text-align:center;"><i class="fa-solid fa-satellite-dish" style="margin-right:5px;"></i>Hari Lost Visibility</th>
-                    ${calendarDates.map(dt => `<th style="text-align:center; min-width:165px;"><i class="fa-regular fa-calendar" style="margin-right:5px;"></i>${escapeHtml(dt)}</th>`).join("")}
+                    ${calendarDates.map(dt => `<th style="text-align:center; min-width:165px;"><i class="fa-regular fa-calendar" style="margin-right:5px;"></i>${dt}</th>`).join("")}
                 </tr>
             `;
 
@@ -2105,16 +2046,18 @@
                     const rec = dayRecs[0];
                     const lastUpdLabel = formatDateTimeDisplay(rec.effectiveLastUpdate);
                     const isLost = rec.status === "LOST VISIBILITY";
-                    if (isLost) lostVisibilityDaysCount += 1;
+                    if (isLost) {
+                        lostVisibilityDaysCount += 1;
+                    }
 
                     return `
                         <td class="matrix-cell" style="${isLost ? "background:#fff5f5;" : ""}">
                             <div>${renderStatusPill(rec.status)}</div>
                             <div style="font-size:10.5px; color:${isLost ? "#b91c1c" : "#065f46"}; font-weight:700; margin-top:5px;">
-                                <i class="fa-regular fa-clock"></i> Last Update: ${escapeHtml(lastUpdLabel)}
+                                <i class="fa-regular fa-clock"></i> Last Update: ${lastUpdLabel}
                             </div>
                             <div style="font-size:10px; color:#64748b; margin-top:2px; white-space:normal; line-height:1.3;">
-                                Speed: <b>${escapeHtml(rec.speed)}</b> | ${escapeHtml(rec.location)}
+                                Speed: <b>${rec.speed}</b> | ${rec.location}
                             </div>
                         </td>
                     `;
@@ -2127,9 +2070,9 @@
                 return `
                     <tr>
                         <td class="sticky-col">
-                            <div style="font-size:10px; font-weight:700; color:#64748b;">SITE ${escapeHtml(unit.site || "-")} • ${escapeHtml(unit.vendor || "-")}</div>
-                            <div style="font-size:13.5px; font-weight:800; color:#0f172a; margin-top:2px;">${escapeHtml(unit.lambung)}</div>
-                            <div style="font-size:10.5px; color:#64748b;">${escapeHtml(unit.jenis || "Unit")}</div>
+                            <div style="font-size:10px; font-weight:700; color:#64748b;">SITE ${unit.site || "-"} • ${unit.vendor || "-"}</div>
+                            <div style="font-size:13.5px; font-weight:800; color:#0f172a; margin-top:2px;">${unit.lambung}</div>
+                            <div style="font-size:10.5px; color:#64748b;">${unit.jenis || "Unit"}</div>
                         </td>
                         <td class="sticky-col-2" style="text-align:center;">
                             ${lostBadgeHtml}
@@ -2175,17 +2118,17 @@
 
             tbody.innerHTML = list.map(r => `
                 <tr>
-                    <td><span class="badge badge-slate">${escapeHtml(r.tanggalInput)}</span></td>
-                    <td style="font-size:11.5px; color:#64748b;">${escapeHtml(formatDateTimeDisplay(r.uploadedAt))}</td>
-                    <td><strong>${escapeHtml(r.noLambung)}</strong></td>
-                    <td>${escapeHtml(r.site)} <span style="color:#64748b; font-size:11px;">(${escapeHtml(r.vendor)})</span></td>
+                    <td><span class="badge badge-slate">${r.tanggalInput}</span></td>
+                    <td style="font-size:11.5px; color:#64748b;">${formatDateTimeDisplay(r.uploadedAt)}</td>
+                    <td><strong>${r.noLambung}</strong></td>
+                    <td>${r.site} <span style="color:#64748b; font-size:11px;">(${r.vendor})</span></td>
                     <td style="text-align:center;">${renderStatusPill(r.status)}</td>
-                    <td style="text-align:center;"><strong>${escapeHtml(r.speed)}</strong></td>
-                    <td style="max-width:220px; overflow:hidden; text-overflow:ellipsis;" title="${escapeHtml(r.location)}">${escapeHtml(r.location)}</td>
-                    <td>${escapeHtml(r.pengawas)}</td>
+                    <td style="text-align:center;"><strong>${r.speed}</strong></td>
+                    <td style="max-width:220px; overflow:hidden; text-overflow:ellipsis;" title="${r.location}">${r.location}</td>
+                    <td>${r.pengawas}</td>
                     <td style="text-align:center;">
                         <span class="badge ${r.status === "LOST VISIBILITY" && !r.statusChanged ? "badge-amber" : "badge-green"}">
-                            ${escapeHtml(formatDateTimeDisplay(r.effectiveLastUpdate))}
+                            ${formatDateTimeDisplay(r.effectiveLastUpdate)}
                         </span>
                     </td>
                 </tr>
@@ -2228,7 +2171,7 @@
             ].filter(Boolean));
 
             const optionsHtml = `<option value="all">Semua Pengawas</option>` +
-                Array.from(names).map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join("");
+                Array.from(names).map(n => `<option value="${n}">${n}</option>`).join("");
 
             document.getElementById("logFilterPengawas").innerHTML = optionsHtml;
             document.getElementById("arsipFilterPengawas").innerHTML = optionsHtml;
@@ -2271,12 +2214,11 @@
                     realtimeRecords = [];
                     persistRealtimeStorage();
                     renderAllViews();
-                    await enqueueSync(async () => {
-                        await pushToCloud({
-                            action: "resetRealtimeData",
-                            module: "realtime",
-                            store: buildRealtimeStorePayload()
-                        });
+                    await pushToCloud({
+                        action: "resetRealtimeData",
+                        module: "realtime",
+                        logs: [],
+                        records: []
                     });
                     showActivityPopup({
                         title: "Semua Data Direset",
@@ -2369,7 +2311,9 @@
                     const dayRecs = realtimeRecords
                         .filter(r => normalizeCode(r.noLambung) === normalizeCode(u.lambung) && r.tanggalInput === dt)
                         .sort((a, b) => new Date(b.uploadedAt) - new Date(a.uploadedAt));
-                    if (dayRecs.length > 0 && dayRecs[0].status === "LOST VISIBILITY") lostDays += 1;
+                    if (dayRecs.length > 0 && dayRecs[0].status === "LOST VISIBILITY") {
+                        lostDays += 1;
+                    }
                     dateCols[dt] = dayRecs.length > 0
                         ? `${dayRecs[0].status} (Last Update: ${formatDateTimeDisplay(dayRecs[0].effectiveLastUpdate)})`
                         : "-";
@@ -2431,33 +2375,43 @@
             });
         }
 
-        // =========================================================================
-        // SINKRONISASI CLOUD (PULL & PUSH DISAMAKAN DENGAN MASTER.HTML)
-        // =========================================================================
+        async function fetchWithTimeout(url, options, timeoutMs) {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), timeoutMs);
+            try {
+                return await fetch(url, { ...options, signal: controller.signal });
+            } finally {
+                clearTimeout(timer);
+            }
+        }
+
         async function pullRealtimeFromCloud() {
-            if (!isCloudReady() || isSyncingRealtimeCloud) return false;
+            if (!DEFAULT_GAS_WEBAPP_URL || isSyncingRealtimeCloud) return false;
             isSyncingRealtimeCloud = true;
 
             try {
-                const url = new URL(CLOUD_API_URL.trim());
+                const url = new URL(DEFAULT_GAS_WEBAPP_URL);
                 url.searchParams.set("action", "getRealtime");
                 url.searchParams.set("module", "realtime");
-                url.searchParams.set("key", CLOUD_REALTIME_KEY);
                 url.searchParams.set("_t", String(Date.now()));
 
                 const res = await fetchWithTimeout(url.toString(), {
                     method: "GET",
                     cache: "no-store"
                 }, CLOUD_TIMEOUT_MS);
+
                 if (!res.ok) return false;
                 const json = await res.json().catch(() => null);
                 if (!json || typeof json !== "object") return false;
 
-                const payload = json.value && typeof json.value === "object" ? json.value : json;
-                const cloudLogs = Array.isArray(payload.logs) ? payload.logs : [];
-                const cloudRecords = Array.isArray(payload.records)
-                    ? payload.records
-                    : (Array.isArray(payload.items) ? payload.items : (Array.isArray(payload.data) ? payload.data : []));
+                const cloudLogs = Array.isArray(json.logs)
+                    ? json.logs
+                    : (json.value && Array.isArray(json.value.logs) ? json.value.logs : []);
+                const cloudRecords = Array.isArray(json.records)
+                    ? json.records
+                    : (json.value && Array.isArray(json.value.records)
+                        ? json.value.records
+                        : (Array.isArray(json.items) ? json.items : (Array.isArray(json.data) ? json.data : [])));
 
                 let changed = false;
                 if (cloudLogs.length > 0) {
@@ -2481,7 +2435,7 @@
         }
 
         async function pushToCloud(payload) {
-            if (!isCloudReady()) return false;
+            if (!DEFAULT_GAS_WEBAPP_URL) return false;
             const enriched = {
                 module: "realtime",
                 timestamp: new Date().toISOString(),
@@ -2499,26 +2453,38 @@
             }
 
             try {
-                await fetchWithTimeout(CLOUD_API_URL.trim(), {
+                await fetchWithTimeout(DEFAULT_GAS_WEBAPP_URL, {
                     method: "POST",
                     mode: "no-cors",
                     headers: { "Content-Type": "text/plain;charset=utf-8" },
                     body: JSON.stringify(enriched)
                 }, CLOUD_TIMEOUT_MS);
 
-                if (payload && payload.store) {
-                    await fetchWithTimeout(CLOUD_API_URL.trim(), {
-                        method: "POST",
-                        mode: "no-cors",
-                        headers: { "Content-Type": "text/plain;charset=utf-8" },
-                        body: JSON.stringify({
-                            action: "setStore",
-                            key: CLOUD_REALTIME_KEY,
-                            value: payload.store,
-                            timestamp: new Date().toISOString()
-                        })
-                    }, CLOUD_TIMEOUT_MS).catch(() => {});
-                }
+                // Sinkronisasi snapshot ke skema store Google Apps Script baru
+                await fetchWithTimeout(DEFAULT_GAS_WEBAPP_URL, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({
+                        action: "setStore",
+                        key: STORAGE_KEY_LOGS,
+                        value: uploadLogs,
+                        timestamp: new Date().toISOString()
+                    })
+                }, CLOUD_TIMEOUT_MS).catch(() => {});
+
+                await fetchWithTimeout(DEFAULT_GAS_WEBAPP_URL, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({
+                        action: "setStore",
+                        key: STORAGE_KEY_RECORDS,
+                        value: realtimeRecords,
+                        timestamp: new Date().toISOString()
+                    })
+                }, CLOUD_TIMEOUT_MS).catch(() => {});
+
                 return true;
             } catch (err) {
                 return false;
@@ -2532,7 +2498,6 @@
             await pullRealtimeFromCloud();
             populatePengawasFilterDropdowns();
             renderAllViews();
-            updateSyncIndicator(`Real Sync 0.1s • Diperbarui ${formatDateTimeDisplay(new Date().toISOString())}`, false);
             showActivityPopup({
                 title: "Data Di-refresh",
                 message: `Sinkronisasi Master Data (${connectedMasterData.units.length} Unit, ${connectedMasterData.pengawas.length} Pengawas) & ${realtimeRecords.length} record selesai.`,
