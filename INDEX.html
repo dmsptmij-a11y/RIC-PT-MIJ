@@ -998,7 +998,7 @@
                 <div class="nav-label">Menu Utama</div>
 
                 <!-- a. Dashboard / Analitik -->
-                <a href="dashboard.html" class="nav-item active" data-page="dashboard.html" onclick="navigatePage(event, this)">
+                <a href="DASHBOARD.html" class="nav-item active" data-page="DASHBOARD.html" onclick="navigatePage(event, this)">
                     <div class="nav-item-left">
                         <div class="nav-icon"><i class="fa-solid fa-chart-pie"></i></div>
                         <span>Dashboard / Analitik</span>
@@ -1006,7 +1006,7 @@
                 </a>
 
                 <!-- b. Data Unit -->
-                <a href="master.html" class="nav-item" data-page="master.html" onclick="navigatePage(event, this)">
+                <a href="MASTER.html" class="nav-item" data-page="MASTER.html" onclick="navigatePage(event, this)">
                     <div class="nav-item-left">
                         <div class="nav-icon"><i class="fa-solid fa-truck-front"></i></div>
                         <span>Data Unit</span>
@@ -1022,16 +1022,16 @@
                     <i class="fa-solid fa-chevron-down chevron-icon"></i>
                 </button>
                 <div class="submenu" id="submenuActivity">
-                    <a href="real.html" class="submenu-item" data-page="real.html" onclick="navigatePage(event, this)">
+                    <a href="REAL.html" class="submenu-item" data-page="REAL.html" onclick="navigatePage(event, this)">
                         <span>Real Time</span>
                     </a>
-                    <a href="post.html" class="submenu-item" data-page="post.html" onclick="navigatePage(event, this)">
+                    <a href="POST.html" class="submenu-item" data-page="POST.html" onclick="navigatePage(event, this)">
                         <span>Post Event</span>
                     </a>
                 </div>
 
                 <!-- d. Status / Maintenance -->
-                <a href="status.html" class="nav-item" data-page="status.html" onclick="navigatePage(event, this)">
+                <a href="STATUS.html" class="nav-item" data-page="STATUS.html" onclick="navigatePage(event, this)">
                     <div class="nav-item-left">
                         <div class="nav-icon"><i class="fa-solid fa-screwdriver-wrench"></i></div>
                         <span>Status / Maintenance</span>
@@ -1039,7 +1039,7 @@
                 </a>
 
                 <!-- e. Coaching / Treatment -->
-                <a href="coaching.html" class="nav-item" data-page="coaching.html" onclick="navigatePage(event, this)">
+                <a href="COACHING.html" class="nav-item" data-page="COACHING.html" onclick="navigatePage(event, this)">
                     <div class="nav-item-left">
                         <div class="nav-icon"><i class="fa-solid fa-user-shield"></i></div>
                         <span>Coaching / Treatment</span>
@@ -1049,7 +1049,7 @@
 
             <!-- f. Log Out -->
             <div class="nav-bottom">
-                <a href="index.html" class="nav-item nav-logout" onclick="handleLogout(event)">
+                <a href="INDEX.html" class="nav-item nav-logout" onclick="handleLogout(event)">
                     <div class="nav-item-left">
                         <div class="nav-icon"><i class="fa-solid fa-right-from-bracket"></i></div>
                         <span>Log Out</span>
@@ -1336,9 +1336,9 @@
 
         function getSavedActivePage() {
             try {
-                return sessionStorage.getItem(ACTIVE_PAGE_KEY) || "dashboard.html";
+                return sessionStorage.getItem(ACTIVE_PAGE_KEY) || "D.html";
             } catch (e) {
-                return "dashboard.html";
+                return "DASHBOARD.html";
             }
         }
 
@@ -1446,7 +1446,7 @@
             doc.save(`History_Absensi_RIC_PT_MIJ_${dateStamp}.pdf`);
         }
 
-        function activateAppSession(userObj, targetPage = "dashboard.html") {
+        function activateAppSession(userObj, targetPage = "DASHBOARD.html") {
             sessionUser = { ...userObj };
             persistSession(sessionUser);
 
@@ -1465,7 +1465,7 @@
             document.getElementById('loginScreen').classList.add('hidden');
             document.getElementById('appShell').classList.add('active');
 
-            const pageToLoad = targetPage || "dashboard.html";
+            const pageToLoad = targetPage || "DASHBOARD.html";
             saveActivePage(pageToLoad);
             highlightNavForPage(pageToLoad);
             document.getElementById('content-frame').src = pageToLoad;
@@ -1546,7 +1546,7 @@
                     });
                 }
 
-                activateAppSession(activeUser, "dashboard.html");
+                activateAppSession(activeUser, "DASHBOARD.html");
             } else {
                 errorBox.style.display = 'block';
             }
@@ -1597,13 +1597,13 @@
             closeMobileSidebar();
         }
 
-        // 5. Log Out kembali ke halaman login awal (index.html)
+        // 5. Log Out kembali ke halaman login awal (INDEX.html)
         function handleLogout(event) {
             event.preventDefault();
             const prevUser = sessionUser;
             sessionUser = null;
             persistSession(null);
-            saveActivePage("dashboard.html");
+            saveActivePage("DASHBOARD.html");
 
             if (isCloudConfigured() && prevUser) {
                 cloudPost({
@@ -1623,7 +1623,7 @@
                 item.classList.remove('active', 'open');
             });
             document.getElementById('submenuActivity').classList.remove('show');
-            document.querySelector('[data-page="dashboard.html"]').classList.add('active');
+            document.querySelector('[data-page="DASHBOARD.html"]').classList.add('active');
 
             document.getElementById('appShell').classList.remove('active');
             document.getElementById('loginScreen').classList.remove('hidden');
