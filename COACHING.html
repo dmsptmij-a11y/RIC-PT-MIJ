@@ -1,0 +1,1849 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    
+    <!-- Judul Tab Browser -->
+    <title>RIC-PT MIJ</title>
+    
+    <!-- Logo Tab Browser & Add to Home Screen -->
+    <link rel="icon" type="image/jpeg" href="RIC.JPEG">
+    <link rel="apple-touch-icon" href="RIC.JPEG">
+    <meta name="apple-mobile-web-app-title" content="Risk Inntervention Centre - PT Majau Inti Jaya">
+    <meta name="application-name" content="Risk Inntervention Centre - PT Majau Inti Jaya">
+    <meta name="theme-color" content="#065f46">
+
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- jsPDF & AutoTable untuk Download PDF History Absensi -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+
+    <style>
+        :root {
+            --green-light: #34d399;
+            --green-mid: #10b981;
+            --green-dark: #064e3b;
+            --grad-primary: linear-gradient(135deg, #22c55e 0%, #065f46 100%);
+            --grad-hover: linear-gradient(135deg, #16a34a 0%, #042f2e 100%);
+            --grad-soft: linear-gradient(135deg, rgba(34, 197, 94, 0.12) 0%, rgba(6, 95, 70, 0.12) 100%);
+            --bg-white: #ffffff;
+            --bg-surface: #f8fafc;
+            --border-color: #e2e8f0;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --sidebar-width: 270px;
+            --header-height: 72px;
+            --footer-height: 44px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-white);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* ================= LOGIN SCREEN ================= */
+        .login-wrapper {
+            position: fixed;
+            inset: 0;
+            background-color: var(--bg-white);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            z-index: 3000;
+        }
+
+        .login-wrapper.hidden {
+            display: none;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 400px;
+            background: var(--bg-white);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 36px 28px;
+            box-shadow: 0 20px 50px rgba(6, 78, 59, 0.08);
+            text-align: center;
+        }
+
+        .login-logos {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+
+        .login-logos img {
+            height: 48px;
+            width: auto;
+            object-fit: contain;
+            border-radius: 10px;
+        }
+
+        .login-title {
+            font-size: 18px;
+            font-weight: 800;
+            background: var(--grad-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.3px;
+            margin-bottom: 4px;
+        }
+
+        .login-subtitle {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            margin-bottom: 26px;
+        }
+
+        .login-form {
+            text-align: left;
+        }
+
+        .input-group {
+            margin-bottom: 16px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 6px;
+        }
+
+        .input-field-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-field-wrap i.field-icon {
+            position: absolute;
+            left: 14px;
+            color: #059669;
+            font-size: 14px;
+        }
+
+        .login-input {
+            width: 100%;
+            padding: 12px 40px 12px 40px;
+            border-radius: 12px;
+            border: 1.5px solid var(--border-color);
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-main);
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        .login-input:focus {
+            border-color: var(--green-mid);
+            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.1);
+        }
+
+        .toggle-pass {
+            position: absolute;
+            right: 14px;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .login-error {
+            display: none;
+            background: #fef2f2;
+            color: #dc2626;
+            border: 1px solid #fecaca;
+            padding: 10px 12px;
+            border-radius: 10px;
+            font-size: 12.5px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 12px;
+            background: var(--grad-primary);
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 6px 18px rgba(16, 185, 129, 0.28);
+            transition: all 0.25s ease;
+            margin-top: 4px;
+        }
+
+        .btn-login:hover {
+            background: var(--grad-hover);
+            transform: translateY(-1px);
+        }
+
+        .login-tag {
+            margin-top: 22px;
+            font-size: 12px;
+            font-weight: 700;
+            background: var(--grad-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* ================= APP SHELL ================= */
+        .app-shell {
+            display: none;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .app-shell.active {
+            display: flex;
+        }
+
+        /* ================= HEADER ================= */
+        .app-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: var(--header-height);
+            background-color: var(--bg-white);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            z-index: 1000;
+            box-shadow: 0 2px 12px rgba(6, 78, 59, 0.04);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .menu-toggle {
+            display: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            border: none;
+            background: var(--grad-primary);
+            color: #ffffff;
+            font-size: 18px;
+            cursor: pointer;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s ease;
+        }
+
+        .menu-toggle:active {
+            transform: scale(0.95);
+        }
+
+        .brand-box {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-logo {
+            height: 42px;
+            width: auto;
+            object-fit: contain;
+            border-radius: 6px;
+        }
+
+        .brand-titles h1 {
+            font-size: 16px;
+            font-weight: 800;
+            letter-spacing: -0.3px;
+            background: var(--grad-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.2;
+        }
+
+        .brand-titles span {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        /* Jam Digital */
+        .clock-pill {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            padding: 8px 14px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--green-dark);
+        }
+
+        .clock-pill i {
+            background: var(--grad-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Tombol Absensi */
+        .btn-absensi {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 16px;
+            border: none;
+            border-radius: 12px;
+            background: var(--grad-primary);
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+            transition: all 0.25s ease;
+        }
+
+        .btn-absensi:hover {
+            background: var(--grad-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(6, 95, 70, 0.3);
+        }
+
+        .btn-absensi.checked-in {
+            background: #ecfdf5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+            box-shadow: none;
+        }
+
+        /* Profil Nama User */
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-left: 12px;
+            border-left: 1px solid var(--border-color);
+        }
+
+        .user-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
+            background: var(--grad-primary);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 14px;
+        }
+
+        .user-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-name {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .user-role {
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        /* ================= SIDEBAR ================= */
+        .app-sidebar {
+            position: fixed;
+            top: var(--header-height);
+            left: 0;
+            bottom: var(--footer-height);
+            width: var(--sidebar-width);
+            background-color: var(--bg-white);
+            border-right: 1px solid var(--border-color);
+            padding: 20px 14px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow-y: auto;
+            z-index: 950;
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .nav-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .nav-label {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #94a3b8;
+            padding: 0 12px 6px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 12px;
+            text-decoration: none;
+            color: var(--text-muted);
+            font-size: 13.5px;
+            font-weight: 600;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .nav-item-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nav-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            background: var(--bg-surface);
+            color: #059669;
+            transition: all 0.2s ease;
+        }
+
+        .nav-item:hover {
+            background: var(--grad-soft);
+            color: var(--green-dark);
+        }
+
+        .nav-item:hover .nav-icon {
+            background: var(--grad-primary);
+            color: #ffffff;
+        }
+
+        .nav-item.active {
+            background: var(--grad-primary);
+            color: #ffffff;
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.25);
+        }
+
+        .nav-item.active .nav-icon {
+            background: rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+        }
+
+        /* Submenu Activity */
+        .chevron-icon {
+            font-size: 11px;
+            transition: transform 0.25s ease;
+        }
+
+        .nav-item.open .chevron-icon {
+            transform: rotate(180deg);
+        }
+
+        .submenu {
+            display: none;
+            flex-direction: column;
+            gap: 4px;
+            padding-left: 24px;
+            margin-top: 2px;
+            margin-bottom: 4px;
+        }
+
+        .submenu.show {
+            display: flex;
+            animation: slideDown 0.25s ease forwards;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .submenu-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-muted);
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .submenu-item::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background-color: #cbd5e1;
+            transition: all 0.2s ease;
+        }
+
+        .submenu-item:hover {
+            color: var(--green-dark);
+            background: var(--grad-soft);
+        }
+
+        .submenu-item:hover::before {
+            background: var(--green-mid);
+            transform: scale(1.25);
+        }
+
+        .submenu-item.active {
+            background: var(--grad-soft);
+            color: var(--green-dark);
+            font-weight: 700;
+        }
+
+        .submenu-item.active::before {
+            background: var(--green-dark);
+            transform: scale(1.3);
+        }
+
+        /* Log Out Button */
+        .nav-bottom {
+            padding-top: 14px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .nav-logout {
+            color: #dc2626;
+        }
+
+        .nav-logout .nav-icon {
+            background: #fef2f2;
+            color: #dc2626;
+        }
+
+        .nav-logout:hover {
+            background: #fef2f2;
+            color: #b91c1c;
+        }
+
+        .nav-logout:hover .nav-icon {
+            background: #dc2626;
+            color: #ffffff;
+        }
+
+        /* ================= MAIN CONTENT ================= */
+        .app-main {
+            margin-top: var(--header-height);
+            margin-left: var(--sidebar-width);
+            margin-bottom: var(--footer-height);
+            flex: 1;
+            background-color: var(--bg-white);
+            min-height: calc(100vh - var(--header-height) - var(--footer-height));
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        #content-frame {
+            width: 100%;
+            flex: 1;
+            border: none;
+            background-color: var(--bg-white);
+            min-height: calc(100vh - var(--header-height) - var(--footer-height));
+        }
+
+        /* ================= FOOTER ================= */
+        .app-footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: var(--footer-height);
+            background: var(--grad-primary);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+            z-index: 1000;
+        }
+
+        /* ================= MODAL ABSENSI & HISTORY PDF ================= */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.45);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            padding: 16px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-card {
+            background: var(--bg-white);
+            border-radius: 20px;
+            width: 100%;
+            max-width: 680px;
+            padding: 24px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            border: 1px solid var(--border-color);
+            animation: popIn 0.25s ease;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 18px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .modal-header h3 {
+            font-size: 17px;
+            font-weight: 800;
+            color: var(--green-dark);
+        }
+
+        .modal-close {
+            background: var(--bg-surface);
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            cursor: pointer;
+            color: var(--text-muted);
+        }
+
+        .absen-form-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 5px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            font-size: 13px;
+            font-weight: 600;
+            outline: none;
+            transition: border-color 0.2s;
+            background: #ffffff;
+        }
+
+        .form-control:focus {
+            border-color: var(--green-mid);
+        }
+
+        .absen-action-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 4px;
+        }
+
+        .btn-submit {
+            padding: 11px 18px;
+            border: none;
+            border-radius: 12px;
+            background: var(--grad-primary);
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .btn-pdf-download {
+            padding: 11px 16px;
+            border: 1.5px solid #065f46;
+            border-radius: 12px;
+            background: #ecfdf5;
+            color: #065f46;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-pdf-download:hover {
+            background: var(--grad-primary);
+            color: #ffffff;
+        }
+
+        .history-section {
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .history-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .history-header h4 {
+            font-size: 13.5px;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .history-badge {
+            font-size: 11px;
+            font-weight: 700;
+            background: var(--grad-soft);
+            color: var(--green-dark);
+            padding: 4px 10px;
+            border-radius: 99px;
+        }
+
+        .history-table-wrap {
+            max-height: 220px;
+            overflow-y: auto;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            text-align: left;
+        }
+
+        .history-table thead {
+            background: var(--grad-primary);
+            color: #ffffff;
+            position: sticky;
+            top: 0;
+        }
+
+        .history-table th,
+        .history-table td {
+            padding: 9px 11px;
+            border-bottom: 1px solid var(--border-color);
+            white-space: nowrap;
+        }
+
+        .history-table tbody tr:hover {
+            background: #f0fdf4;
+        }
+
+        /* ================= RESPONSIVE MOBILE / TABLET ================= */
+        .sidebar-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.4);
+            z-index: 900;
+        }
+
+        .sidebar-backdrop.active {
+            display: block;
+        }
+
+        @media (max-width: 992px) {
+            .menu-toggle {
+                display: flex;
+            }
+
+            .app-sidebar {
+                transform: translateX(-100%);
+                bottom: 0;
+                height: calc(100vh - var(--header-height));
+            }
+
+            .app-sidebar.open {
+                transform: translateX(0);
+            }
+
+            .app-main {
+                margin-left: 0;
+            }
+
+            .brand-titles span,
+            .user-info {
+                display: none;
+            }
+
+            .user-profile {
+                padding-left: 0;
+                border-left: none;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .absen-form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .app-header {
+                padding: 0 14px;
+            }
+
+            .brand-titles h1 {
+                font-size: 13.5px;
+            }
+
+            .brand-logo {
+                height: 34px;
+            }
+
+            .clock-pill {
+                padding: 6px 10px;
+                font-size: 11.5px;
+            }
+
+            .btn-absensi span {
+                display: none;
+            }
+
+            .btn-absensi {
+                padding: 9px 11px;
+            }
+
+            .login-card {
+                padding: 28px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- HALAMAN LOGIN AWAL -->
+    <section class="login-wrapper" id="loginScreen">
+        <div class="login-card">
+            <div class="login-logos">
+                <img src="MIJ.PNG" alt="PT MIJ" onerror="this.style.display='none'">
+                <img src="RIC.JPEG" alt="RIC" onerror="this.style.display='none'">
+            </div>
+            <h2 class="login-title">RISK INTERVENTION CENTRE</h2>
+            <p class="login-subtitle">PT Majau Inti Jaya</p>
+
+            <div class="login-error" id="loginError">Username atau Password tidak valid.</div>
+
+            <form class="login-form" onsubmit="handleLogin(event)">
+                <div class="input-group">
+                    <label for="loginUser">Username</label>
+                    <div class="input-field-wrap">
+                        <i class="fa-solid fa-user field-icon"></i>
+                        <input type="text" id="loginUser" class="login-input" placeholder="Masukkan Username" autocomplete="off" required>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label for="loginPass">Password</label>
+                    <div class="input-field-wrap">
+                        <i class="fa-solid fa-lock field-icon"></i>
+                        <input type="password" id="loginPass" class="login-input" placeholder="Masukkan Password" required>
+                        <button type="button" class="toggle-pass" onclick="togglePasswordVisibility()" aria-label="Tampilkan Password">
+                            <i class="fa-regular fa-eye" id="eyeIcon"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-login">Masuk Sistem</button>
+            </form>
+
+            <div class="login-tag">#SiagaSalingMenjaga</div>
+        </div>
+    </section>
+
+    <!-- KERANGKA UTAMA APLIKASI -->
+    <div class="app-shell" id="appShell">
+        <!-- HEADER -->
+        <header class="app-header">
+            <div class="header-left">
+                <button class="menu-toggle" id="sidebarToggle" aria-label="Buka Menu">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <div class="brand-box">
+                    <img src="MIJ.PNG" alt="Logo PT MIJ" class="brand-logo" onerror="this.style.display='none'">
+                    <div class="brand-titles">
+                        <h1>RISK INTERVENTION CENTRE</h1>
+                        <span>PT Majau Inti Jaya</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="header-right">
+                <!-- Jam Real-Time -->
+                <div class="clock-pill">
+                    <i class="fa-regular fa-clock"></i>
+                    <span id="liveClock">00:00:00</span>
+                </div>
+
+                <!-- Tombol Absensi -->
+                <button class="btn-absensi" id="btnAbsensi" onclick="openAbsensiModal()">
+                    <i class="fa-solid fa-fingerprint"></i>
+                    <span id="absensiLabel">Absensi</span>
+                </button>
+
+                <!-- Nama User -->
+                <div class="user-profile">
+                    <div class="user-avatar" id="userInitial">OP</div>
+                    <div class="user-info">
+                        <span class="user-name" id="displayUserName">User</span>
+                        <span class="user-role" id="displayUserShift">Shift Duty</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- BACKDROP MOBILE -->
+        <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+        <!-- SIDEBAR -->
+        <aside class="app-sidebar" id="appSidebar">
+            <div class="nav-group">
+                <div class="nav-label">Menu Utama</div>
+
+                <!-- a. Dashboard / Analitik -->
+                <a href="dashboard.html" class="nav-item active" data-page="dashboard.html" onclick="navigatePage(event, this)">
+                    <div class="nav-item-left">
+                        <div class="nav-icon"><i class="fa-solid fa-chart-pie"></i></div>
+                        <span>Dashboard / Analitik</span>
+                    </div>
+                </a>
+
+                <!-- b. Data Unit -->
+                <a href="master.html" class="nav-item" data-page="master.html" onclick="navigatePage(event, this)">
+                    <div class="nav-item-left">
+                        <div class="nav-icon"><i class="fa-solid fa-truck-front"></i></div>
+                        <span>Data Unit</span>
+                    </div>
+                </a>
+
+                <!-- c. Activity (Dropdown Sub Menu) -->
+                <button type="button" class="nav-item" id="btnActivity" onclick="toggleActivityMenu(this)">
+                    <div class="nav-item-left">
+                        <div class="nav-icon"><i class="fa-solid fa-satellite-dish"></i></div>
+                        <span>Activity</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-down chevron-icon"></i>
+                </button>
+                <div class="submenu" id="submenuActivity">
+                    <a href="real.html" class="submenu-item" data-page="real.html" onclick="navigatePage(event, this)">
+                        <span>Real Time</span>
+                    </a>
+                    <a href="post.html" class="submenu-item" data-page="post.html" onclick="navigatePage(event, this)">
+                        <span>Post Event</span>
+                    </a>
+                </div>
+
+                <!-- d. Status / Maintenance -->
+                <a href="status.html" class="nav-item" data-page="status.html" onclick="navigatePage(event, this)">
+                    <div class="nav-item-left">
+                        <div class="nav-icon"><i class="fa-solid fa-screwdriver-wrench"></i></div>
+                        <span>Status / Maintenance</span>
+                    </div>
+                </a>
+
+                <!-- e. Coaching / Treatment -->
+                <a href="coaching.html" class="nav-item" data-page="coaching.html" onclick="navigatePage(event, this)">
+                    <div class="nav-item-left">
+                        <div class="nav-icon"><i class="fa-solid fa-user-shield"></i></div>
+                        <span>Coaching / Treatment</span>
+                    </div>
+                </a>
+            </div>
+
+            <!-- f. Log Out -->
+            <div class="nav-bottom">
+                <a href="index.html" class="nav-item nav-logout" onclick="handleLogout(event)">
+                    <div class="nav-item-left">
+                        <div class="nav-icon"><i class="fa-solid fa-right-from-bracket"></i></div>
+                        <span>Log Out</span>
+                    </div>
+                </a>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT (KOSONG - TERISI DARI MASING-MASING FILE HTML) -->
+        <main class="app-main">
+            <iframe id="content-frame" name="contentFrame" src="" title="Main Content"></iframe>
+        </main>
+
+        <!-- FOOTER -->
+        <footer class="app-footer">
+            #SiagaSalingMenjaga
+        </footer>
+    </div>
+
+    <!-- MODAL ABSENSI CLOUD + HISTORY ABSEN + DOWNLOAD PDF -->
+    <div class="modal-overlay" id="absensiModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Absensi Duty RIC</h3>
+                <button class="modal-close" onclick="closeAbsensiModal()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="formAbsensi" onsubmit="submitCloudAbsensi(event)">
+                <div class="absen-form-grid">
+                    <div class="form-group">
+                        <label>Nama Lengkap</label>
+                        <input type="text" id="inputNama" class="form-control" readonly required>
+                    </div>
+                    <div class="form-group">
+                        <label>Shift Kerja</label>
+                        <select id="inputShift" class="form-control" required>
+                            <option value="Shift 1 (Siang)">Shift 1 (Siang)</option>
+                            <option value="Shift 2 (Malam)">Shift 2 (Malam)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Status Kehadiran</label>
+                        <select id="inputStatus" class="form-control" required>
+                            <option value="Hadir - On Duty">Hadir - On Duty</option>
+                            <option value="Serah Terima Shift">Serah Terima Shift</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="absen-action-row">
+                    <button type="submit" class="btn-submit" id="btnSubmitAbsensi">
+                        <i class="fa-solid fa-check-circle"></i> Simpan Absensi
+                    </button>
+                    <button type="button" class="btn-pdf-download" onclick="downloadAbsensiPDF()">
+                        <i class="fa-solid fa-file-pdf"></i> Download History PDF
+                    </button>
+                </div>
+            </form>
+
+            <!-- TABEL HISTORY ABSEN -->
+            <div class="history-section">
+                <div class="history-header">
+                    <h4><i class="fa-solid fa-clock-rotate-left" style="color:#059669; margin-right:6px;"></i> History Absensi</h4>
+                    <span class="history-badge" id="absensiHistoryCount">0 Data</span>
+                </div>
+                <div class="history-table-wrap">
+                    <table class="history-table">
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Tanggal & Jam</th>
+                                <th>Nama Lengkap</th>
+                                <th>Shift</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="absensiHistoryBody">
+                            <tr>
+                                <td colspan="5" style="text-align:center; color:#64748b; padding:18px;">Belum ada data history absensi.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Konfigurasi Endpoint Cloud (Google Apps Script Web App URL)
+        const CLOUD_API_URL = "https://script.google.com/macros/s/AKfycbzd_3lDShdGs4rdK3NbW47ptnryGY3UF0PU_qOQiz-xmTmg0OVpjQpf6_iGA2d0c4L6/exec";
+        const CLOUD_TIMEOUT_MS = 12000;
+        const ABSENSI_HISTORY_KEY = "ric_absensi_history_v1";
+        const COACHING_QUEUE_KEY = "ric_coaching_queue";
+        const SESSION_STORAGE_KEY = "ric_cloud_session_v1";
+        const ACTIVE_PAGE_KEY = "ric_active_page_v1";
+
+        // Daftar Akun Resmi
+        const USERS_DB = {
+            "ODJ39": {
+                password: "ODJ39",
+                fullName: "ADIL MURSIDI GORAN",
+                role: "PIC RIC - PT MIJ"
+            },
+            "KVVLO": {
+                password: "KVVLO",
+                fullName: "SYAHARUDDIN",
+                role: "CO HSE - PT MIJ"
+            }
+        };
+
+        // State Memori Sesi & History Absensi
+        let sessionUser = null;
+        let absensiHistory = [];
+        let coachingCloudCache = [];
+        let isCloudSyncing = false;
+
+        // ================= CLOUD TRANSPORT LAYER =================
+        function isCloudConfigured() {
+            return typeof CLOUD_API_URL === "string" && CLOUD_API_URL.trim().length > 0;
+        }
+
+        async function cloudGet(params = {}) {
+            if (!isCloudConfigured()) {
+                return { ok: false, offline: true, data: null };
+            }
+            const url = new URL(CLOUD_API_URL.trim());
+            Object.entries(params).forEach(([k, v]) => {
+                if (v !== undefined && v !== null) url.searchParams.set(k, String(v));
+            });
+            url.searchParams.set("_t", String(Date.now()));
+
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), CLOUD_TIMEOUT_MS);
+
+            try {
+                const res = await fetch(url.toString(), {
+                    method: "GET",
+                    cache: "no-store",
+                    signal: controller.signal
+                });
+                clearTimeout(timer);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const json = await res.json();
+                return { ok: true, data: json };
+            } catch (err) {
+                clearTimeout(timer);
+                console.warn("Cloud GET fallback:", err);
+                return { ok: false, error: err, data: null };
+            }
+        }
+
+        async function cloudPost(payload = {}, expectJson = false) {
+            if (!isCloudConfigured()) {
+                return { ok: false, offline: true, data: null };
+            }
+            const endpoint = CLOUD_API_URL.trim();
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), CLOUD_TIMEOUT_MS);
+
+            try {
+                if (expectJson) {
+                    const res = await fetch(endpoint, {
+                        method: "POST",
+                        headers: { "Content-Type": "text/plain;charset=utf-8" },
+                        body: JSON.stringify(payload),
+                        signal: controller.signal
+                    });
+                    clearTimeout(timer);
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    const data = await res.json().catch(() => ({}));
+                    return { ok: true, data };
+                } else {
+                    await fetch(endpoint, {
+                        method: "POST",
+                        mode: "no-cors",
+                        headers: { "Content-Type": "text/plain;charset=utf-8" },
+                        body: JSON.stringify(payload),
+                        signal: controller.signal
+                    });
+                    clearTimeout(timer);
+                    return { ok: true, opaque: true };
+                }
+            } catch (err) {
+                clearTimeout(timer);
+                console.warn("Cloud POST fallback:", err);
+                return { ok: false, error: err };
+            }
+        }
+
+        // Sinkronisasi Cloud untuk Modul COACHING.HTML
+        function mergeCoachingRecords(primaryList = [], secondaryList = []) {
+            const seen = new Set();
+            const merged = [];
+            const combined = [
+                ...(Array.isArray(primaryList) ? primaryList : []),
+                ...(Array.isArray(secondaryList) ? secondaryList : [])
+            ];
+
+            combined.forEach((item) => {
+                if (!item || typeof item !== "object") return;
+                const keyId = String(item.id || item.sourceEventId || `${item.noLambung || ""}|${item.driverName || ""}|${item.submittedAt || ""}`);
+                if (!seen.has(keyId)) {
+                    seen.add(keyId);
+                    merged.push(item);
+                }
+            });
+
+            merged.sort((a, b) => {
+                const ta = new Date(b.updatedAt || b.completedAt || b.verifiedAt || b.submittedAt || 0).getTime() || 0;
+                const tb = new Date(a.updatedAt || a.completedAt || a.verifiedAt || a.submittedAt || 0).getTime() || 0;
+                return ta - tb;
+            });
+
+            return merged;
+        }
+
+        function readLocalCoachingQueue() {
+            try {
+                const raw = localStorage.getItem(COACHING_QUEUE_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function writeLocalCoachingQueue(list) {
+            try {
+                localStorage.setItem(COACHING_QUEUE_KEY, JSON.stringify(Array.isArray(list) ? list : []));
+            } catch (e) {}
+        }
+
+        async function syncCoachingFromCloud() {
+            const localQueue = readLocalCoachingQueue();
+            coachingCloudCache = mergeCoachingRecords(localQueue, coachingCloudCache);
+            if (!isCloudConfigured()) return coachingCloudCache;
+
+            const res = await cloudGet({ action: "getCoaching" });
+            if (res.ok && res.data) {
+                let cloudItems = [];
+                if (Array.isArray(res.data)) cloudItems = res.data;
+                else if (Array.isArray(res.data.records)) cloudItems = res.data.records;
+                else if (Array.isArray(res.data.data)) cloudItems = res.data.data;
+                else if (Array.isArray(res.data.value)) cloudItems = res.data.value;
+
+                if (cloudItems.length > 0) {
+                    coachingCloudCache = mergeCoachingRecords(cloudItems, readLocalCoachingQueue());
+                    writeLocalCoachingQueue(coachingCloudCache);
+                }
+            }
+            return coachingCloudCache;
+        }
+
+        async function pushCoachingEventToCloud(payload = {}) {
+            if (!payload || typeof payload !== "object") return { ok: false };
+            const currentQueue = readLocalCoachingQueue();
+
+            if (payload.action === "verifyCoaching" && payload.id) {
+                const idx = currentQueue.findIndex(x => String(x.id) === String(payload.id));
+                if (idx !== -1) {
+                    currentQueue[idx].workflowStage = payload.decision === "LANJUT" ? "TO_COACH" : "STOPPED";
+                    currentQueue[idx].statusCoaching = payload.decision === "LANJUT" ? "TO_COACH" : "STOPPED";
+                    currentQueue[idx].updatedAt = new Date().toISOString();
+                }
+                writeLocalCoachingQueue(currentQueue);
+            } else if (payload.action === "completeCoaching" && payload.item) {
+                const itemObj = { ...payload.item, workflowStage: "COMPLETED", statusCoaching: "COMPLETED", updatedAt: new Date().toISOString() };
+                const merged = mergeCoachingRecords([itemObj], currentQueue);
+                writeLocalCoachingQueue(merged);
+            } else if (Array.isArray(payload.queue)) {
+                const merged = mergeCoachingRecords(payload.queue, currentQueue);
+                writeLocalCoachingQueue(merged);
+            }
+
+            const res = await cloudPost({
+                ...payload,
+                module: "coaching",
+                updatedBy: sessionUser ? sessionUser.username : "",
+                updatedByName: sessionUser ? sessionUser.nama : ""
+            }, false);
+
+            if (isCloudConfigured()) {
+                await cloudPost({
+                    action: "setStore",
+                    key: COACHING_QUEUE_KEY,
+                    value: readLocalCoachingQueue()
+                }, false);
+            }
+
+            return res;
+        }
+
+        function mergeAbsensiRecords(primaryList = [], secondaryList = []) {
+            const seen = new Set();
+            const merged = [];
+            const combined = [...(Array.isArray(primaryList) ? primaryList : []), ...(Array.isArray(secondaryList) ? secondaryList : [])];
+
+            combined.forEach((item) => {
+                if (!item || typeof item !== "object") return;
+                const recordId = item.id || `${item.timestamp || ""}|${item.username || item.nama || ""}|${item.shift || ""}|${item.status || ""}`;
+                if (!seen.has(recordId)) {
+                    seen.add(recordId);
+                    merged.push({
+                        id: item.id || recordId,
+                        timestamp: item.timestamp || new Date().toISOString(),
+                        username: item.username || "",
+                        nama: item.nama || "-",
+                        shift: item.shift || "-",
+                        status: item.status || "-",
+                        synced: item.synced !== undefined ? item.synced : true
+                    });
+                }
+            });
+
+            merged.sort((a, b) => {
+                const ta = new Date(a.timestamp).getTime() || 0;
+                const tb = new Date(b.timestamp).getTime() || 0;
+                return tb - ta;
+            });
+
+            return merged;
+        }
+
+        async function syncAbsensiFromCloud() {
+            if (!isCloudConfigured() || isCloudSyncing) return;
+            isCloudSyncing = true;
+            try {
+                const res = await cloudGet({ action: "getAbsensi" });
+                if (res.ok && res.data) {
+                    const cloudItems = Array.isArray(res.data)
+                        ? res.data
+                        : (Array.isArray(res.data.records) ? res.data.records : (Array.isArray(res.data.data) ? res.data.data : []));
+                    if (cloudItems.length > 0) {
+                        absensiHistory = mergeAbsensiRecords(cloudItems, absensiHistory);
+                        saveAbsensiHistory();
+                        renderAbsensiHistoryTable();
+                        refreshHeaderAbsensiState();
+                    }
+                }
+            } finally {
+                isCloudSyncing = false;
+            }
+        }
+
+        function refreshHeaderAbsensiState() {
+            if (!sessionUser) return;
+            const todayStr = new Date().toISOString().slice(0, 10);
+            const latestToday = absensiHistory.find((item) => {
+                const sameUser = (item.username && item.username === sessionUser.username) || (item.nama && item.nama === sessionUser.nama);
+                const itemDate = item.timestamp ? new Date(item.timestamp).toISOString().slice(0, 10) : "";
+                return sameUser && itemDate === todayStr;
+            });
+
+            const btnAbsen = document.getElementById('btnAbsensi');
+            const labelAbsen = document.getElementById('absensiLabel');
+            if (latestToday) {
+                sessionUser.absen = true;
+                sessionUser.shift = latestToday.shift || sessionUser.shift;
+                document.getElementById('displayUserShift').textContent = sessionUser.shift;
+                if (btnAbsen) btnAbsen.classList.add('checked-in');
+                if (labelAbsen) labelAbsen.textContent = "Hadir";
+            }
+        }
+
+        function persistSession(userObj) {
+            try {
+                if (userObj) {
+                    sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(userObj));
+                } else {
+                    sessionStorage.removeItem(SESSION_STORAGE_KEY);
+                }
+            } catch (e) {}
+        }
+
+        function loadPersistedSession() {
+            try {
+                const raw = sessionStorage.getItem(SESSION_STORAGE_KEY);
+                if (!raw) return null;
+                const parsed = JSON.parse(raw);
+                if (parsed && parsed.username && parsed.nama) return parsed;
+            } catch (e) {}
+            return null;
+        }
+
+        function saveActivePage(page) {
+            try {
+                if (page) sessionStorage.setItem(ACTIVE_PAGE_KEY, page);
+                else sessionStorage.removeItem(ACTIVE_PAGE_KEY);
+            } catch (e) {}
+        }
+
+        function getSavedActivePage() {
+            try {
+                return sessionStorage.getItem(ACTIVE_PAGE_KEY) || "dashboard.html";
+            } catch (e) {
+                return "dashboard.html";
+            }
+        }
+
+        function loadAbsensiHistory() {
+            try {
+                const raw = localStorage.getItem(ABSENSI_HISTORY_KEY);
+                absensiHistory = raw ? JSON.parse(raw) : [];
+                if (!Array.isArray(absensiHistory)) absensiHistory = [];
+            } catch (e) {
+                absensiHistory = [];
+            }
+            renderAbsensiHistoryTable();
+        }
+
+        function saveAbsensiHistory() {
+            try {
+                localStorage.setItem(ABSENSI_HISTORY_KEY, JSON.stringify(absensiHistory));
+            } catch (e) {}
+        }
+
+        function formatAbsenDateTime(isoStr) {
+            const d = isoStr ? new Date(isoStr) : new Date();
+            if (isNaN(d.getTime())) return isoStr || "-";
+            const pad = (n) => String(n).padStart(2, '0');
+            return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+        }
+
+        function renderAbsensiHistoryTable() {
+            const tbody = document.getElementById('absensiHistoryBody');
+            const badge = document.getElementById('absensiHistoryCount');
+            if (!tbody) return;
+
+            if (badge) badge.textContent = `${absensiHistory.length} Data`;
+
+            if (absensiHistory.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#64748b; padding:18px;">Belum ada data history absensi.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = absensiHistory.map((item, idx) => `
+                <tr>
+                    <td>${idx + 1}</td>
+                    <td>${formatAbsenDateTime(item.timestamp)}</td>
+                    <td><strong>${item.nama || "-"}</strong></td>
+                    <td>${item.shift || "-"}</td>
+                    <td>${item.status || "-"}</td>
+                </tr>
+            `).join("");
+        }
+
+        function downloadAbsensiPDF() {
+            if (!absensiHistory || absensiHistory.length === 0) {
+                alert("Belum ada data history absensi untuk diunduh ke PDF.");
+                return;
+            }
+
+            const jspdfLib = window.jspdf && window.jspdf.jsPDF ? window.jspdf.jsPDF : null;
+            if (!jspdfLib) {
+                alert("Pustaka PDF sedang dimuat, silakan coba beberapa saat lagi.");
+                return;
+            }
+
+            const doc = new jspdfLib({ orientation: "portrait", unit: "mm", format: "a4" });
+            const now = new Date();
+            const pad = (n) => String(n).padStart(2, '0');
+            const dateStamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(14);
+            doc.setTextColor(6, 78, 59);
+            doc.text("HISTORY ABSENSI DUTY - RISK INTERVENTION CENTRE", 14, 16);
+
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(10);
+            doc.setTextColor(71, 85, 105);
+            doc.text("PT Majau Inti Jaya | #SiagaSalingMenjaga", 14, 22);
+            doc.text(`Dicetak pada: ${formatAbsenDateTime(now.toISOString())}`, 14, 27);
+
+            const tableRows = absensiHistory.map((item, index) => [
+                index + 1,
+                formatAbsenDateTime(item.timestamp),
+                item.nama || "-",
+                item.username || "-",
+                item.shift || "-",
+                item.status || "-"
+            ]);
+
+            if (typeof doc.autoTable === "function") {
+                doc.autoTable({
+                    startY: 32,
+                    head: [["No", "Tanggal & Jam", "Nama Lengkap", "ID User", "Shift Kerja", "Status Kehadiran"]],
+                    body: tableRows,
+                    theme: "grid",
+                    headStyles: { fillColor: [6, 95, 70], textColor: [255, 255, 255], fontStyle: "bold" },
+                    styles: { fontSize: 9, cellPadding: 2.5 }
+                });
+            } else {
+                let yPos = 35;
+                tableRows.forEach((r) => {
+                    doc.text(`${r[0]}. ${r[1]} | ${r[2]} | ${r[4]} | ${r[5]}`, 14, yPos);
+                    yPos += 6;
+                });
+            }
+
+            doc.save(`History_Absensi_RIC_PT_MIJ_${dateStamp}.pdf`);
+        }
+
+        function activateAppSession(userObj, targetPage = "dashboard.html") {
+            sessionUser = { ...userObj };
+            persistSession(sessionUser);
+
+            document.getElementById('displayUserName').textContent = sessionUser.nama;
+            document.getElementById('displayUserShift').textContent = sessionUser.role;
+            const initials = sessionUser.nama.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
+            document.getElementById('userInitial').textContent = initials;
+
+            const btnAbsen = document.getElementById('btnAbsensi');
+            btnAbsen.classList.remove('checked-in');
+            document.getElementById('absensiLabel').textContent = "Absensi";
+
+            loadAbsensiHistory();
+            refreshHeaderAbsensiState();
+
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('appShell').classList.add('active');
+
+            const pageToLoad = targetPage || "dashboard.html";
+            saveActivePage(pageToLoad);
+            highlightNavForPage(pageToLoad);
+            document.getElementById('content-frame').src = pageToLoad;
+
+            if (isCloudConfigured()) {
+                syncAbsensiFromCloud();
+                syncCoachingFromCloud();
+            }
+        }
+
+        function highlightNavForPage(targetUrl) {
+            document.querySelectorAll('.nav-item, .submenu-item').forEach(item => {
+                if (item.id !== 'btnActivity') {
+                    item.classList.remove('active');
+                }
+            });
+            const matched = document.querySelector(`[data-page="${targetUrl}"]`);
+            if (matched) {
+                matched.classList.add('active');
+                if (matched.classList.contains('submenu-item')) {
+                    document.getElementById('btnActivity').classList.add('open');
+                    document.getElementById('submenuActivity').classList.add('show');
+                }
+            }
+        }
+
+        // 0. Autentikasi Login (Lokal + Opsional Cloud Auth)
+        function togglePasswordVisibility() {
+            const passInput = document.getElementById('loginPass');
+            const eyeIcon = document.getElementById('eyeIcon');
+            if (passInput.type === 'password') {
+                passInput.type = 'text';
+                eyeIcon.classList.replace('fa-eye', 'fa-eye-slash');
+            } else {
+                passInput.type = 'password';
+                eyeIcon.classList.replace('fa-eye-slash', 'fa-eye');
+            }
+        }
+
+        async function handleLogin(event) {
+            event.preventDefault();
+            const username = document.getElementById('loginUser').value.trim().toUpperCase();
+            const password = document.getElementById('loginPass').value.trim();
+            const errorBox = document.getElementById('loginError');
+
+            let userRecord = USERS_DB[username];
+            let authenticated = Boolean(userRecord && userRecord.password === password);
+
+            if (!authenticated && isCloudConfigured()) {
+                const cloudAuth = await cloudGet({ action: "auth", username, password });
+                if (cloudAuth.ok && cloudAuth.data && cloudAuth.data.authenticated) {
+                    authenticated = true;
+                    userRecord = {
+                        password,
+                        fullName: cloudAuth.data.fullName || username,
+                        role: cloudAuth.data.role || "PIC RIC - PT MIJ"
+                    };
+                }
+            }
+
+            if (authenticated && userRecord) {
+                errorBox.style.display = 'none';
+                const activeUser = {
+                    username: username,
+                    nama: userRecord.fullName,
+                    role: userRecord.role,
+                    shift: "Shift Duty",
+                    absen: false,
+                    loginAt: new Date().toISOString()
+                };
+
+                if (isCloudConfigured()) {
+                    cloudPost({
+                        action: "login",
+                        timestamp: activeUser.loginAt,
+                        username: activeUser.username,
+                        nama: activeUser.nama,
+                        role: activeUser.role
+                    });
+                }
+
+                activateAppSession(activeUser, "dashboard.html");
+            } else {
+                errorBox.style.display = 'block';
+            }
+        }
+
+        // 1. Live Clock
+        function updateClock() {
+            const now = new Date();
+            const pad = (n) => String(n).padStart(2, '0');
+            const timeStr = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+            document.getElementById('liveClock').textContent = timeStr;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // 2. Toggle Sidebar Mobile
+        const sidebar = document.getElementById('appSidebar');
+        const backdrop = document.getElementById('sidebarBackdrop');
+        const toggleBtn = document.getElementById('sidebarToggle');
+
+        function closeMobileSidebar() {
+            sidebar.classList.remove('open');
+            backdrop.classList.remove('active');
+        }
+
+        toggleBtn.addEventListener('click', () => {
+            sidebar.classList.toggle('open');
+            backdrop.classList.toggle('active');
+        });
+
+        backdrop.addEventListener('click', closeMobileSidebar);
+
+        // 3. Toggle Submenu Activity
+        function toggleActivityMenu(btn) {
+            btn.classList.toggle('open');
+            const submenu = document.getElementById('submenuActivity');
+            submenu.classList.toggle('show');
+        }
+
+        // 4. Navigasi Halaman Dinamis ke Main Content
+        function navigatePage(event, el) {
+            event.preventDefault();
+            const targetUrl = el.getAttribute('data-page');
+
+            highlightNavForPage(targetUrl);
+            saveActivePage(targetUrl);
+            document.getElementById('content-frame').src = targetUrl;
+            closeMobileSidebar();
+        }
+
+        // 5. Log Out kembali ke halaman login awal (index.html)
+        function handleLogout(event) {
+            event.preventDefault();
+            const prevUser = sessionUser;
+            sessionUser = null;
+            persistSession(null);
+            saveActivePage("dashboard.html");
+
+            if (isCloudConfigured() && prevUser) {
+                cloudPost({
+                    action: "logout",
+                    timestamp: new Date().toISOString(),
+                    username: prevUser.username,
+                    nama: prevUser.nama
+                });
+            }
+
+            document.getElementById('loginUser').value = "";
+            document.getElementById('loginPass').value = "";
+            document.getElementById('content-frame').src = "";
+            closeMobileSidebar();
+
+            document.querySelectorAll('.nav-item, .submenu-item').forEach(item => {
+                item.classList.remove('active', 'open');
+            });
+            document.getElementById('submenuActivity').classList.remove('show');
+            document.querySelector('[data-page="dashboard.html"]').classList.add('active');
+
+            document.getElementById('appShell').classList.remove('active');
+            document.getElementById('loginScreen').classList.remove('hidden');
+        }
+
+        // 6. Modal & Fungsi Absensi Berbasis Cloud + History + PDF
+        function openAbsensiModal() {
+            if (!sessionUser) return;
+            document.getElementById('inputNama').value = sessionUser.nama;
+            loadAbsensiHistory();
+            document.getElementById('absensiModal').classList.add('active');
+            if (isCloudConfigured()) {
+                syncAbsensiFromCloud();
+            }
+        }
+
+        function closeAbsensiModal() {
+            document.getElementById('absensiModal').classList.remove('active');
+        }
+
+        async function submitCloudAbsensi(event) {
+            event.preventDefault();
+            if (!sessionUser) return;
+
+            const btn = document.getElementById('btnSubmitAbsensi');
+            const nama = sessionUser.nama;
+            const shift = document.getElementById('inputShift').value;
+            const status = document.getElementById('inputStatus').value;
+            const nowIso = new Date().toISOString();
+
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Memproses...`;
+
+            const payload = {
+                id: `${nowIso}_${sessionUser.username}`,
+                action: "absensi",
+                timestamp: nowIso,
+                username: sessionUser.username,
+                nama: nama,
+                shift: shift,
+                status: status,
+                synced: false
+            };
+
+            try {
+                if (isCloudConfigured()) {
+                    const cloudRes = await cloudPost(payload, false);
+                    payload.synced = Boolean(cloudRes && cloudRes.ok);
+                }
+
+                absensiHistory = mergeAbsensiRecords([payload], absensiHistory);
+                saveAbsensiHistory();
+                renderAbsensiHistoryTable();
+
+                sessionUser.shift = shift;
+                sessionUser.absen = true;
+                persistSession(sessionUser);
+                document.getElementById('displayUserShift').textContent = shift;
+
+                const btnAbsen = document.getElementById('btnAbsensi');
+                btnAbsen.classList.add('checked-in');
+                document.getElementById('absensiLabel').textContent = "Hadir";
+            } catch (err) {
+                console.error(err);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fa-solid fa-check-circle"></i> Simpan Absensi`;
+            }
+        }
+
+        // Bridge komunikasi Cloud untuk halaman di dalam iframe (termasuk COACHING.HTML)
+        window.addEventListener("message", async (event) => {
+            const msg = event.data;
+            const frameWin = document.getElementById("content-frame")?.contentWindow;
+            if (!msg || typeof msg !== "object" || !frameWin || event.source !== frameWin) return;
+
+            if (msg.type === "RIC_CLOUD_POST" && msg.payload) {
+                const isCoachingPayload = msg.payload.module === "coaching" ||
+                    ["verifyCoaching", "completeCoaching", "syncCoaching"].includes(msg.payload.action);
+                const res = isCoachingPayload
+                    ? await pushCoachingEventToCloud(msg.payload)
+                    : await cloudPost(msg.payload, Boolean(msg.expectJson));
+                frameWin.postMessage({ type: "RIC_CLOUD_POST_RESULT", requestId: msg.requestId || null, result: res }, "*");
+            } else if (msg.type === "RIC_CLOUD_GET") {
+                const params = msg.params || {};
+                let res;
+                if (params.action === "getCoaching") {
+                    const items = await syncCoachingFromCloud();
+                    res = { ok: true, data: { ok: true, records: items } };
+                } else {
+                    res = await cloudGet(params);
+                }
+                frameWin.postMessage({ type: "RIC_CLOUD_GET_RESULT", requestId: msg.requestId || null, result: res }, "*");
+            } else if (msg.type === "RIC_GET_SESSION") {
+                frameWin.postMessage({
+                    type: "RIC_SESSION_DATA",
+                    user: sessionUser,
+                    cloudConfigured: isCloudConfigured(),
+                    cloudApiUrl: CLOUD_API_URL
+                }, "*");
+            }
+        });
+
+        // Inisialisasi saat halaman dimuat
+        (function initCloudShell() {
+            loadAbsensiHistory();
+            const existingSession = loadPersistedSession();
+            if (existingSession) {
+                activateAppSession(existingSession, getSavedActivePage());
+            } else if (isCloudConfigured()) {
+                syncAbsensiFromCloud();
+                syncCoachingFromCloud();
+            }
+        })();
+    </script>
+</body>
+</html>
