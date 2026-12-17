@@ -1,0 +1,2248 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>POST EVENT DMS | RIC PT MIJ</title>
+
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome & Lucide Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Chart.js & SheetJS (Excel) -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+    <style>
+        :root {
+            --green-light: #34d399;
+            --green-mid: #10b981;
+            --green-dark: #064e3b;
+            --grad-primary: linear-gradient(135deg, #22c55e 0%, #065f46 100%);
+            --grad-hover: linear-gradient(135deg, #16a34a 0%, #042f2e 100%);
+            --grad-soft: linear-gradient(135deg, rgba(34, 197, 94, 0.12) 0%, rgba(6, 95, 70, 0.12) 100%);
+            --bg-white: #ffffff;
+            --bg-surface: #f8fafc;
+            --border-color: #e2e8f0;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-white);
+            color: var(--text-main);
+            padding: 24px;
+            min-height: 100vh;
+        }
+
+        /* ================= PAGE HEADER ================= */
+        .page-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .page-title h2 {
+            font-size: 20px;
+            font-weight: 800;
+            background: var(--grad-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.3px;
+        }
+
+        .page-title p {
+            font-size: 13px;
+            color: var(--text-muted);
+            font-weight: 500;
+            margin-top: 2px;
+        }
+
+        .header-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-grad {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
+            border: none;
+            border-radius: 12px;
+            background: var(--grad-primary);
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.22);
+            transition: all 0.2s ease;
+        }
+
+        .btn-grad:hover {
+            background: var(--grad-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-outline {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 12px;
+            background: var(--bg-white);
+            color: var(--text-main);
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-outline:hover {
+            border-color: var(--green-mid);
+            color: var(--green-dark);
+            background: var(--grad-soft);
+        }
+
+        .btn-danger-outline {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            border: 1.5px solid #fecaca;
+            border-radius: 12px;
+            background: #fef2f2;
+            color: #dc2626;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-danger-outline:hover {
+            background: #dc2626;
+            color: #ffffff;
+            border-color: #dc2626;
+        }
+
+        /* ================= KPI CARDS ================= */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .kpi-card {
+            background: var(--bg-white);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 18px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 10px rgba(6, 78, 59, 0.03);
+        }
+
+        .kpi-info span {
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .kpi-info h3 {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--green-dark);
+        }
+
+        .kpi-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: var(--grad-soft);
+            color: #059669;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .kpi-icon.red { background: #fef2f2; color: #dc2626; }
+        .kpi-icon.blue { background: #eff6ff; color: #2563eb; }
+        .kpi-icon.emerald { background: #ecfdf5; color: #059669; }
+
+        /* ================= CHART CARD ================= */
+        .chart-card {
+            background: var(--bg-white);
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            padding: 22px 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.03);
+        }
+
+        .chart-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .chart-header h4 {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--green-dark);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .chart-legend-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 14px;
+            margin-top: 6px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .chart-scroll-container { width: 100%; position: relative; }
+        .chart-wrapper { width: 100% !important; height: 340px; }
+
+        /* ================= CONTROL & FILTER BAR ================= */
+        .control-bar {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 14px 16px;
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .filter-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg-white);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 7px 12px;
+        }
+
+        .filter-input, .filter-select {
+            border: none;
+            outline: none;
+            background: transparent;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .filter-select-box {
+            padding: 8px 12px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-white);
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--text-main);
+            outline: none;
+        }
+
+        .filter-select-box:focus, .filter-group:focus-within {
+            border-color: var(--green-mid);
+        }
+
+        .btn-tool {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-white);
+            color: var(--text-main);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-tool:hover {
+            border-color: var(--green-mid);
+            background: var(--grad-soft);
+            color: var(--green-dark);
+        }
+
+        .btn-tool.primary {
+            background: var(--grad-primary);
+            color: #ffffff;
+            border: none;
+        }
+
+        .btn-tool.primary:hover {
+            background: var(--grad-hover);
+            color: #ffffff;
+        }
+
+        .counter-box {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--bg-white);
+            border: 1px solid var(--border-color);
+            padding: 6px 14px;
+            border-radius: 10px;
+        }
+
+        .counter-box span {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .counter-box strong {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--green-dark);
+        }
+
+        /* ================= DATA TABLE ================= */
+        .table-card {
+            background: var(--bg-white);
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.03);
+        }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            min-width: 960px;
+        }
+
+        thead {
+            background: var(--grad-primary);
+            color: #ffffff;
+        }
+
+        th {
+            padding: 14px 16px;
+            font-size: 11.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 13px 16px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-main);
+            border-bottom: 1px solid var(--border-color);
+            white-space: nowrap;
+        }
+
+        tbody tr {
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+
+        tbody tr:hover {
+            background-color: #f0fdf4;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .badge-green { background: #dcfce7; color: #166534; }
+        .badge-emerald { background: #d1fae5; color: #065f46; }
+        .badge-red { background: #fee2e2; color: #b91c1c; }
+        .badge-blue { background: #dbeafe; color: #1d4ed8; }
+        .badge-purple { background: #f3e8ff; color: #7e22ce; }
+        .badge-slate { background: #f1f5f9; color: #334155; }
+
+        /* Custom Tooltip Anomali */
+        .has-tooltip { position: relative; }
+        .anomaly-tooltip {
+            visibility: hidden;
+            opacity: 0;
+            transition: opacity 0.2s ease-in-out, transform 0.2s ease-in-out;
+            position: absolute;
+            z-index: 50;
+            left: 24px;
+            bottom: 100%;
+            transform: translateY(10px);
+            pointer-events: none;
+            width: 290px;
+            background: #0f172a;
+            border: 1px solid rgba(239, 68, 68, 0.5);
+            color: #ffffff;
+            padding: 14px;
+            border-radius: 14px;
+            box-shadow: 0 16px 32px rgba(0, 0, 0, 0.25);
+            white-space: normal;
+        }
+        .has-tooltip:hover .anomaly-tooltip {
+            visibility: visible;
+            opacity: 1;
+            transform: translateY(-6px);
+        }
+
+        .btn-icon-del {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            border: none;
+            background: #fef2f2;
+            color: #dc2626;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-icon-del:hover {
+            background: #dc2626;
+            color: #ffffff;
+        }
+
+
+        /* ================= ACTIVITY POPUP MODAL ================= */
+        .activity-modal-card {
+            text-align: center;
+            max-width: 400px;
+        }
+        .activity-icon-box {
+            width: 58px;
+            height: 58px;
+            border-radius: 18px;
+            background: var(--grad-primary);
+            color: #ffffff;
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 14px;
+            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.25);
+        }
+        .activity-icon-box.danger {
+            background: linear-gradient(135deg, #ef4444 0%, #991b1b 100%);
+            box-shadow: 0 8px 20px rgba(239, 68, 68, 0.25);
+        }
+        .activity-modal-card h4 {
+            font-size: 17px;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 6px;
+        }
+        .activity-modal-card p {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+            line-height: 1.55;
+            font-weight: 500;
+        }
+        .activity-modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        /* ================= MODALS ================= */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.52);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            padding: 16px;
+        }
+
+        .modal-overlay.hidden {
+            display: none;
+        }
+
+        .modal-card {
+            background: var(--bg-white);
+            border-radius: 22px;
+            width: 100%;
+            max-width: 600px;
+            padding: 26px;
+            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.18);
+            border: 1px solid var(--border-color);
+            max-height: 92vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .modal-card.wide {
+            max-width: 860px;
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 14px;
+            margin-bottom: 18px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .modal-header h3 {
+            font-size: 18px;
+            font-weight: 800;
+            background: var(--grad-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .modal-close {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            border: none;
+            background: var(--bg-surface);
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 15px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+        }
+
+        .form-group.full {
+            grid-column: span 2;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            margin-bottom: 6px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 11px 14px;
+            border-radius: 11px;
+            border: 1.5px solid var(--border-color);
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-main);
+            background: var(--bg-white);
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .form-control:focus {
+            border-color: var(--green-mid);
+        }
+
+        .detail-meta-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            padding: 14px 16px;
+            border-radius: 14px;
+            margin-bottom: 16px;
+        }
+
+        .detail-meta-grid span {
+            font-size: 10.5px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .detail-meta-grid strong {
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .video-box {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            background: #0f172a;
+            border-radius: 16px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #1e293b;
+            padding: 16px;
+        }
+
+        @media (max-width: 640px) {
+            body { padding: 14px; }
+            .form-grid { grid-template-columns: 1fr; }
+            .form-group.full { grid-column: span 1; }
+            .counter-box { margin-left: 0; width: 100%; justify-content: space-between; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- HEADER HALAMAN -->
+    <div class="page-header">
+        <div class="page-title">
+            <h2>POST EVENT DMS PT MAJAU INTI JAYA</h2>
+            <p>Evaluasi dan validasi data alert DMS — Terhubung langsung dengan Master Data RIC</p>
+        </div>
+
+        <div class="header-actions">
+            <button onclick="refreshStaticData()" id="btnRefreshData" class="btn-outline">
+                <i class="fa-solid fa-rotate"></i> Refresh
+            </button>
+            <button onclick="resetAllData()" class="btn-danger-outline">
+                <i class="fa-solid fa-trash-can"></i> Reset All Data
+            </button>
+            <button onclick="toggleModal('inputModal', true)" class="btn-grad">
+                <i class="fa-solid fa-plus"></i> Input Alert
+            </button>
+        </div>
+    </div>
+
+    <!-- CARDS ANALYTICS -->
+    <div class="kpi-grid">
+        <div class="kpi-card">
+            <div class="kpi-info">
+                <span>Avg. Response Time</span>
+                <h3 id="avgResponseTime">0 <span style="font-size:12px; font-weight:600; color:#64748b;">Menit</span></h3>
+            </div>
+            <div class="kpi-icon"><i class="fa-solid fa-stopwatch"></i></div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-info">
+                <span>Alert True</span>
+                <h3 id="countTrue" style="color:#dc2626;">0</h3>
+            </div>
+            <div class="kpi-icon red"><i class="fa-solid fa-triangle-exclamation"></i></div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-info">
+                <span>Alert False</span>
+                <h3 id="countFalse" style="color:#2563eb;">0</h3>
+            </div>
+            <div class="kpi-icon blue"><i class="fa-solid fa-circle-info"></i></div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-info">
+                <span>Belum Intervensi</span>
+                <h3 id="countPending" style="color:#059669;">0</h3>
+            </div>
+            <div class="kpi-icon emerald"><i class="fa-solid fa-clock"></i></div>
+        </div>
+        <div class="kpi-card" onclick="openTrendLeaderboardModal()" style="cursor:pointer; transition:all 0.2s;" onmouseover="this.style.borderColor='#10b981'; this.style.transform='translateY(-2px)';" onmouseout="this.style.borderColor='#e2e8f0'; this.style.transform='translateY(0)';" title="Klik untuk melihat Grafik & Tabel Leaderboard Alert">
+            <div class="kpi-info">
+                <span style="display:flex; align-items:center; gap:5px;">Top Trend Alert <i class="fa-solid fa-up-right-from-square" style="font-size:10px; color:#10b981;"></i></span>
+                <h3 id="topAlerts" style="font-size:15px;">-</h3>
+            </div>
+            <div class="kpi-icon"><i class="fa-solid fa-chart-line"></i></div>
+        </div>
+    </div>
+
+    <!-- GRAFIK CHART.JS -->
+    <div class="chart-card">
+        <div class="chart-header">
+            <div>
+                <h4>Grafik Analisa: Kejadian vs Intervensi</h4>
+                <div class="chart-legend-row">
+                    <span class="legend-item" style="color:#dc2626;"><span class="legend-dot" style="background:#ef4444;"></span> Merah: Alert True</span>
+                    <span class="legend-item" style="color:#2563eb;"><span class="legend-dot" style="background:#2563eb;"></span> Biru: Alert False</span>
+                    <span class="legend-item" style="color:#059669;"><span class="legend-dot" style="background:#10b981;"></span> Hijau: Belum Terintervensi</span>
+                    <span class="legend-item" style="color:#d97706;"><span class="legend-dot" style="background:#f59e0b;"></span> Kuning: Beda Hari</span>
+                </div>
+            </div>
+            <button onclick="downloadChart()" class="btn-grad" style="padding: 8px 14px; font-size: 12px;">
+                <i class="fa-solid fa-download"></i> Download HD JPG
+            </button>
+        </div>
+        <div class="chart-scroll-container">
+            <div class="chart-wrapper" id="chartWrapper">
+                <canvas id="interventionChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- FILTER & ACTION TOOLBAR -->
+    <div class="control-bar">
+        <div class="filter-group">
+            <i class="fa-solid fa-magnifying-glass" style="color:#64748b; font-size:12px;"></i>
+            <input type="text" id="filterNoLambung" oninput="renderAll()" placeholder="No. Lambung..." class="filter-input" style="width: 115px;">
+        </div>
+        
+        <div class="filter-group">
+            <i class="fa-solid fa-calendar-days" style="color:#64748b; font-size:12px;"></i>
+            <span style="font-size:11px; font-weight:700; color:#64748b;">Dari:</span>
+            <input type="date" id="filterStartDate" onchange="renderAll()" class="filter-input">
+            <span style="font-size:11px; font-weight:700; color:#64748b;">Ke:</span>
+            <input type="date" id="filterEndDate" onchange="renderAll()" class="filter-input">
+        </div>
+
+        <select id="filterVendor" onchange="renderAll()" class="filter-select-box">
+            <option value="all">Semua Vendor</option>
+            <option value="Cartrack">Cartrack</option>
+            <option value="Solo System">Solo System</option>
+            <option value="Unknown">Vendor Tidak Diketahui</option>
+        </select>
+
+        <select id="filterSite" onchange="renderAll()" class="filter-select-box">
+            <option value="all">Semua Site</option>
+            <option value="BMO 1">BMO 1</option>
+            <option value="BMO 2">BMO 2</option>
+            <option value="BMO 3">BMO 3</option>
+            <option value="SMO">SMO</option>
+            <option value="LMO">LMO</option>
+            <option value="GMO">GMO</option>
+            <option value="HO">HO</option>
+        </select>
+
+        <select id="filterStatus" onchange="renderAll()" class="filter-select-box">
+            <option value="all">Semua Status</option>
+            <option value="True">Alert True</option>
+            <option value="False">Alert False</option>
+            <option value="Belum Terintervensi">Belum Terintervensi</option>
+        </select>
+
+        <select id="filterType" onchange="renderAll()" class="filter-select-box">
+            <option value="all">Semua Tipe</option>
+            <option value="Peringatan Tabrakan">Peringatan Tabrakan</option>
+            <option value="Peringatan Pindah Jalur">Peringatan Pindah Jalur</option>
+            <option value="Mobil Terlalu Dekat">Mobil Terlalu Dekat</option>
+            <option value="Object depan">Object depan</option>
+            <option value="No Seatbelt">No Seatbelt</option>
+            <option value="Fatigue">Fatigue</option>
+            <option value="Merokok">Merokok</option>
+            <option value="Tidak Fokus">Tidak Fokus</option>
+            <option value="Camera Tertutup">Camera Tertutup</option>
+            <option value="Silau Matahari">Silau Matahari</option>
+            <option value="Closed Eyes Fatigue">Closed Eyes Fatigue</option>
+            <option value="Yawn Fatigue">Yawn Fatigue</option>
+            <option value="Rem Mendadak">Rem Mendadak</option>
+            <option value="Telephone">Telephone</option>
+            <option value="Mengebut">Mengebut</option>
+            <option value="Periodic Geofench">Periodic Geofench</option>
+        </select>
+
+        <button onclick="resetFilters()" class="btn-tool">
+            <i class="fa-solid fa-filter-circle-xmark"></i> Reset Filter
+        </button>
+        
+        <button onclick="downloadTemplateExcel()" class="btn-tool">
+            <i class="fa-solid fa-file-arrow-down"></i> Template Excel
+        </button>
+
+        <label class="btn-tool primary">
+            <i class="fa-solid fa-file-arrow-up"></i> Upload Excel
+            <input type="file" id="excelFileInput" accept=".xlsx, .xls" onchange="uploadExcel(event)" style="display:none;">
+        </label>
+
+        <button onclick="downloadExcel()" class="btn-tool">
+            <i class="fa-solid fa-file-excel" style="color:#059669;"></i> Download Excel
+        </button>
+
+        <div class="counter-box">
+            <span>Total Data</span>
+            <strong id="totalCounter">0</strong>
+        </div>
+    </div>
+
+    <!-- DATA TABLE -->
+    <div class="table-card">
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Site | Lambung (Vendor)</th>
+                        <th>Alert Detail</th>
+                        <th style="text-align:center;">Kejadian (Tgl | Jam)</th>
+                        <th style="text-align:center;">Intervensi (Tgl | Jam)</th>
+                        <th style="text-align:center;">Durasi Selisih</th>
+                        <th style="text-align:center;">Status</th>
+                        <th style="text-align:center;">Eviden Video</th>
+                        <th style="text-align:center;">Diinput Oleh</th>
+                        <th style="text-align:right;">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="postEventTable"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- MODAL INPUT DATA -->
+    <div id="inputModal" class="modal-overlay hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>INPUT ALERT DMS PT MIJ</h3>
+                <button type="button" class="modal-close" onclick="toggleModal('inputModal', false)"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="alertForm" onsubmit="saveEvent(event)" class="form-grid">
+                <div class="form-group">
+                    <label>Site</label>
+                    <select id="inSite" class="form-control">
+                        <option>BMO 1</option>
+                        <option>BMO 2</option>
+                        <option>BMO 3</option>
+                        <option>SMO</option>
+                        <option>LMO</option>
+                        <option>GMO</option>
+                        <option>HO</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>No. Lambung (Master Data)</label>
+                    <input type="text" id="inNo" list="masterUnitList" required placeholder="Pilih / ketik No. Lambung" class="form-control" style="text-transform:uppercase;">
+                    <datalist id="masterUnitList"></datalist>
+                </div>
+                <div class="form-group">
+                    <label>Tipe Alert</label>
+                    <select id="inType" class="form-control">
+                        <option>Peringatan Tabrakan</option>
+                        <option>Peringatan Pindah Jalur</option>
+                        <option>Mobil Terlalu Dekat</option>
+                        <option>Object depan</option>
+                        <option>No Seatbelt</option>
+                        <option>Fatigue</option>
+                        <option>Merokok</option>
+                        <option>Tidak Fokus</option>
+                        <option>Camera Tertutup</option>
+                        <option>Silau Matahari</option>
+                        <option>Closed Eyes Fatigue</option>
+                        <option>Yawn Fatigue</option>
+                        <option>Rem Mendadak</option>
+                        <option>Telephone</option>
+                        <option>Mengebut</option>
+                        <option>Periodic Geofench</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Status</label>
+                    <select id="inStatus" onchange="toggleInterventionInputs()" class="form-control">
+                        <option value="True">Alert True</option>
+                        <option value="False">Alert False</option>
+                        <option value="Belum Terintervensi">Belum Terintervensi</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Tanggal Kejadian</label>
+                    <input type="date" id="inDateEvent" required class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>Jam Kejadian</label>
+                    <input type="time" id="inTimeEvent" required class="form-control">
+                </div>
+                <div class="form-group" id="wrapperDateInt">
+                    <label>Tanggal Intervensi</label>
+                    <input type="date" id="inDateIntervention" class="form-control">
+                </div>
+                <div class="form-group" id="wrapperTimeInt">
+                    <label>Jam Intervensi</label>
+                    <input type="time" id="inTimeIntervention" class="form-control">
+                </div>
+                <div class="form-group full">
+                    <label>Link Eviden (URL)</label>
+                    <input type="url" id="inEviden" placeholder="https://..." class="form-control">
+                </div>
+                <div class="form-group full">
+                    <label>Nama PIC / Pengawas RIC (Master Data)</label>
+                    <input type="text" id="inPicName" list="masterPengawasList" placeholder="Pilih / ketik Nama Pengawas RIC" class="form-control">
+                    <datalist id="masterPengawasList"></datalist>
+                </div>
+                <div class="form-group full" style="display:flex; gap:10px; margin-top:6px;">
+                    <button type="submit" id="btnSubmitForm" class="btn-grad" style="flex:1; justify-content:center; padding:13px;">
+                        <i class="fa-solid fa-cloud-arrow-up"></i> Simpan ke Cloud
+                    </button>
+                    <button type="button" onclick="toggleModal('inputModal', false)" class="btn-outline" style="flex:1; justify-content:center; padding:13px;">
+                        Batal
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- MODAL POP-UP SEMUA AKTIVITAS & KONFIRMASI -->
+    <div id="activityModal" class="modal-overlay hidden">
+        <div class="modal-card activity-modal-card">
+            <div class="activity-icon-box" id="activityIconBox">
+                <i class="fa-solid fa-circle-check" id="activityIconSymbol"></i>
+            </div>
+            <h4 id="activityTitle">Aktivitas Berhasil</h4>
+            <p id="activityMessage">Perubahan data telah diproses.</p>
+            <div class="activity-modal-actions" id="activityActions">
+                <button type="button" onclick="toggleModal('activityModal', false)" class="btn-grad">OK</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- MODAL SEND TO COACHING (KHUSUS ALERT TRUE) -->
+    <div id="coachingModal" class="modal-overlay hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div>
+                    <h3>SEND TO COACHING</h3>
+                    <p id="coachingSubtitle" style="font-size:12px; color:#64748b; font-weight:600; margin-top:2px;">-</p>
+                </div>
+                <button type="button" class="modal-close" onclick="toggleModal('coachingModal', false)"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="coachingForm" onsubmit="submitToCoaching(event)" class="form-grid">
+                <input type="hidden" id="coachEventId">
+                <div class="form-group">
+                    <label>Unit / No. Lambung</label>
+                    <input type="text" id="coachUnit" readonly class="form-control" style="background:#f8fafc;">
+                </div>
+                <div class="form-group">
+                    <label>Site & Tipe Alert</label>
+                    <input type="text" id="coachAlertInfo" readonly class="form-control" style="background:#f8fafc;">
+                </div>
+                <div class="form-group full">
+                    <label>Nama Operator / Driver</label>
+                    <input type="text" id="coachDriverName" required placeholder="Masukkan Nama Operator / Driver..." class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>Select Coach (Daftar Nama Pengawas)</label>
+                    <select id="coachSupervisor" required class="form-control">
+                        <option value="">-- Pilih Coach / Pengawas --</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Select Priority</label>
+                    <select id="coachPriority" required class="form-control">
+                        <option value="LOW">LOW</option>
+                        <option value="MEDIUM" selected>MEDIUM</option>
+                        <option value="HIGH">HIGH</option>
+                    </select>
+                </div>
+                <div class="form-group full" style="display:flex; gap:10px; margin-top:6px;">
+                    <button type="submit" class="btn-grad" style="flex:1; justify-content:center; padding:13px;">
+                        <i class="fa-solid fa-paper-plane"></i> Submit to COACHING.HTML
+                    </button>
+                    <button type="button" onclick="toggleModal('coachingModal', false)" class="btn-outline" style="flex:1; justify-content:center; padding:13px;">
+                        Batal
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL TOP TREND ALERT LEADERBOARD (GRAFIK & TABEL) -->
+    <div id="trendLeaderboardModal" class="modal-overlay hidden">
+        <div class="modal-card wide">
+            <div class="modal-header">
+                <div>
+                    <h3>TOP TREND ALERT & LEADERBOARD</h3>
+                    <p style="font-size:12px; color:#64748b; font-weight:600; margin-top:2px;">Grafik Distribusi & Peringkat Alert Masuk (Sesuai Filter Aktif)</p>
+                </div>
+                <button type="button" class="modal-close" onclick="toggleModal('trendLeaderboardModal', false)"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:16px; padding:16px; margin-bottom:18px;">
+                <div style="height:260px; width:100%;">
+                    <canvas id="trendLeaderboardChart"></canvas>
+                </div>
+            </div>
+
+            <div class="table-card" style="box-shadow:none;">
+                <div class="table-responsive">
+                    <table style="min-width:100%;">
+                        <thead>
+                            <tr>
+                                <th style="width:70px; text-align:center;">Rank</th>
+                                <th>Tipe Alert</th>
+                                <th style="text-align:center;">Total Masuk</th>
+                                <th style="text-align:center;">Alert True</th>
+                                <th style="text-align:center;">Alert False</th>
+                                <th style="text-align:center;">Belum Intervensi</th>
+                                <th style="text-align:right;">Persentase</th>
+                            </tr>
+                        </thead>
+                        <tbody id="trendLeaderboardBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div style="margin-top:16px; display:flex; justify-content:flex-end;">
+                <button type="button" onclick="toggleModal('trendLeaderboardModal', false)" class="btn-grad">Tutup Leaderboard</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL PLAYER EVIDEN VIDEO -->
+    <div id="detailModal" class="modal-overlay hidden">
+        <div class="modal-card wide">
+            <div class="modal-header">
+                <div>
+                    <h3 id="detailModalTitle">Detail Alert Eviden</h3>
+                    <p id="detailModalSubtitle" style="font-size:12px; color:#64748b; font-weight:600; margin-top:2px;">-</p>
+                </div>
+                <button type="button" class="modal-close" onclick="toggleModal('detailModal', false)"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <div class="detail-meta-grid">
+                <div><span>Site</span><strong id="mSite">-</strong></div>
+                <div><span>Vendor</span><strong id="mVendor">-</strong></div>
+                <div><span>Kejadian</span><strong id="mTimeEvent">-</strong></div>
+                <div><span>Intervensi</span><strong id="mTimeInt">-</strong></div>
+            </div>
+
+            <div class="video-box" id="videoContainer">
+                <p style="color:#94a3b8; font-size:12px;">Memuat Video Eviden...</p>
+            </div>
+
+            <div style="margin-top:16px; display:flex; justify-content:space-between; align-items:center; gap:12px;">
+                <div id="vendorHelperText" style="font-size:12px; font-weight:700; color:#64748b;"></div>
+                <button type="button" onclick="toggleModal('detailModal', false)" class="btn-grad">
+                    Tutup Player
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- LOGIKA JAVASCRIPT UTAMA & KONEKSI MASTER DATA (DATA.HTML) + ONLINE CLOUD -->
+    <script>
+        // =========================================================================
+        // KONFIGURASI ONLINE CLOUD STORAGE & MASTER DATA CONNECTION (DATA.HTML)
+        // =========================================================================
+        const CLOUD_API_URL = "https://script.google.com/macros/s/AKfycbzd_3lDShdGs4rdK3NbW47ptnryGY3UF0PU_qOQiz-xmTmg0OVpjQpf6_iGA2d0c4L6/exec";
+        const MASTER_DB_NAME = "RIC_PT_MIJ_PERMANENT_DB";
+        const MASTER_DB_VERSION = 1;
+        const MASTER_STORE_NAME = "master_store";
+        const MASTER_RECORD_KEY = "ric_master_singleton";
+
+        // Referensi Master Data langsung dari DATA.HTML (tanpa dummy data statis)
+        let connectedMasterData = {
+            units: [],
+            pengawas: []
+        };
+
+        function normalizeVendorLabel(vendorRaw) {
+            if (!vendorRaw) return "Unknown";
+            const v = vendorRaw.toString().trim().toUpperCase();
+            if (v === "CARTRACK") return "Cartrack";
+            if (v === "SOLO SYSTEM") return "Solo System";
+            return vendorRaw;
+        }
+
+        function applyMasterData(dataObj) {
+            if (!dataObj || typeof dataObj !== "object") return;
+            connectedMasterData = {
+                units: Array.isArray(dataObj.units) ? dataObj.units : [],
+                pengawas: Array.isArray(dataObj.pengawas) ? dataObj.pengawas : []
+            };
+
+            // Isi Datalist No. Lambung dari Master Data
+            const unitListEl = document.getElementById('masterUnitList');
+            if (unitListEl) {
+                unitListEl.innerHTML = connectedMasterData.units.map(u =>
+                    `<option value="${u.lambung}">${u.jenis} - ${u.site} (${normalizeVendorLabel(u.vendor)})</option>`
+                ).join('');
+            }
+
+            // Isi Datalist Pengawas RIC dari Master Data
+            const pengawasListEl = document.getElementById('masterPengawasList');
+            if (pengawasListEl) {
+                pengawasListEl.innerHTML = connectedMasterData.pengawas.map(p =>
+                    `<option value="${p.nama}">${p.jabatan} - ${p.site}</option>`
+                ).join('');
+            }
+        }
+
+        function loadConnectedMasterData() {
+            return new Promise((resolve) => {
+                // 1. Cek referensi langsung dari window induk (INDEX.HTML) atau window saat ini
+                try {
+                    if (window.parent && window.parent.RIC_MASTER_DATA) {
+                        applyMasterData(window.parent.RIC_MASTER_DATA);
+                    } else if (window.RIC_MASTER_DATA) {
+                        applyMasterData(window.RIC_MASTER_DATA);
+                    }
+                } catch (e) {}
+
+                // 2. Baca database permanen IndexedDB milik DATA.HTML agar selalu sinkron
+                try {
+                    const req = indexedDB.open(MASTER_DB_NAME, MASTER_DB_VERSION);
+                    req.onupgradeneeded = (e) => {
+                        const db = e.target.result;
+                        if (!db.objectStoreNames.contains(MASTER_STORE_NAME)) {
+                            db.createObjectStore(MASTER_STORE_NAME);
+                        }
+                    };
+                    req.onsuccess = (e) => {
+                        const db = e.target.result;
+                        const tx = db.transaction(MASTER_STORE_NAME, "readonly");
+                        const store = tx.objectStore(MASTER_STORE_NAME);
+                        const getReq = store.get(MASTER_RECORD_KEY);
+                        getReq.onsuccess = () => {
+                            if (getReq.result) {
+                                applyMasterData(getReq.result);
+                            }
+                            resolve(connectedMasterData);
+                        };
+                        getReq.onerror = () => resolve(connectedMasterData);
+                    };
+                    req.onerror = () => resolve(connectedMasterData);
+                } catch (err) {
+                    resolve(connectedMasterData);
+                }
+            });
+        }
+
+        // Dengarkan pembaruan langsung apabila Master Data diubah di DATA.HTML
+        try {
+            if (window.parent && window.parent !== window) {
+                window.parent.addEventListener('ricMasterUpdated', (e) => {
+                    if (e.detail) {
+                        applyMasterData(e.detail);
+                        renderAll();
+                    }
+                });
+            }
+        } catch (e) {}
+
+        function getVendorByUnit(noLambung) {
+            if (!noLambung) return "Unknown";
+            const cleanInput = noLambung.toString().toUpperCase().replace(/[\s-]/g, '');
+            const found = connectedMasterData.units.find(item => {
+                const cleanMasterUnit = (item.lambung || '').toString().toUpperCase().replace(/[\s-]/g, '');
+                return cleanMasterUnit && (cleanInput === cleanMasterUnit || cleanInput.includes(cleanMasterUnit) || cleanMasterUnit.includes(cleanInput));
+            });
+            return found ? normalizeVendorLabel(found.vendor) : "Unknown";
+        }
+
+        // Auto-isi Site sesuai Master Data ketika No. Lambung dipilih/diketik
+        document.addEventListener('DOMContentLoaded', () => {
+            const inNoEl = document.getElementById('inNo');
+            if (inNoEl) {
+                inNoEl.addEventListener('change', () => {
+                    const val = inNoEl.value.toUpperCase().replace(/[\s-]/g, '');
+                    const matched = connectedMasterData.units.find(u =>
+                        (u.lambung || '').toUpperCase().replace(/[\s-]/g, '') === val
+                    );
+                    if (matched && matched.site) {
+                        const siteSelect = document.getElementById('inSite');
+                        if (Array.from(siteSelect.options).some(o => o.value === matched.site)) {
+                            siteSelect.value = matched.site;
+                        }
+                    }
+                });
+            }
+        });
+
+
+        function showActivityPopup(title, message, isDanger = false, onConfirm = null, confirmLabel = "Ya, Lanjutkan") {
+            const iconBox = document.getElementById('activityIconBox');
+            const iconSym = document.getElementById('activityIconSymbol');
+            const actionsBox = document.getElementById('activityActions');
+
+            document.getElementById('activityTitle').innerText = title;
+            document.getElementById('activityMessage').innerText = message;
+
+            if (isDanger) {
+                iconBox.classList.add('danger');
+                iconSym.className = "fa-solid fa-triangle-exclamation";
+            } else {
+                iconBox.classList.remove('danger');
+                iconSym.className = "fa-solid fa-circle-check";
+            }
+
+            if (typeof onConfirm === "function") {
+                actionsBox.innerHTML = `
+                    <button type="button" onclick="toggleModal('activityModal', false)" class="btn-outline">Batal</button>
+                    <button type="button" id="btnConfirmActivity" class="btn-danger-outline" style="background:#dc2626; color:#ffffff; border-color:#dc2626;">${confirmLabel}</button>
+                `;
+                document.getElementById('btnConfirmActivity').onclick = async () => {
+                    toggleModal('activityModal', false);
+                    await onConfirm();
+                };
+            } else {
+                actionsBox.innerHTML = `<button type="button" onclick="toggleModal('activityModal', false)" class="btn-grad">OK</button>`;
+            }
+
+            toggleModal('activityModal', true);
+        }
+
+        let postEvents = JSON.parse(localStorage.getItem('dms_post_events_final')) || [];
+        let interventionChart;
+
+        let trendLeaderboardChartInstance = null;
+
+        async function openCoachingModal(id, event) {
+            if (event) event.stopPropagation();
+            await loadConnectedMasterData();
+            const item = postEvents.find(x => String(x.id) === String(id));
+            if (!item || item.status !== 'True') return;
+
+            document.getElementById('coachEventId').value = item.id;
+            document.getElementById('coachUnit').value = item.noLambung;
+            document.getElementById('coachAlertInfo').value = `${item.site} | ${item.type}`;
+            document.getElementById('coachingSubtitle').innerText = `Kejadian: ${formatDateString(item.dateEvent || item.date)} ${formatTimeString(item.timeEvent)} | Vendor: ${getVendorByUnit(item.noLambung)}`;
+            document.getElementById('coachDriverName').value = item.coachingData ? item.coachingData.driverName : '';
+            document.getElementById('coachPriority').value = item.coachingData ? item.coachingData.priority : 'MEDIUM';
+
+            const coachSelect = document.getElementById('coachSupervisor');
+            const pengawasList = connectedMasterData.pengawas || [];
+            if (pengawasList.length > 0) {
+                coachSelect.innerHTML = `<option value="">-- Pilih Coach / Pengawas --</option>` +
+                    pengawasList.map(p => `<option value="${p.nama}">${p.nama} (${p.jabatan || 'Pengawas'} - ${p.site || '-'})</option>`).join('');
+            } else {
+                const activePic = getActiveUser();
+                coachSelect.innerHTML = `<option value="">-- Pilih Coach / Pengawas --</option>` +
+                    (activePic ? `<option value="${activePic}">${activePic}</option>` : '');
+            }
+            if (item.coachingData && item.coachingData.coachName) {
+                coachSelect.value = item.coachingData.coachName;
+            }
+
+            toggleModal('coachingModal', true);
+        }
+
+        async function submitToCoaching(e) {
+            e.preventDefault();
+            const eventId = document.getElementById('coachEventId').value;
+            const driverName = document.getElementById('coachDriverName').value.trim().toUpperCase();
+            const coachName = document.getElementById('coachSupervisor').value;
+            const priority = document.getElementById('coachPriority').value;
+
+            const idx = postEvents.findIndex(x => String(x.id) === String(eventId));
+            if (idx === -1) return;
+
+            const item = postEvents[idx];
+            const coachingRecord = {
+                id: 'COACH-' + Date.now(),
+                sourceEventId: item.id,
+                site: item.site,
+                noLambung: item.noLambung,
+                vendor: getVendorByUnit(item.noLambung),
+                alertType: item.type,
+                dateEvent: formatDateString(item.dateEvent || item.date),
+                timeEvent: formatTimeString(item.timeEvent),
+                eviden: item.eviden || '',
+                driverName: driverName,
+                coachName: coachName,
+                priority: priority,
+                statusCoaching: 'OPEN',
+                submittedAt: new Date().toISOString(),
+                submittedBy: getActiveUser() || '-'
+            };
+
+            // Simpan ke storage penghubung COACHING.HTML
+            const existingCoaching = JSON.parse(localStorage.getItem('ric_coaching_queue')) || [];
+            existingCoaching.unshift(coachingRecord);
+            localStorage.setItem('ric_coaching_queue', JSON.stringify(existingCoaching));
+
+            // Tandai record di POST.HTML
+            postEvents[idx].coachingSent = true;
+            postEvents[idx].coachingData = coachingRecord;
+            localStorage.setItem('dms_post_events_final', JSON.stringify(postEvents));
+
+            // Kirim event lintas frame jika COACHING.HTML aktif di parent/tab
+            try {
+                window.dispatchEvent(new CustomEvent('ricCoachingSubmitted', { detail: coachingRecord }));
+                if (window.parent && window.parent !== window) {
+                    window.parent.dispatchEvent(new CustomEvent('ricCoachingSubmitted', { detail: coachingRecord }));
+                }
+            } catch (err) {}
+
+            toggleModal('coachingModal', false);
+            renderAll();
+
+            await pushToCloud({ action: 'sendToCoaching', item: coachingRecord, sourceEvent: postEvents[idx] });
+            showActivityPopup(
+                "Terkirim ke COACHING.HTML",
+                `Unit ${item.noLambung} (Driver: ${driverName}) berhasil dikirim ke Coach ${coachName} dengan prioritas ${priority}.`
+            );
+        }
+
+        function openTrendLeaderboardModal() {
+            const filtered = getFilteredData();
+            const summaryMap = {};
+
+            filtered.forEach(item => {
+                const key = item.type || 'Lainnya';
+                if (!summaryMap[key]) {
+                    summaryMap[key] = { type: key, total: 0, trueCount: 0, falseCount: 0, pendingCount: 0 };
+                }
+                summaryMap[key].total += 1;
+                if (item.status === 'True') summaryMap[key].trueCount += 1;
+                else if (item.status === 'False') summaryMap[key].falseCount += 1;
+                else summaryMap[key].pendingCount += 1;
+            });
+
+            const leaderboard = Object.values(summaryMap).sort((a, b) => b.total - a.total);
+            const grandTotal = filtered.length;
+            const tbody = document.getElementById('trendLeaderboardBody');
+
+            if (leaderboard.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:28px; color:#64748b;">Belum ada data alert untuk ditampilkan pada leaderboard.</td></tr>`;
+            } else {
+                tbody.innerHTML = leaderboard.map((row, index) => {
+                    const pct = grandTotal > 0 ? ((row.total / grandTotal) * 100).toFixed(1) : '0.0';
+                    let rankBadge = `<span class="badge badge-slate">#${index + 1}</span>`;
+                    if (index === 0) rankBadge = `<span class="badge" style="background:#fef3c7; color:#b45309;"><i class="fa-solid fa-trophy"></i> #1</span>`;
+                    else if (index === 1) rankBadge = `<span class="badge" style="background:#e2e8f0; color:#334155;">#2</span>`;
+                    else if (index === 2) rankBadge = `<span class="badge" style="background:#ffedd5; color:#c2410c;">#3</span>`;
+
+                    return `
+                        <tr style="cursor:default;">
+                            <td style="text-align:center;">${rankBadge}</td>
+                            <td><strong>${row.type}</strong></td>
+                            <td style="text-align:center;"><strong style="color:#064e3b;">${row.total}</strong></td>
+                            <td style="text-align:center;"><span class="badge badge-red">${row.trueCount}</span></td>
+                            <td style="text-align:center;"><span class="badge badge-blue">${row.falseCount}</span></td>
+                            <td style="text-align:center;"><span class="badge badge-emerald">${row.pendingCount}</span></td>
+                            <td style="text-align:right;"><strong>${pct}%</strong></td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            toggleModal('trendLeaderboardModal', true);
+
+            const ctx = document.getElementById('trendLeaderboardChart').getContext('2d');
+            if (trendLeaderboardChartInstance) trendLeaderboardChartInstance.destroy();
+
+            trendLeaderboardChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: leaderboard.map(r => r.type),
+                    datasets: [
+                        {
+                            label: 'Alert True',
+                            data: leaderboard.map(r => r.trueCount),
+                            backgroundColor: '#ef4444',
+                            borderRadius: 6
+                        },
+                        {
+                            label: 'Alert False',
+                            data: leaderboard.map(r => r.falseCount),
+                            backgroundColor: '#3b82f6',
+                            borderRadius: 6
+                        },
+                        {
+                            label: 'Belum Intervensi',
+                            data: leaderboard.map(r => r.pendingCount),
+                            backgroundColor: '#10b981',
+                            borderRadius: 6
+                        }
+                    ]
+                },
+                plugins: [whiteBackgroundPlugin],
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: { stacked: true, ticks: { font: { size: 10, weight: 'bold' } } },
+                        y: { stacked: true, beginAtZero: true, ticks: { precision: 0 } }
+                    }
+                }
+            });
+        }
+
+
+        function getGasUrl() {
+            return CLOUD_API_URL;
+        }
+
+        function getActiveUser() {
+            const saved = localStorage.getItem('dms_pv_user_name');
+            if (saved) return saved;
+            if (connectedMasterData.pengawas.length > 0) {
+                return connectedMasterData.pengawas[0].nama;
+            }
+            return '';
+        }
+
+        function extractCloudRecords(payload) {
+            if (Array.isArray(payload)) return payload;
+            if (payload && typeof payload === 'object') {
+                if (Array.isArray(payload.data)) return payload.data;
+                if (Array.isArray(payload.records)) return payload.records;
+                if (Array.isArray(payload.items)) return payload.items;
+            }
+            return null;
+        }
+
+        async function syncFromCloud(showFeedback = false) {
+            const url = getGasUrl();
+            if (!url) {
+                if (showFeedback) renderAll();
+                return;
+            }
+
+            try {
+                const separator = url.includes('?') ? '&' : '?';
+                const res = await fetch(`${url}${separator}_t=${Date.now()}`, {
+                    method: 'GET',
+                    cache: 'no-store'
+                });
+                const json = await res.json();
+                const records = extractCloudRecords(json);
+                const isOk = json && (json.status === 'ok' || json.ok === true || Array.isArray(json) || Array.isArray(records));
+
+                if (isOk && Array.isArray(records)) {
+                    postEvents = records;
+                    localStorage.setItem('dms_post_events_final', JSON.stringify(postEvents));
+                    renderAll();
+                    if (showFeedback) showActivityPopup("Data Di-refresh", `Data berhasil diperbarui dari Cloud (${postEvents.length} record).`);
+                } else if (showFeedback) {
+                    renderAll();
+                    showActivityPopup("Sinkronisasi Cloud Gagal", "Respons dari Google Apps Script tidak sesuai format data.", true);
+                }
+            } catch (err) {
+                console.error("Cloud Sync Error:", err);
+                renderAll();
+                if (showFeedback) showActivityPopup("Sinkronisasi Cloud Gagal", "Gagal mengambil data terbaru dari Cloud; menampilkan data tersimpan di perangkat.", true);
+            }
+        }
+
+        async function refreshStaticData() {
+            await loadConnectedMasterData();
+            postEvents = JSON.parse(localStorage.getItem('dms_post_events_final')) || [];
+            renderAll();
+            await syncFromCloud(true);
+        }
+
+        async function pushToCloud(payload) {
+            const url = getGasUrl();
+            if (!url) return false;
+
+            try {
+                const res = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                });
+
+                try {
+                    const json = await res.json();
+                    const records = extractCloudRecords(json);
+                    if (Array.isArray(records)) {
+                        postEvents = records;
+                        localStorage.setItem('dms_post_events_final', JSON.stringify(postEvents));
+                        renderAll();
+                        return true;
+                    }
+                } catch (_) {
+                    // Jika respons bukan JSON standar atau redirect CORS, lanjutkan sinkronisasi GET
+                }
+
+                await syncFromCloud(false);
+                return true;
+            } catch (err) {
+                console.error("Cloud Push Error:", err);
+                try {
+                    await fetch(url, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify(payload)
+                    });
+                    await syncFromCloud(false);
+                    return true;
+                } catch (fallbackErr) {
+                    console.error("Cloud Fallback Push Error:", fallbackErr);
+                    return false;
+                }
+            }
+        }
+
+        const whiteBackgroundPlugin = {
+            id: 'custom_canvas_background_color',
+            beforeDraw: (chart) => {
+                const ctx = chart.canvas.getContext('2d');
+                ctx.save();
+                ctx.globalCompositeOperation = 'destination-over';
+                ctx.fillStyle = 'white';
+                ctx.fillRect(0, 0, chart.width, chart.height);
+                ctx.restore();
+            }
+        };
+
+        function resetAllData() {
+            showActivityPopup(
+                "Reset Semua Data Alert?",
+                "Apakah Anda yakin ingin MENGHAPUS SEMUA DATA alert secara permanen di perangkat & Cloud? Data yang dihapus tidak bisa dikembalikan.",
+                true,
+                async () => {
+                    postEvents = [];
+                    localStorage.removeItem('dms_post_events_final');
+                    renderAll();
+                    await pushToCloud({ action: 'reset' });
+                    showActivityPopup("Data Berhasil Direset", "Seluruh data alert DMS telah dihapus secara permanen.");
+                },
+                "Ya, Reset Semua"
+            );
+        }
+
+        // PARSER FORMAT TANGGAL ADVANCED
+        function formatDateString(val) {
+            if (!val || val === '-') return "";
+            if (val instanceof Date) {
+                const y = val.getFullYear();
+                const m = String(val.getMonth() + 1).padStart(2, '0');
+                const d = String(val.getDate()).padStart(2, '0');
+                return `${y}-${m}-${d}`;
+            }
+            let s = val.toString().trim();
+            if (s.includes('/')) {
+                const parts = s.split('/');
+                if (parts.length === 3) {
+                    if (parts[0].length === 4) return `${parts[0]}-${parts[1].padStart(2,'0')}-${parts[2].padStart(2,'0')}`;
+                    return `${parts[2]}-${parts[0].padStart(2,'0')}-${parts[1].padStart(2,'0')}`;
+                }
+            }
+            return s;
+        }
+
+        // PARSER FORMAT JAM ADVANCED
+        function formatTimeString(val) {
+            if (!val || val === '-') return "";
+            if (val instanceof Date) {
+                const h = String(val.getHours()).padStart(2, '0');
+                const m = String(val.getMinutes()).padStart(2, '0');
+                return `${h}:${m}`;
+            }
+            let s = val.toString().trim();
+            const numVal = Number(s);
+            if (!isNaN(numVal) && numVal >= 0 && numVal < 1) {
+                const totalSec = Math.round(numVal * 86400);
+                const h = Math.floor(totalSec / 3600);
+                const m = Math.floor((totalSec % 3600) / 60);
+                return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+            }
+            if (s.includes(':')) {
+                const p = s.split(':');
+                return `${p[0].padStart(2, '0')}:${p[1].padStart(2, '0')}`;
+            }
+            return s;
+        }
+
+        // HITUNG DURASI SELISIH WAKTU
+        function getDiffFull(e) {
+            if (!e || e.status === 'Belum Terintervensi') return null;
+            
+            const dEvt = formatDateString(e.dateEvent || e.date);
+            const dInt = formatDateString(e.dateIntervention || dEvt);
+            const tEvt = formatTimeString(e.timeEvent);
+            const tInt = formatTimeString(e.timeIntervention);
+
+            if (!dEvt || !tEvt || !tInt || !dInt) return null;
+
+            const startStr = `${dEvt}T${tEvt.length === 5 ? tEvt + ':00' : tEvt}`;
+            const endStr = `${dInt}T${tInt.length === 5 ? tInt + ':00' : tInt}`;
+
+            const start = new Date(startStr);
+            const end = new Date(endStr);
+
+            const diffMs = end.getTime() - start.getTime();
+            if (isNaN(diffMs)) return null;
+            
+            const diffMin = Math.round(diffMs / (1000 * 60));
+            return diffMin < 0 ? 0 : diffMin;
+        }
+
+        function isDifferentDay(e) {
+            if (!e || e.status === 'Belum Terintervensi') return false;
+            const dEvt = formatDateString(e.dateEvent || e.date);
+            const dInt = formatDateString(e.dateIntervention);
+            if (!dEvt || !dInt) return false;
+            return dEvt !== dInt;
+        }
+
+        function detectAnomalies(eventItem, allData) {
+            const anomalies = [];
+            if (eventItem.status === 'Belum Terintervensi') {
+                anomalies.push({ type: 'Pending', msg: `Kejadian belum mendapatkan penanganan / intervensi` });
+            } else {
+                const diff = getDiffFull(eventItem);
+                if (diff !== null) {
+                    if (diff > 30) {
+                        anomalies.push({ type: 'Kritis', msg: `Intervensi Sangat Lambat (${diff} Menit > Batas Wajar 15m)` });
+                    } else if (diff > 15) {
+                        anomalies.push({ type: 'Peringatan', msg: `Intervensi Cenderung Lambat (${diff} Menit)` });
+                    }
+                }
+                if (isDifferentDay(eventItem)) {
+                    anomalies.push({ type: 'Beda Hari', msg: `Intervensi dilakukan di hari berbeda (${eventItem.dateEvent} -> ${eventItem.dateIntervention})` });
+                }
+            }
+
+            if (eventItem.timeEvent) {
+                const tFormatted = formatTimeString(eventItem.timeEvent);
+                const hour = parseInt(tFormatted.split(':')[0]);
+                if (!isNaN(hour) && hour >= 0 && hour <= 5) {
+                    anomalies.push({ type: 'Bahaya', msg: `Terjadi di Jam Kritis Micro-Sleep (00:00 - 05:00)` });
+                }
+            }
+
+            const dEvt = formatDateString(eventItem.dateEvent || eventItem.date);
+            const sameUnitEvents = allData.filter(e => e.noLambung === eventItem.noLambung && (formatDateString(e.dateEvent || e.date) === dEvt));
+            if (sameUnitEvents.length >= 3) {
+                anomalies.push({ type: 'Tren Anomali', msg: `Unit ini Mengalami ${sameUnitEvents.length}x Alert di Hari yang Sama!` });
+            }
+
+            return anomalies;
+        }
+
+        function toggleInterventionInputs() {
+            const status = document.getElementById('inStatus').value;
+            const wDate = document.getElementById('wrapperDateInt');
+            const wTime = document.getElementById('wrapperTimeInt');
+            if (status === 'Belum Terintervensi') {
+                wDate.style.display = 'none';
+                wTime.style.display = 'none';
+            } else {
+                wDate.style.display = 'block';
+                wTime.style.display = 'block';
+            }
+        }
+
+        async function toggleModal(id, show) {
+            const el = document.getElementById(id);
+            if(el) el.classList.toggle('hidden', !show);
+            if(show && id === 'inputModal') {
+                await loadConnectedMasterData();
+                const today = new Date().toISOString().split('T')[0];
+                document.getElementById('inDateEvent').value = today;
+                document.getElementById('inDateIntervention').value = today;
+                document.getElementById('inPicName').value = getActiveUser();
+                toggleInterventionInputs();
+            }
+            if(!show && id === 'detailModal') {
+                document.getElementById('videoContainer').innerHTML = '';
+            }
+        }
+
+        function resetFilters() {
+            document.getElementById('filterNoLambung').value = '';
+            document.getElementById('filterStartDate').value = '';
+            document.getElementById('filterEndDate').value = '';
+            document.getElementById('filterVendor').value = 'all';
+            document.getElementById('filterSite').value = 'all';
+            document.getElementById('filterStatus').value = 'all';
+            document.getElementById('filterType').value = 'all';
+            renderAll();
+        }
+
+        async function saveEvent(e) {
+            e.preventDefault();
+            const dateEvent = document.getElementById('inDateEvent').value;
+            const status = document.getElementById('inStatus').value;
+            const picName = document.getElementById('inPicName').value.trim() || getActiveUser() || '-';
+            if (picName && picName !== '-') {
+                localStorage.setItem('dms_pv_user_name', picName);
+            }
+            
+            let dateIntervention = document.getElementById('inDateIntervention').value;
+            let timeIntervention = document.getElementById('inTimeIntervention').value;
+
+            if (status === 'Belum Terintervensi') {
+                dateIntervention = "";
+                timeIntervention = "";
+            }
+
+            const data = {
+                id: Date.now() + '-' + Math.random().toString(36).substring(2, 6),
+                site: document.getElementById('inSite').value,
+                noLambung: document.getElementById('inNo').value.toUpperCase().trim(),
+                type: document.getElementById('inType').value,
+                status: status,
+                timeEvent: formatTimeString(document.getElementById('inTimeEvent').value),
+                dateEvent: formatDateString(dateEvent),
+                timeIntervention: formatTimeString(timeIntervention),
+                dateIntervention: formatDateString(dateIntervention),
+                date: formatDateString(dateEvent),
+                eviden: document.getElementById('inEviden').value.trim(),
+                createdBy: picName
+            };
+
+            postEvents.push(data);
+            localStorage.setItem('dms_post_events_final', JSON.stringify(postEvents));
+            document.getElementById('alertForm').reset();
+            toggleModal('inputModal', false);
+            renderAll();
+
+            await pushToCloud({ action: 'add', item: data });
+            showActivityPopup("Alert Tersimpan", `Data alert unit ${data.noLambung} (${data.type}) berhasil disimpan ke Cloud.`);
+        }
+
+        function deleteEvent(id, event) {
+            if(event) event.stopPropagation();
+            const target = postEvents.find(e => String(e.id) === String(id));
+            const label = target ? `${target.noLambung} (${target.type})` : "data alert ini";
+            showActivityPopup(
+                "Hapus Data Alert?",
+                `Apakah Anda yakin ingin menghapus ${label} dari perangkat dan Cloud?`,
+                true,
+                async () => {
+                    postEvents = postEvents.filter(e => String(e.id) !== String(id));
+                    localStorage.setItem('dms_post_events_final', JSON.stringify(postEvents));
+                    renderAll();
+                    await pushToCloud({ action: 'delete', id: id });
+                    showActivityPopup("Data Terhapus", `${label} berhasil dihapus.`);
+                },
+                "Ya, Hapus Data"
+            );
+        }
+
+        function getFilteredData() {
+            const fNo = document.getElementById('filterNoLambung').value.toLowerCase();
+            const fStart = document.getElementById('filterStartDate').value;
+            const fEnd = document.getElementById('filterEndDate').value;
+            const fVendor = document.getElementById('filterVendor').value;
+            const fSite = document.getElementById('filterSite').value;
+            const fStat = document.getElementById('filterStatus').value;
+            const fType = document.getElementById('filterType').value;
+
+            return postEvents.filter(e => {
+                const matchNo = (e.noLambung || '').toLowerCase().includes(fNo);
+                let matchDate = true;
+                const dEvt = formatDateString(e.dateEvent || e.date);
+                if (fStart && fEnd) { matchDate = dEvt >= fStart && dEvt <= fEnd; }
+                const matchSite = fSite === 'all' || e.site === fSite;
+                const matchStat = fStat === 'all' || e.status === fStat;
+                const matchType = fType === 'all' || e.type === fType;
+                
+                const unitVendor = getVendorByUnit(e.noLambung);
+                const matchVendor = fVendor === 'all' || unitVendor === fVendor;
+
+                return matchNo && matchDate && matchSite && matchStat && matchType && matchVendor;
+            });
+        }
+
+        function openDetailModal(id) {
+            const item = postEvents.find(x => String(x.id) === String(id));
+            if(!item) return;
+
+            const dEvt = formatDateString(item.dateEvent || item.date) || '-';
+            const dInt = item.status === 'Belum Terintervensi' ? '-' : (formatDateString(item.dateIntervention) || dEvt);
+            const tInt = item.status === 'Belum Terintervensi' ? '-' : (formatTimeString(item.timeIntervention) || '-');
+            const vendorName = getVendorByUnit(item.noLambung);
+
+            document.getElementById('detailModalTitle').innerText = `${item.noLambung} - ${item.type}`;
+            document.getElementById('detailModalSubtitle').innerText = `Kejadian: ${dEvt} ${formatTimeString(item.timeEvent)} | Status: ${item.status} | PIC: ${item.createdBy || '-'}`;
+            document.getElementById('mSite').innerText = item.site;
+            document.getElementById('mVendor').innerText = vendorName;
+            document.getElementById('mTimeEvent').innerText = `${dEvt} ${formatTimeString(item.timeEvent)}`;
+            document.getElementById('mTimeInt').innerText = `${dInt} ${tInt}`;
+
+            const videoContainer = document.getElementById('videoContainer');
+            const helperText = document.getElementById('vendorHelperText');
+            const url = item.eviden ? item.eviden.trim() : '';
+
+            if (url) {
+                if (url.includes('cartrack.com') || vendorName === 'Cartrack') {
+                    helperText.innerHTML = `<span style="color:#2563eb; font-weight:800;">● Cartrack Eviden Link</span>`;
+                    videoContainer.innerHTML = `
+                        <div style="text-align:center; padding:24px;">
+                            <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:36px; color:#34d399; margin-bottom:14px; display:block;"></i>
+                            <p style="color:#cbd5e1; font-size:13px; margin-bottom:16px; font-weight:600;">Video Eviden Cartrack dapat diakses langsung melalui link berikut:</p>
+                            <a href="${url}" target="_blank" rel="noopener noreferrer" class="btn-grad" style="text-decoration:none;">
+                                <i class="fa-solid fa-play"></i> Buka Video Cartrack (Tab Baru)
+                            </a>
+                        </div>
+                    `;
+                } else {
+                    helperText.innerHTML = `<span style="color:#059669; font-weight:800;">● Direct MP4 Stream</span>`;
+                    videoContainer.innerHTML = `
+                        <video style="width:100%; height:100%; border-radius:12px;" controls autoplay preload="metadata">
+                            <source src="${url}" type="video/mp4">
+                            Browser tidak mendukung pemutar video.
+                        </video>
+                    `;
+                }
+            } else {
+                helperText.innerHTML = `<span style="color:#dc2626; font-weight:800;">● Eviden Kosong</span>`;
+                videoContainer.innerHTML = `
+                    <div style="text-align:center; padding:24px;">
+                        <i class="fa-solid fa-video-slash" style="font-size:32px; color:#64748b; margin-bottom:8px; display:block;"></i>
+                        <p style="color:#94a3b8; font-size:12px;">Tidak ada URL Video Eviden pada record data ini.</p>
+                    </div>
+                `;
+            }
+
+            toggleModal('detailModal', true);
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function renderAll() {
+            const filtered = getFilteredData();
+
+            let totalMinutes = 0;
+            let countIntervened = 0;
+
+            let countTrue = 0;
+            let countFalse = 0;
+            let countPending = 0;
+
+            const trendCounts = {};
+            const tbody = document.getElementById('postEventTable');
+            
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:48px 20px; color:#64748b;"><i class="fa-solid fa-folder-open" style="font-size:34px; color:#cbd5e1; display:block; margin-bottom:10px;"></i>Belum ada data alert DMS. Klik <strong>Input Alert</strong> atau <strong>Upload Excel</strong>.</td></tr>`;
+            } else {
+                tbody.innerHTML = filtered.map(e => {
+                    const dEvt = formatDateString(e.dateEvent || e.date) || '-';
+                    const isPending = e.status === 'Belum Terintervensi';
+                    const dInt = isPending ? '-' : (formatDateString(e.dateIntervention) || dEvt);
+                    const tInt = isPending ? '-' : (formatTimeString(e.timeIntervention) || '-');
+                    
+                    const diff = getDiffFull(e);
+                    if (diff !== null && !isNaN(diff)) {
+                        totalMinutes += diff;
+                        countIntervened++;
+                    }
+
+                    if (e.status === 'True') countTrue++;
+                    else if (e.status === 'False') countFalse++;
+                    else countPending++;
+
+                    trendCounts[e.type] = (trendCounts[e.type] || 0) + 1;
+                    
+                    const currentVendor = getVendorByUnit(e.noLambung);
+                    let vendorBadgeClass = "badge-slate";
+                    if(currentVendor === "Cartrack") vendorBadgeClass = "badge-blue";
+                    if(currentVendor === "Solo System") vendorBadgeClass = "badge-purple";
+
+                    const hasEviden = e.eviden && e.eviden.length > 5;
+                    const anomalies = detectAnomalies(e, filtered);
+                    const hasAnomaly = anomalies.length > 0;
+
+                    let anomalyTooltipHtml = '';
+                    if (hasAnomaly) {
+                        anomalyTooltipHtml = `
+                            <div class="anomaly-tooltip">
+                                <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #1e293b;">
+                                    <i class="fa-solid fa-triangle-exclamation" style="color:#f87171;"></i>
+                                    <span style="font-size:11px; font-weight:800; color:#f87171; text-transform:uppercase;">Deteksi Status & Anomali</span>
+                                </div>
+                                <div style="display:flex; flex-direction:column; gap:5px; font-size:11px;">
+                                    ${anomalies.map(a => `
+                                        <div><span style="color:#fca5a5; font-weight:800;">[${a.type}]</span> ${a.msg}</div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        `;
+                    }
+
+                    let statusBadge = '';
+                    if (e.status === 'True') {
+                        statusBadge = `<span class="badge badge-red">TRUE</span>`;
+                    } else if (e.status === 'False') {
+                        statusBadge = `<span class="badge badge-blue">FALSE</span>`;
+                    } else {
+                        statusBadge = `<span class="badge badge-emerald" title="Belum Terintervensi">-</span>`;
+                    }
+
+                    let durationDisplay = `<span style="color:#94a3b8;">-</span>`;
+                    if (diff !== null && !isNaN(diff)) {
+                        const diffColor = diff > 15 ? '#dc2626' : '#059669';
+                        durationDisplay = `<strong style="color:${diffColor};">${diff}m</strong>`;
+                    }
+
+                    return `
+                        <tr onclick="openDetailModal('${e.id}')" class="has-tooltip">
+                            <td>
+                                ${anomalyTooltipHtml}
+                                <div style="display:flex; align-items:center; gap:8px;">
+                                    ${hasAnomaly ? `<span style="width:8px; height:8px; border-radius:50%; background:#ef4444; display:inline-block;"></span>` : ''}
+                                    <div>
+                                        <div style="font-size:10px; font-weight:700; color:#64748b;">SITE ${e.site}</div>
+                                        <div style="display:flex; align-items:center; gap:6px; margin-top:2px;">
+                                            <strong style="font-size:13.5px; color:#0f172a;">${e.noLambung}</strong>
+                                            <span class="badge ${vendorBadgeClass}">${currentVendor}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>${e.type}</td>
+                            <td style="text-align:center;">
+                                <div>${dEvt}</div>
+                                <div style="font-size:11px; color:#64748b;">${formatTimeString(e.timeEvent)}</div>
+                            </td>
+                            <td style="text-align:center;">
+                                <div>${dInt}</div>
+                                <div style="font-size:11px; color:#64748b;">${tInt}</div>
+                            </td>
+                            <td style="text-align:center;">${durationDisplay}</td>
+                            <td style="text-align:center;">${statusBadge}</td>
+                            <td style="text-align:center;">
+                                ${hasEviden 
+                                    ? `<span class="badge badge-green"><i class="fa-solid fa-circle-play"></i> Eviden</span>` 
+                                    : `<span style="font-size:11px; color:#94a3b8;">Tanpa Eviden</span>`
+                                }
+                            </td>
+                            <td style="text-align:center;">
+                                <span class="badge badge-slate">${e.createdBy || '-'}</span>
+                            </td>
+                            <td style="text-align:right;">
+                                <div style="display:inline-flex; align-items:center; justify-content:flex-end; gap:6px;">
+                                    ${e.status === 'True' ? `
+                                        <button onclick="openCoachingModal('${e.id}', event)" class="btn-grad" style="padding:6px 10px; font-size:11px; border-radius:8px; box-shadow:none;" title="${e.coachingSent ? 'Sudah dikirim ke Coaching' : 'Kirim Unit ke Coaching'}">
+                                            <i class="fa-solid fa-user-graduate"></i> ${e.coachingSent ? 'Coached' : 'Send to Coaching'}
+                                        </button>
+                                    ` : ''}
+                                    <button onclick="deleteEvent('${e.id}', event)" class="btn-icon-del" title="Hapus Data"><i class="fa-solid fa-trash"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            const avg = countIntervened > 0 ? Math.round(totalMinutes / countIntervened) : 0;
+            document.getElementById('avgResponseTime').innerHTML = `${avg} <span style="font-size:12px; font-weight:600; color:#64748b;">Menit</span>`;
+            document.getElementById('countTrue').innerText = countTrue;
+            document.getElementById('countFalse').innerText = countFalse;
+            document.getElementById('countPending').innerText = countPending;
+            document.getElementById('totalCounter').innerText = filtered.length;
+
+            const sortedTrend = Object.entries(trendCounts).sort((a,b) => b[1] - a[1]).slice(0, 1);
+            document.getElementById('topAlerts').innerText = sortedTrend.length > 0 ? `${sortedTrend[0][0]} (${sortedTrend[0][1]})` : '-';
+
+            updateChart(filtered);
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function updateChart(data) {
+            const ctx = document.getElementById('interventionChart').getContext('2d');
+            
+            const labels = data.map(d => `${(formatDateString(d.dateEvent || d.date) || '').substring(5)} | ${d.noLambung}`);
+            
+            const valEvent = data.map(d => { 
+                const t = formatTimeString(d.timeEvent);
+                if(!t) return null;
+                const [h, m] = t.split(':').map(Number); 
+                return h + (m/60); 
+            });
+
+            const valInt = data.map(d => { 
+                const t = formatTimeString(d.timeIntervention);
+                if(d.status === 'Belum Terintervensi' || !t) return null;
+                const [h, m] = t.split(':').map(Number); 
+                return h + (m/60); 
+            });
+
+            const pointColors = data.map(d => {
+                if (d.status === 'Belum Terintervensi') return '#10b981';
+                if (isDifferentDay(d)) return '#f59e0b';
+                if (d.status === 'True') return '#ef4444';
+                return '#2563eb';
+            });
+
+            if(interventionChart) interventionChart.destroy();
+            
+            interventionChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        { 
+                            label: 'Jam Kejadian', 
+                            data: valEvent, 
+                            borderColor: '#94a3b8', 
+                            borderDash: [5, 5], 
+                            tension: 0.1,
+                            pointRadius: 3
+                        },
+                        { 
+                            label: 'Jam Intervensi', 
+                            data: valInt, 
+                            borderColor: '#10b981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.08)', 
+                            fill: false, 
+                            tension: 0.1,
+                            pointRadius: 6,
+                            pointHoverRadius: 8,
+                            pointBackgroundColor: pointColors,
+                            pointBorderColor: pointColors
+                        }
+                    ]
+                },
+                plugins: [whiteBackgroundPlugin],
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    devicePixelRatio: 2,
+                    scales: { 
+                        y: { 
+                            ticks: { 
+                                callback: (v) => Math.floor(v).toString().padStart(2,'0') + ':00'
+                            },
+                            suggestedMin: 0,
+                            suggestedMax: 24
+                        },
+                        x: {
+                            ticks: { font: { size: 9, weight: 'bold' } }
+                        }
+                    }
+                }
+            });
+        }
+
+        function downloadChart() {
+            const canvas = document.getElementById('interventionChart');
+            const image = canvas.toDataURL("image/jpeg", 1.0);
+            const link = document.createElement('a');
+            link.download = `Analisa-DMS-HD-${new Date().toLocaleDateString()}.jpg`;
+            link.href = image;
+            link.click();
+        }
+
+        function downloadExcel() {
+            const filteredData = getFilteredData();
+            if (filteredData.length === 0) {
+                showActivityPopup("Data Kosong", "Tidak ada data alert untuk diunduh ke Excel.", true);
+                return;
+            }
+            const excelRows = filteredData.map(item => {
+                const isPending = item.status === 'Belum Terintervensi';
+                return {
+                    "Site": item.site,
+                    "No. Lambung": item.noLambung,
+                    "Tipe Alert": item.type,
+                    "Status": isPending ? "Belum Terintervensi" : item.status.toUpperCase(),
+                    "Tanggal Kejadian": formatDateString(item.dateEvent || item.date),
+                    "Jam Kejadian": formatTimeString(item.timeEvent),
+                    "Tanggal Intervensi": isPending ? "-" : (formatDateString(item.dateIntervention) || formatDateString(item.dateEvent || item.date)),
+                    "Jam Intervensi": isPending ? "-" : formatTimeString(item.timeIntervention),
+                    "Link Eviden": item.eviden || "",
+                    "Diinput Oleh": item.createdBy || "-"
+                };
+            });
+            const worksheet = XLSX.utils.json_to_sheet(excelRows);
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, "Post-Event DMS");
+            worksheet["!cols"] = [
+                { wch: 10 }, { wch: 15 }, { wch: 25 }, { wch: 20 }, 
+                { wch: 18 }, { wch: 15 }, { wch: 18 }, { wch: 15 }, { wch: 35 }, { wch: 20 }
+            ];
+            const currentDate = new Date().toISOString().split('T')[0];
+            XLSX.writeFile(workbook, `Data_Monitoring_DMS_${currentDate}.xlsx`);
+            showActivityPopup("Download Excel Berhasil", `File Data_Monitoring_DMS_${currentDate}.xlsx berhasil diunduh.`);
+        }
+
+        function downloadTemplateExcel() {
+            const today = new Date().toISOString().split('T')[0];
+            const sampleUnit1 = connectedMasterData.units[0] ? connectedMasterData.units[0].lambung : "";
+            const sampleSite1 = connectedMasterData.units[0] ? connectedMasterData.units[0].site : "BMO 1";
+            const sampleUnit2 = connectedMasterData.units[1] ? connectedMasterData.units[1].lambung : "";
+            const sampleSite2 = connectedMasterData.units[1] ? connectedMasterData.units[1].site : "BMO 2";
+
+            const templateRows = [
+                {
+                    "Site": sampleSite1,
+                    "No. Lambung": sampleUnit1,
+                    "Tipe Alert": "Fatigue",
+                    "Status": "True",
+                    "Tanggal Kejadian": today,
+                    "Jam Kejadian": "08:30",
+                    "Tanggal Intervensi": today,
+                    "Jam Intervensi": "08:35",
+                    "Link Eviden": ""
+                },
+                {
+                    "Site": sampleSite2,
+                    "No. Lambung": sampleUnit2,
+                    "Tipe Alert": "Merokok",
+                    "Status": "False",
+                    "Tanggal Kejadian": today,
+                    "Jam Kejadian": "10:15",
+                    "Tanggal Intervensi": today,
+                    "Jam Intervensi": "10:20",
+                    "Link Eviden": ""
+                }
+            ];
+
+            const worksheet = XLSX.utils.json_to_sheet(templateRows);
+            worksheet["!cols"] = [
+                { wch: 10 }, { wch: 15 }, { wch: 25 }, { wch: 20 }, 
+                { wch: 18 }, { wch: 15 }, { wch: 18 }, { wch: 15 }, { wch: 45 }
+            ];
+
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, "Template Input DMS");
+            XLSX.writeFile(workbook, "Template_Import_Alert_DMS.xlsx");
+        }
+
+        // FUNGSI UPLOAD EXCEL SUPER ROBUST & FLEXIBLE + SYNC CLOUD
+        function uploadExcel(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = async function(evt) {
+                try {
+                    const data = new Uint8Array(evt.target.result);
+                    const workbook = XLSX.read(data, { type: 'array', cellDates: true, raw: false });
+                    const firstSheet = workbook.SheetNames[0];
+                    const rows = XLSX.utils.sheet_to_json(workbook.Sheets[firstSheet], { defval: "" });
+
+                    if (rows.length === 0) {
+                        showActivityPopup("File Excel Kosong", "File Excel kosong atau tidak terbaca.", true);
+                        return;
+                    }
+
+                    const newItems = [];
+                    const picName = getActiveUser() || '-';
+
+                    rows.forEach((row, idx) => {
+                        const getVal = (keys) => {
+                            const foundKey = Object.keys(row).find(k => 
+                                keys.some(key => k.trim().toLowerCase().replace(/[\s\.]/g, '') === key.toLowerCase().replace(/[\s\.]/g, ''))
+                            );
+                            return foundKey ? row[foundKey] : "";
+                        };
+
+                        const site = getVal(['Site', 'Lokasi']);
+                        const noLambung = getVal(['No. Lambung', 'No Lambung', 'Lambung', 'Unit', 'No Unit']);
+                        const type = getVal(['Tipe Alert', 'Tipe', 'Jenis Alert', 'Alert']);
+                        const statusRaw = getVal(['Status', 'Status Alert']);
+                        
+                        let dateEvent = getVal(['Tanggal Kejadian', 'Tgl Kejadian', 'Tanggal', 'Date']);
+                        let timeEvent = getVal(['Jam Kejadian', 'Jam Event', 'Waktu Kejadian', 'Time']);
+                        
+                        let dateIntervention = getVal(['Tanggal Intervensi', 'Tgl Intervensi']);
+                        let timeIntervention = getVal(['Jam Intervensi', 'Jam Int']);
+                        const eviden = getVal(['Link Eviden', 'Eviden', 'Link Video', 'URL']);
+
+                        if (site && noLambung && type && dateEvent && timeEvent) {
+                            let status = "True";
+                            const s = statusRaw.toString().trim().toLowerCase();
+                            
+                            if (s.includes('false')) {
+                                status = "False";
+                            } else if (s.includes('belum') || s === '-' || s === 'pending' || s === '') {
+                                status = "Belum Terintervensi";
+                            }
+
+                            if (status === 'Belum Terintervensi' || dateIntervention === '-' || timeIntervention === '-') {
+                                dateIntervention = "";
+                                timeIntervention = "";
+                            }
+
+                            const itemObj = {
+                                id: (Date.now() + idx) + '-' + Math.random().toString(36).substring(2, 6),
+                                site: site.toString().trim(),
+                                noLambung: noLambung.toString().trim().toUpperCase(),
+                                type: type.toString().trim(),
+                                status: status,
+                                dateEvent: formatDateString(dateEvent),
+                                timeEvent: formatTimeString(timeEvent),
+                                dateIntervention: formatDateString(dateIntervention),
+                                timeIntervention: formatTimeString(timeIntervention),
+                                date: formatDateString(dateEvent),
+                                eviden: eviden ? eviden.toString().trim() : "",
+                                createdBy: picName
+                            };
+                            postEvents.push(itemObj);
+                            newItems.push(itemObj);
+                        }
+                    });
+
+                    if (newItems.length > 0) {
+                        localStorage.setItem('dms_post_events_final', JSON.stringify(postEvents));
+                        renderAll();
+                        await pushToCloud({ action: 'bulkAdd', items: newItems });
+                        showActivityPopup("Import Excel Berhasil", `Berhasil mengimpor ${newItems.length} data dari Excel & menyinkronkan ke Cloud.`);
+                    } else {
+                        showActivityPopup("Import Gagal", "Pastikan kolom utama (Site, No. Lambung, Tipe Alert, Tanggal Kejadian, Jam Kejadian) terisi.", true);
+                    }
+                } catch (err) {
+                    showActivityPopup("Format File Tidak Valid", "Gagal membaca file Excel. Pastikan format file adalah .xlsx atau .xls.", true);
+                    console.error(err);
+                }
+                document.getElementById('excelFileInput').value = '';
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        window.onload = async () => {
+            await loadConnectedMasterData();
+            postEvents = JSON.parse(localStorage.getItem('dms_post_events_final')) || [];
+            renderAll();
+            await syncFromCloud(false);
+        };
+    </script>
+</body>
+</html>

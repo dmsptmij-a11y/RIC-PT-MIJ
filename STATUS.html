@@ -1,0 +1,2360 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STATUS / MAINTENANCE UNIT | RIC PT MIJ</title>
+
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome & Lucide Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- SheetJS (Excel) & jsPDF + AutoTable (PDF) -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+
+    <style>
+        :root {
+            --green-light: #34d399;
+            --green-mid: #10b981;
+            --green-dark: #064e3b;
+            --grad-primary: linear-gradient(135deg, #22c55e 0%, #065f46 100%);
+            --grad-hover: linear-gradient(135deg, #16a34a 0%, #042f2e 100%);
+            --grad-soft: linear-gradient(135deg, rgba(34, 197, 94, 0.12) 0%, rgba(6, 95, 70, 0.12) 100%);
+            --bg-white: #ffffff;
+            --bg-surface: #f8fafc;
+            --border-color: #e2e8f0;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-white);
+            color: var(--text-main);
+            padding: 24px;
+            min-height: 100vh;
+        }
+
+        /* ================= PAGE HEADER ================= */
+        .page-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .page-title h2 {
+            font-size: 20px;
+            font-weight: 800;
+            background: var(--grad-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.3px;
+        }
+
+        .page-title p {
+            font-size: 13px;
+            color: var(--text-muted);
+            font-weight: 500;
+            margin-top: 2px;
+        }
+
+        .header-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-grad {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
+            border: none;
+            border-radius: 12px;
+            background: var(--grad-primary);
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.22);
+            transition: all 0.2s ease;
+        }
+
+        .btn-grad:hover {
+            background: var(--grad-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-outline {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 12px;
+            background: var(--bg-white);
+            color: var(--text-main);
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-outline:hover {
+            border-color: var(--green-mid);
+            color: var(--green-dark);
+            background: var(--grad-soft);
+        }
+
+        .btn-danger-outline {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            border: 1.5px solid #fecaca;
+            border-radius: 12px;
+            background: #fef2f2;
+            color: #dc2626;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-danger-outline:hover {
+            background: #dc2626;
+            color: #ffffff;
+            border-color: #dc2626;
+        }
+
+        /* ================= KPI CARDS ================= */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+            gap: 14px;
+            margin-bottom: 22px;
+        }
+
+        .kpi-card {
+            background: var(--bg-white);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 16px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 10px rgba(6, 78, 59, 0.03);
+        }
+
+        .kpi-info span {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .kpi-info h3 {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--green-dark);
+        }
+
+        .kpi-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: var(--grad-soft);
+            color: #059669;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+            flex-shrink: 0;
+        }
+
+        .kpi-icon.amber { background: #fffbeb; color: #d97706; }
+        .kpi-icon.blue { background: #eff6ff; color: #2563eb; }
+        .kpi-icon.red { background: #fef2f2; color: #dc2626; }
+        .kpi-icon.slate { background: #f1f5f9; color: #475569; }
+
+        /* ================= SUB MENU TABS (5 SUB MENU) ================= */
+        .sub-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            padding: 8px;
+            border-radius: 16px;
+            margin-bottom: 22px;
+        }
+
+        .sub-tab {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 10px 15px;
+            border-radius: 11px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .sub-tab:hover {
+            color: var(--green-dark);
+            background: rgba(16, 185, 129, 0.08);
+        }
+
+        .sub-tab.active {
+            background: var(--grad-primary);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.22);
+        }
+
+        .tab-count-pill {
+            background: rgba(15, 23, 42, 0.08);
+            color: inherit;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .sub-tab.active .tab-count-pill {
+            background: rgba(255, 255, 255, 0.24);
+            color: #ffffff;
+        }
+
+        .tab-panel {
+            display: none;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        /* ================= CONTROL & FILTER BAR ================= */
+        .control-bar {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 14px 16px;
+            margin-bottom: 18px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .filter-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg-white);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 7px 12px;
+        }
+
+        .filter-input {
+            border: none;
+            outline: none;
+            background: transparent;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .filter-select-box {
+            padding: 8px 12px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-white);
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--text-main);
+            outline: none;
+        }
+
+        .filter-select-box:focus, .filter-group:focus-within {
+            border-color: var(--green-mid);
+        }
+
+        .btn-tool {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-white);
+            color: var(--text-main);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-tool:hover {
+            border-color: var(--green-mid);
+            background: var(--grad-soft);
+            color: var(--green-dark);
+        }
+
+        .counter-box {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--bg-white);
+            border: 1px solid var(--border-color);
+            padding: 6px 14px;
+            border-radius: 10px;
+        }
+
+        .counter-box span {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .counter-box strong {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--green-dark);
+        }
+
+        /* ================= TABLES ================= */
+        .table-card {
+            background: var(--bg-white);
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.03);
+        }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            min-width: 1020px;
+        }
+
+        thead {
+            background: var(--grad-primary);
+            color: #ffffff;
+        }
+
+        th {
+            padding: 13px 14px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 12px 14px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--text-main);
+            border-bottom: 1px solid var(--border-color);
+            white-space: nowrap;
+        }
+
+        tbody tr:hover {
+            background-color: #f0fdf4;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 9px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .badge-green { background: #dcfce7; color: #166534; }
+        .badge-red { background: #fee2e2; color: #b91c1c; }
+        .badge-blue { background: #dbeafe; color: #1d4ed8; }
+        .badge-amber { background: #fef3c7; color: #b45309; }
+        .badge-slate { background: #f1f5f9; color: #334155; }
+
+        .btn-action-sm {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 6px 11px;
+            border-radius: 8px;
+            font-size: 11.5px;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-lanjut {
+            background: var(--grad-primary);
+            color: #ffffff;
+        }
+        .btn-lanjut:hover {
+            background: var(--grad-hover);
+        }
+
+        .btn-stop {
+            background: #fef2f2;
+            color: #dc2626;
+            border: 1px solid #fecaca;
+        }
+        .btn-stop:hover {
+            background: #dc2626;
+            color: #ffffff;
+        }
+
+        .btn-progress-exec {
+            background: linear-gradient(135deg, #059669 0%, #064e3b 100%);
+            color: #ffffff;
+        }
+        .btn-progress-exec:hover {
+            opacity: 0.92;
+        }
+
+        /* ================= CHECKBOX CARD FOR FORM ================= */
+        .check-pill-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 12px;
+            border-radius: 10px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-main);
+            cursor: pointer;
+            margin-bottom: 8px;
+            user-select: none;
+        }
+
+        .check-pill-box input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: #10b981;
+            cursor: pointer;
+        }
+
+        /* ================= MODALS ================= */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.52);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            padding: 16px;
+        }
+
+        .modal-overlay.hidden {
+            display: none;
+        }
+
+        .modal-card {
+            background: var(--bg-white);
+            border-radius: 22px;
+            width: 100%;
+            max-width: 620px;
+            padding: 26px;
+            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.18);
+            border: 1px solid var(--border-color);
+            max-height: 92vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .modal-card.wide {
+            max-width: 800px;
+        }
+
+        .activity-modal-card {
+            text-align: center;
+            max-width: 440px;
+        }
+
+        .activity-icon-box {
+            width: 58px;
+            height: 58px;
+            border-radius: 18px;
+            background: var(--grad-primary);
+            color: #ffffff;
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 14px;
+            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.25);
+        }
+
+        .activity-icon-box.danger {
+            background: linear-gradient(135deg, #ef4444 0%, #991b1b 100%);
+            box-shadow: 0 8px 20px rgba(239, 68, 68, 0.25);
+        }
+
+        .activity-icon-box.warning {
+            background: linear-gradient(135deg, #f59e0b 0%, #b45309 100%);
+            box-shadow: 0 8px 20px rgba(245, 158, 11, 0.25);
+        }
+
+        .activity-modal-card h4 {
+            font-size: 17px;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 6px;
+        }
+
+        .activity-modal-card p {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 18px;
+            line-height: 1.55;
+            font-weight: 500;
+        }
+
+        .activity-modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 14px;
+            margin-bottom: 18px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .modal-header h3 {
+            font-size: 18px;
+            font-weight: 800;
+            background: var(--grad-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .modal-close {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            border: none;
+            background: var(--bg-surface);
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 15px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+        }
+
+        .form-group.full {
+            grid-column: span 2;
+        }
+
+        .form-group label.field-lbl {
+            display: block;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            margin-bottom: 6px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 11px 14px;
+            border-radius: 11px;
+            border: 1.5px solid var(--border-color);
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-main);
+            background: var(--bg-white);
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .form-control:focus {
+            border-color: var(--green-mid);
+        }
+
+        .form-control:disabled {
+            background: #f1f5f9;
+            color: #64748b;
+            cursor: not-allowed;
+        }
+
+        .evidence-dropzone {
+            border: 2px dashed #94a3b8;
+            border-radius: 14px;
+            padding: 16px;
+            text-align: center;
+            background: var(--bg-surface);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .evidence-dropzone:hover {
+            border-color: var(--green-mid);
+            background: #f0fdf4;
+        }
+
+        .preview-eviden-img {
+            max-width: 100%;
+            max-height: 210px;
+            border-radius: 12px;
+            margin-top: 10px;
+            border: 1px solid var(--border-color);
+            object-fit: contain;
+        }
+
+        .meta-box {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 14px;
+            margin-bottom: 16px;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            font-size: 12.5px;
+        }
+
+        .meta-box span {
+            font-size: 10.5px;
+            color: var(--text-muted);
+            font-weight: 700;
+            text-transform: uppercase;
+            display: block;
+        }
+
+        @media (max-width: 640px) {
+            body { padding: 14px; }
+            .form-grid, .meta-box { grid-template-columns: 1fr; }
+            .form-group.full { grid-column: span 1; }
+            .counter-box { margin-left: 0; width: 100%; justify-content: space-between; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- HEADER HALAMAN -->
+    <div class="page-header">
+        <div class="page-title">
+            <h2>STATUS / MAINTENANCE UNIT DMS PT MIJ</h2>
+            <p>Pendaftaran Jadwal Maintenance, Progress Perbaikan Unit & Arsip Dokumentasi — Terhubung Master Data RIC</p>
+        </div>
+
+        <div class="header-actions">
+            <button onclick="refreshMaintenanceData()" class="btn-outline">
+                <i class="fa-solid fa-rotate"></i> Refresh Data
+            </button>
+            <button onclick="openExportPopup('all')" class="btn-outline">
+                <i class="fa-solid fa-file-export"></i> Pop-up PDF / Excel
+            </button>
+            <button onclick="openRegisterModal()" class="btn-grad">
+                <i class="fa-solid fa-wrench"></i> Pendaftaran Maintenance
+            </button>
+        </div>
+    </div>
+
+    <!-- KPI RINGKASAN -->
+    <div class="kpi-grid">
+        <div class="kpi-card">
+            <div class="kpi-info">
+                <span>Waiting List</span>
+                <h3 id="kpiWaiting" style="color:#d97706;">0</h3>
+            </div>
+            <div class="kpi-icon amber"><i class="fa-solid fa-hourglass-half"></i></div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-info">
+                <span>Progress Maintenance</span>
+                <h3 id="kpiProgress" style="color:#2563eb;">0</h3>
+            </div>
+            <div class="kpi-icon blue"><i class="fa-solid fa-screwdriver-wrench"></i></div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-info">
+                <span>Arsip (Completed)</span>
+                <h3 id="kpiCompleted" style="color:#059669;">0</h3>
+            </div>
+            <div class="kpi-icon"><i class="fa-solid fa-circle-check"></i></div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-info">
+                <span>Unsafe / Need Repair</span>
+                <h3 id="kpiUnsafe" style="color:#dc2626;">0</h3>
+            </div>
+            <div class="kpi-icon red"><i class="fa-solid fa-triangle-exclamation"></i></div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-info">
+                <span>Dihentikan (STOP)</span>
+                <h3 id="kpiStopped" style="color:#475569;">0</h3>
+            </div>
+            <div class="kpi-icon slate"><i class="fa-solid fa-ban"></i></div>
+        </div>
+    </div>
+
+    <!-- 5 SUB MENU YANG SALING TERKAIT -->
+    <div class="sub-nav">
+        <button class="sub-tab active" id="tabBtn-register" onclick="switchSubMenu('register')">
+            <i class="fa-solid fa-clipboard-list"></i> 1. Pendaftaran & Waiting List
+            <span class="tab-count-pill" id="pillWaitingCount">0</span>
+        </button>
+        <button class="sub-tab" id="tabBtn-progress" onclick="switchSubMenu('progress')">
+            <i class="fa-solid fa-gears"></i> 2. Progress Maintenance
+            <span class="tab-count-pill" id="pillProgressCount">0</span>
+        </button>
+        <button class="sub-tab" id="tabBtn-arsip" onclick="switchSubMenu('arsip')">
+            <i class="fa-solid fa-box-archive"></i> 3. Arsip Maintenance
+            <span class="tab-count-pill" id="pillArsipCount">0</span>
+        </button>
+        <button class="sub-tab" id="tabBtn-fleet" onclick="switchSubMenu('fleet')">
+            <i class="fa-solid fa-shield-halved"></i> 4. Security Status Unit
+            <span class="tab-count-pill" id="pillFleetCount">0</span>
+        </button>
+        <button class="sub-tab" id="tabBtn-stopped" onclick="switchSubMenu('stopped')">
+            <i class="fa-solid fa-ban"></i> 5. Riwayat Stop / Batal
+            <span class="tab-count-pill" id="pillStoppedCount">0</span>
+        </button>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- SUB MENU 1 : PENDAFTARAN JADWAL MAINTENANCE & WAITING LIST            -->
+    <!-- ===================================================================== -->
+    <div id="panel-register" class="tab-panel active">
+        <div class="control-bar">
+            <div class="filter-group">
+                <i class="fa-solid fa-magnifying-glass" style="color:#64748b; font-size:12px;"></i>
+                <input type="text" id="wlSearch" oninput="renderWaitingList()" placeholder="Cari No. Lambung / Deskripsi..." class="filter-input" style="width:185px;">
+            </div>
+            <select id="wlFilterType" onchange="renderWaitingList()" class="filter-select-box">
+                <option value="all">Semua Type</option>
+                <option value="REQUESTED">REQUESTED</option>
+                <option value="SCHEDULED">SCHEDULED</option>
+                <option value="IMMEDIATE">IMMEDIATE</option>
+            </select>
+            <select id="wlFilterSecurity" onchange="renderWaitingList()" class="filter-select-box">
+                <option value="all">Semua Security Status</option>
+                <option value="SAFE TO OPERATE">SAFE TO OPERATE</option>
+                <option value="UNSAFE">UNSAFE</option>
+                <option value="NEED TO BE REPAIRED">NEED TO BE REPAIRED</option>
+            </select>
+            <button onclick="resetWaitingFilter()" class="btn-tool">
+                <i class="fa-solid fa-filter-circle-xmark"></i> Reset Filter
+            </button>
+            <button onclick="openRegisterModal()" class="btn-grad" style="padding:8px 14px; font-size:12px;">
+                <i class="fa-solid fa-plus"></i> Pop-up Pendaftaran Maintenance
+            </button>
+            <div class="counter-box">
+                <span>Total Waiting List</span>
+                <strong id="wlCounter">0</strong>
+            </div>
+        </div>
+
+        <div class="table-card">
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Waktu Daftar</th>
+                            <th>No. Lambung (Master Data)</th>
+                            <th style="text-align:center;">Type</th>
+                            <th>Deskripsi Ketidaksesuaian</th>
+                            <th style="text-align:center;">Security Status</th>
+                            <th>Start Date</th>
+                            <th>End / Estimasi Date</th>
+                            <th style="text-align:right;">Keterangan (Lanjut / Stop)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="waitingTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- SUB MENU 2 : PROGRESS MAINTENANCE (UPLOAD CATATAN, EVIDEN, COMPLETED) -->
+    <!-- ===================================================================== -->
+    <div id="panel-progress" class="tab-panel">
+        <div class="control-bar">
+            <div class="filter-group">
+                <i class="fa-solid fa-magnifying-glass" style="color:#64748b; font-size:12px;"></i>
+                <input type="text" id="prSearch" oninput="renderProgressTable()" placeholder="Cari No. Lambung / Deskripsi..." class="filter-input" style="width:185px;">
+            </div>
+            <select id="prFilterType" onchange="renderProgressTable()" class="filter-select-box">
+                <option value="all">Semua Type</option>
+                <option value="REQUESTED">REQUESTED</option>
+                <option value="SCHEDULED">SCHEDULED</option>
+                <option value="IMMEDIATE">IMMEDIATE</option>
+            </select>
+            <select id="prFilterSecurity" onchange="renderProgressTable()" class="filter-select-box">
+                <option value="all">Semua Security Status</option>
+                <option value="SAFE TO OPERATE">SAFE TO OPERATE</option>
+                <option value="UNSAFE">UNSAFE</option>
+                <option value="NEED TO BE REPAIRED">NEED TO BE REPAIRED</option>
+            </select>
+            <button onclick="resetProgressFilter()" class="btn-tool">
+                <i class="fa-solid fa-filter-circle-xmark"></i> Reset Filter
+            </button>
+            <div class="counter-box">
+                <span>Unit Dalam Perbaikan</span>
+                <strong id="prCounter">0</strong>
+            </div>
+        </div>
+
+        <div class="table-card">
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>No. Lambung & Site</th>
+                            <th style="text-align:center;">Type</th>
+                            <th>Deskripsi Ketidaksesuaian</th>
+                            <th style="text-align:center;">Security Status</th>
+                            <th>Start — End Date</th>
+                            <th style="text-align:center;">Jumlah Hari (Durasi)</th>
+                            <th style="text-align:center;">Catatan & Eviden</th>
+                            <th style="text-align:right;">Action Perbaikan</th>
+                        </tr>
+                    </thead>
+                    <tbody id="progressTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- SUB MENU 3 : ARSIP MAINTENANCE (COMPLETED + POP-UP TOMBOL PDF/EXCEL)  -->
+    <!-- ===================================================================== -->
+    <div id="panel-arsip" class="tab-panel">
+        <div class="control-bar">
+            <div class="filter-group">
+                <i class="fa-solid fa-magnifying-glass" style="color:#64748b; font-size:12px;"></i>
+                <input type="text" id="arSearch" oninput="renderArsipTable()" placeholder="Cari No. Lambung / Catatan..." class="filter-input" style="width:185px;">
+            </div>
+            <div class="filter-group">
+                <i class="fa-solid fa-calendar-days" style="color:#64748b; font-size:12px;"></i>
+                <span style="font-size:11px; font-weight:700; color:#64748b;">Dari:</span>
+                <input type="date" id="arStartDate" onchange="renderArsipTable()" class="filter-input">
+                <span style="font-size:11px; font-weight:700; color:#64748b;">Ke:</span>
+                <input type="date" id="arEndDate" onchange="renderArsipTable()" class="filter-input">
+            </div>
+            <select id="arFilterType" onchange="renderArsipTable()" class="filter-select-box">
+                <option value="all">Semua Type</option>
+                <option value="REQUESTED">REQUESTED</option>
+                <option value="SCHEDULED">SCHEDULED</option>
+                <option value="IMMEDIATE">IMMEDIATE</option>
+            </select>
+            <button onclick="resetArsipFilter()" class="btn-tool">
+                <i class="fa-solid fa-filter-circle-xmark"></i> Reset Filter
+            </button>
+            <button onclick="openExportPopup('batch')" class="btn-grad" style="padding:8px 14px; font-size:12px;">
+                <i class="fa-solid fa-file-arrow-down"></i> Pop-up PDF / Excel
+            </button>
+            <div class="counter-box">
+                <span>Total Arsip</span>
+                <strong id="arCounter">0</strong>
+            </div>
+        </div>
+
+        <div class="table-card">
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>No. Lambung & Site</th>
+                            <th style="text-align:center;">Type</th>
+                            <th>Deskripsi Ketidaksesuaian</th>
+                            <th>Start — End Selesai</th>
+                            <th style="text-align:center;">Total Hari</th>
+                            <th>Catatan Perbaikan</th>
+                            <th style="text-align:center;">Bukti Eviden</th>
+                            <th style="text-align:right;">Export PDF / Excel</th>
+                        </tr>
+                    </thead>
+                    <tbody id="arsipTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- SUB MENU 4 : REKAP SECURITY STATUS UNIT (TERINTEGRASI MASTER DATA)    -->
+    <!-- ===================================================================== -->
+    <div id="panel-fleet" class="tab-panel">
+        <div class="control-bar">
+            <div class="filter-group">
+                <i class="fa-solid fa-magnifying-glass" style="color:#64748b; font-size:12px;"></i>
+                <input type="text" id="flSearch" oninput="renderFleetStatusTable()" placeholder="Cari No. Lambung / Site..." class="filter-input" style="width:185px;">
+            </div>
+            <select id="flFilterStatus" onchange="renderFleetStatusTable()" class="filter-select-box">
+                <option value="all">Semua Security Status</option>
+                <option value="SAFE TO OPERATE">SAFE TO OPERATE</option>
+                <option value="UNSAFE">UNSAFE</option>
+                <option value="NEED TO BE REPAIRED">NEED TO BE REPAIRED</option>
+            </select>
+            <button onclick="resetFleetFilter()" class="btn-tool">
+                <i class="fa-solid fa-filter-circle-xmark"></i> Reset Filter
+            </button>
+            <div class="counter-box">
+                <span>Total Unit Master</span>
+                <strong id="flCounter">0</strong>
+            </div>
+        </div>
+
+        <div class="table-card">
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>No. Lambung</th>
+                            <th>Site & Vendor</th>
+                            <th>Jenis Unit</th>
+                            <th style="text-align:center;">Security Status Terkini</th>
+                            <th>Tahap Maintenance Aktif</th>
+                            <th>Keterangan / Ketidaksesuaian Terakhir</th>
+                        </tr>
+                    </thead>
+                    <tbody id="fleetTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- SUB MENU 5 : RIWAYAT STOP / DIBATALKAN                                -->
+    <!-- ===================================================================== -->
+    <div id="panel-stopped" class="tab-panel">
+        <div class="control-bar">
+            <div class="filter-group">
+                <i class="fa-solid fa-magnifying-glass" style="color:#64748b; font-size:12px;"></i>
+                <input type="text" id="stSearch" oninput="renderStoppedTable()" placeholder="Cari No. Lambung / Alasan..." class="filter-input" style="width:185px;">
+            </div>
+            <div class="counter-box">
+                <span>Total Dihentikan (STOP)</span>
+                <strong id="stCounter">0</strong>
+            </div>
+        </div>
+
+        <div class="table-card">
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Waktu Daftar</th>
+                            <th>Waktu Dihentikan</th>
+                            <th>No. Lambung & Site</th>
+                            <th style="text-align:center;">Type</th>
+                            <th>Deskripsi Ketidaksesuaian</th>
+                            <th style="text-align:center;">Security Status</th>
+                            <th style="text-align:right;">Aksi Pemulihan</th>
+                        </tr>
+                    </thead>
+                    <tbody id="stoppedTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- POP-UP PENDAFTARAN JADWAL MAINTENANCE (SUB MENU 1)                    -->
+    <!-- ===================================================================== -->
+    <div id="registerModal" class="modal-overlay hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div>
+                    <h3>PENDAFTARAN JADWAL MAINTENANCE</h3>
+                    <p style="font-size:12px; color:#64748b; font-weight:600; margin-top:2px;">Data No. Lambung tervalidasi langsung dari Master Data RIC</p>
+                </div>
+                <button type="button" class="modal-close" onclick="toggleModal('registerModal', false)"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <form id="registerForm" onsubmit="submitMaintenanceRegister(event)" class="form-grid">
+                <div class="form-group">
+                    <label class="field-lbl">1. No. Lambung (Sesuai Master Data)</label>
+                    <input type="text" id="regNoLambung" list="masterUnitDatalist" required placeholder="Pilih / ketik No. Lambung..." class="form-control" style="text-transform:uppercase;">
+                    <datalist id="masterUnitDatalist"></datalist>
+                </div>
+
+                <div class="form-group">
+                    <label class="field-lbl">2. Type Maintenance</label>
+                    <select id="regType" required class="form-control">
+                        <option value="REQUESTED">REQUESTED</option>
+                        <option value="SCHEDULED">SCHEDULED</option>
+                        <option value="IMMEDIATE">IMMEDIATE</option>
+                    </select>
+                </div>
+
+                <div class="form-group full">
+                    <label class="field-lbl">3. Deskripsi Ketidaksesuaian</label>
+                    <textarea id="regDescription" rows="3" required placeholder="Jelaskan temuan ketidaksesuaian pada unit / perangkat DMS..." class="form-control" style="resize:vertical;"></textarea>
+                </div>
+
+                <div class="form-group full">
+                    <label class="field-lbl">4. Security Status</label>
+                    <select id="regSecurityStatus" required class="form-control">
+                        <option value="SAFE TO OPERATE">SAFE TO OPERATE</option>
+                        <option value="UNSAFE">UNSAFE</option>
+                        <option value="NEED TO BE REPAIRED" selected>NEED TO BE REPAIRED</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="field-lbl">5. Start Date</label>
+                    <label class="check-pill-box">
+                        <input type="checkbox" id="chkStartImmediate" onchange="toggleStartDateMode()" checked>
+                        <span>Start Immediately (Hari Ini)</span>
+                    </label>
+                    <input type="date" id="regStartDate" required class="form-control">
+                </div>
+
+                <div class="form-group">
+                    <label class="field-lbl">6. End / Estimasi Selesai</label>
+                    <label class="check-pill-box">
+                        <input type="checkbox" id="chkEndUnknown" onchange="toggleEndDateMode()">
+                        <span>Unknown (Belum Ditentukan)</span>
+                    </label>
+                    <input type="date" id="regEndDate" class="form-control">
+                </div>
+
+                <div class="form-group full" style="display:flex; gap:10px; margin-top:6px;">
+                    <button type="submit" class="btn-grad" style="flex:1; justify-content:center; padding:13px;">
+                        <i class="fa-solid fa-paper-plane"></i> Submit ke Waiting List
+                    </button>
+                    <button type="button" onclick="toggleModal('registerModal', false)" class="btn-outline" style="flex:1; justify-content:center; padding:13px;">
+                        Batal
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- POP-UP PROGRESS MAINTENANCE: UPLOAD CATATAN, EVIDEN & COMPLETED       -->
+    <!-- ===================================================================== -->
+    <div id="progressActionModal" class="modal-overlay hidden">
+        <div class="modal-card wide">
+            <div class="modal-header">
+                <div>
+                    <h3>PROGRESS MAINTENANCE & BUKTI EVIDEN</h3>
+                    <p id="paSubtitle" style="font-size:12px; color:#64748b; font-weight:600; margin-top:2px;">-</p>
+                </div>
+                <button type="button" class="modal-close" onclick="toggleModal('progressActionModal', false)"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <div class="meta-box">
+                <div><span>No. Lambung & Site</span><strong id="paUnitSite">-</strong></div>
+                <div><span>Type & Security Status</span><strong id="paTypeSec">-</strong></div>
+                <div><span>Start Date</span><strong id="paStartInfo">-</strong></div>
+                <div><span>Total Durasi Hari Berjalan</span><strong id="paDaysInfo" style="color:#059669;">-</strong></div>
+                <div style="grid-column:span 2;"><span>Deskripsi Ketidaksesuaian</span><strong id="paDescInfo">-</strong></div>
+            </div>
+
+            <form id="progressActionForm" onsubmit="saveProgressAction(event, false)" class="form-grid">
+                <input type="hidden" id="paRecordId">
+
+                <div class="form-group">
+                    <label class="field-lbl">Tanggal Selesai / End Date Aktual</label>
+                    <input type="date" id="paActualEndDate" required onchange="recalculateModalDays()" class="form-control">
+                </div>
+
+                <div class="form-group">
+                    <label class="field-lbl">Update Security Status Pasca Perbaikan</label>
+                    <select id="paPostSecurityStatus" required class="form-control">
+                        <option value="SAFE TO OPERATE" selected>SAFE TO OPERATE</option>
+                        <option value="NEED TO BE REPAIRED">NEED TO BE REPAIRED</option>
+                        <option value="UNSAFE">UNSAFE</option>
+                    </select>
+                </div>
+
+                <div class="form-group full">
+                    <label class="field-lbl">Upload Catatan Perbaikan / Teknisi & Pengawas</label>
+                    <textarea id="paNotes" rows="3" required placeholder="Tuliskan detail tindakan perbaikan, penggantian komponen, dan hasil pengujian unit..." class="form-control" style="resize:vertical;"></textarea>
+                </div>
+
+                <div class="form-group full">
+                    <label class="field-lbl">Upload Bukti Eviden Perbaikan (Foto / Dokumen)</label>
+                    <div class="evidence-dropzone" onclick="document.getElementById('paEvidenceFile').click()">
+                        <i class="fa-solid fa-camera" style="font-size:28px; color:#10b981; margin-bottom:6px; display:block;"></i>
+                        <strong id="paEvidenceLabel" style="font-size:13px; color:#0f172a; display:block;">Klik untuk Upload Bukti Eviden Perbaikan</strong>
+                        <span style="font-size:11px; color:#64748b; display:block; margin-top:3px;">Format JPG, PNG, WEBP, atau PDF</span>
+                        <input type="file" id="paEvidenceFile" accept="image/*,.pdf" onchange="handleEvidenceFile(event)" style="display:none;">
+                        <img id="paEvidencePreview" class="preview-eviden-img" style="display:none;" alt="Preview Eviden Maintenance">
+                    </div>
+                </div>
+
+                <div class="form-group full" style="display:flex; flex-wrap:wrap; gap:10px; margin-top:6px;">
+                    <button type="submit" class="btn-outline" style="flex:1; justify-content:center; padding:12px;">
+                        <i class="fa-solid fa-floppy-disk"></i> Simpan Progress
+                    </button>
+                    <button type="button" onclick="markMaintenanceCompleted()" class="btn-grad" style="flex:1.4; justify-content:center; padding:12px;">
+                        <i class="fa-solid fa-circle-check"></i> MARK AS COMPLETED (Masuk ke Arsip)
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- POP-UP EXPORT PDF / EXCEL (SUB MENU 3 ARSIP)                          -->
+    <!-- ===================================================================== -->
+    <div id="exportModal" class="modal-overlay hidden">
+        <div class="modal-card activity-modal-card" style="max-width:460px;">
+            <div class="activity-icon-box">
+                <i class="fa-solid fa-file-export"></i>
+            </div>
+            <h4 id="exportModalTitle">Export Arsip Maintenance (PDF / Excel)</h4>
+            <p id="exportModalDesc">Pilih format unduhan laporan maintenance beserta riwayat hari perbaikan dan bukti eviden.</p>
+            <input type="hidden" id="exportTargetId" value="">
+
+            <div class="activity-modal-actions" style="margin-bottom:14px;">
+                <button type="button" onclick="executeExportPDF()" class="btn-danger-outline" style="padding:12px 18px; font-size:13px;">
+                    <i class="fa-solid fa-file-pdf"></i> Download PDF
+                </button>
+                <button type="button" onclick="executeExportExcel()" class="btn-grad" style="padding:12px 18px; font-size:13px;">
+                    <i class="fa-solid fa-file-excel"></i> Download Excel
+                </button>
+            </div>
+            <button type="button" onclick="toggleModal('exportModal', false)" class="btn-outline" style="width:100%; justify-content:center;">
+                Tutup Pop-up
+            </button>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- POP-UP LIHAT BUKTI EVIDEN ARSIP                                       -->
+    <!-- ===================================================================== -->
+    <div id="evidenceViewModal" class="modal-overlay hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div>
+                    <h3 id="evViewTitle">Bukti Eviden Maintenance</h3>
+                    <p id="evViewSub" style="font-size:12px; color:#64748b; font-weight:600; margin-top:2px;">-</p>
+                </div>
+                <button type="button" class="modal-close" onclick="toggleModal('evidenceViewModal', false)"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="evViewContent" style="text-align:center;"></div>
+            <div style="margin-top:16px; display:flex; justify-content:flex-end;">
+                <button type="button" onclick="toggleModal('evidenceViewModal', false)" class="btn-grad">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- POP-UP NOTIFIKASI & KONFIRMASI SEMUA AKTIVITAS                        -->
+    <!-- ===================================================================== -->
+    <div id="activityModal" class="modal-overlay hidden">
+        <div class="modal-card activity-modal-card">
+            <div class="activity-icon-box" id="activityIconBox">
+                <i class="fa-solid fa-circle-check" id="activityIconSymbol"></i>
+            </div>
+            <h4 id="activityTitle">Aktivitas Berhasil</h4>
+            <p id="activityMessage">Perubahan data telah diproses.</p>
+            <div class="activity-modal-actions" id="activityActions">
+                <button type="button" onclick="toggleModal('activityModal', false)" class="btn-grad">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // KONFIGURASI ONLINE CLOUD & MASTER DATA CONNECTION (DATA.HTML)
+        // =========================================================================
+        const CLOUD_API_URL = "https://script.google.com/macros/s/AKfycbzd_3lDShdGs4rdK3NbW47ptnryGY3UF0PU_qOQiz-xmTmg0OVpjQpf6_iGA2d0c4L6/exec";
+        const STORAGE_KEY_MAINTENANCE = "ric_maintenance_records_v1";
+
+        const MASTER_DB_NAME = "RIC_PT_MIJ_PERMANENT_DB";
+        const MASTER_DB_VERSION = 1;
+        const MASTER_STORE_NAME = "master_store";
+        const MASTER_RECORD_KEY = "ric_master_singleton";
+
+        let connectedMasterData = { units: [], pengawas: [] };
+        let maintenanceList = JSON.parse(localStorage.getItem(STORAGE_KEY_MAINTENANCE)) || [];
+
+        let tempEvidenceDataUrl = "";
+        let tempEvidenceFileName = "";
+        let activeModalStartDate = "";
+
+        function normalizeCode(val) {
+            return (val || "").toString().trim().toUpperCase().replace(/[\s\-_]/g, "");
+        }
+
+        function getTodayStr() {
+            const d = new Date();
+            const yyyy = d.getFullYear();
+            const mm = String(d.getMonth() + 1).padStart(2, "0");
+            const dd = String(d.getDate()).padStart(2, "0");
+            return `${yyyy}-${mm}-${dd}`;
+        }
+
+        function formatDateTimeDisplay(isoOrStr) {
+            if (!isoOrStr) return "-";
+            const d = new Date(isoOrStr);
+            if (isNaN(d.getTime())) return isoOrStr;
+            const yyyy = d.getFullYear();
+            const mm = String(d.getMonth() + 1).padStart(2, "0");
+            const dd = String(d.getDate()).padStart(2, "0");
+            const hh = String(d.getHours()).padStart(2, "0");
+            const min = String(d.getMinutes()).padStart(2, "0");
+            return `${yyyy}-${mm}-${dd} ${hh}:${min}`;
+        }
+
+        // Hitung jumlah hari antara Start Date dan End Date (atau hari ini jika Unknown / masih berjalan)
+        function calculateMaintenanceDays(startDateStr, endDateStr, isUnknown = false) {
+            if (!startDateStr) return 0;
+            const start = new Date(startDateStr + "T00:00:00");
+            const targetEndStr = (!endDateStr || isUnknown || endDateStr === "UNKNOWN") ? getTodayStr() : endDateStr;
+            const end = new Date(targetEndStr + "T00:00:00");
+            if (isNaN(start.getTime()) || isNaN(end.getTime())) return 0;
+            const diffDays = Math.round((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
+            return diffDays < 0 ? 0 : diffDays + 1; // Inklusif hari mulai s/d selesai (minimal 1 hari jika hari yang sama)
+        }
+
+        function applyMasterData(dataObj) {
+            if (!dataObj || typeof dataObj !== "object") return;
+            connectedMasterData = {
+                units: Array.isArray(dataObj.units) ? dataObj.units : [],
+                pengawas: Array.isArray(dataObj.pengawas) ? dataObj.pengawas : []
+            };
+            const dl = document.getElementById("masterUnitDatalist");
+            if (dl) {
+                dl.innerHTML = connectedMasterData.units.map(u =>
+                    `<option value="${u.lambung}">${u.jenis || "Unit"} - Site ${u.site || "-"} (${u.vendor || "-"})</option>`
+                ).join("");
+            }
+        }
+
+        function loadConnectedMasterData() {
+            return new Promise((resolve) => {
+                try {
+                    if (window.parent && window.parent.RIC_MASTER_DATA) {
+                        applyMasterData(window.parent.RIC_MASTER_DATA);
+                    } else if (window.RIC_MASTER_DATA) {
+                        applyMasterData(window.RIC_MASTER_DATA);
+                    }
+                } catch (e) {}
+
+                try {
+                    const req = indexedDB.open(MASTER_DB_NAME, MASTER_DB_VERSION);
+                    req.onupgradeneeded = (e) => {
+                        const db = e.target.result;
+                        if (!db.objectStoreNames.contains(MASTER_STORE_NAME)) {
+                            db.createObjectStore(MASTER_STORE_NAME);
+                        }
+                    };
+                    req.onsuccess = (e) => {
+                        const db = e.target.result;
+                        const tx = db.transaction(MASTER_STORE_NAME, "readonly");
+                        const store = tx.objectStore(MASTER_STORE_NAME);
+                        const getReq = store.get(MASTER_RECORD_KEY);
+                        getReq.onsuccess = () => {
+                            if (getReq.result) applyMasterData(getReq.result);
+                            resolve(connectedMasterData);
+                        };
+                        getReq.onerror = () => resolve(connectedMasterData);
+                    };
+                    req.onerror = () => resolve(connectedMasterData);
+                } catch (err) {
+                    resolve(connectedMasterData);
+                }
+            });
+        }
+
+        try {
+            if (window.parent && window.parent !== window) {
+                window.parent.addEventListener("ricMasterUpdated", (e) => {
+                    if (e.detail) {
+                        applyMasterData(e.detail);
+                        renderAll();
+                    }
+                });
+            }
+        } catch (e) {}
+
+        function findMasterUnit(noLambungInput) {
+            const norm = normalizeCode(noLambungInput);
+            if (!norm) return null;
+            return connectedMasterData.units.find(u => normalizeCode(u.lambung) === norm) || null;
+        }
+
+        function saveMaintenanceStorage() {
+            localStorage.setItem(STORAGE_KEY_MAINTENANCE, JSON.stringify(maintenanceList));
+        }
+
+        // =========================================================================
+        // POP-UP NOTIFIKASI & KONFIRMASI SEMUA AKTIVITAS
+        // =========================================================================
+        function toggleModal(id, show) {
+            const el = document.getElementById(id);
+            if (el) el.classList.toggle("hidden", !show);
+        }
+
+        function showActivityPopup({ title, message, type = "success", onConfirm = null, confirmLabel = "Ya, Lanjutkan" }) {
+            const iconBox = document.getElementById("activityIconBox");
+            const iconSym = document.getElementById("activityIconSymbol");
+            const actionsBox = document.getElementById("activityActions");
+
+            document.getElementById("activityTitle").innerText = title;
+            document.getElementById("activityMessage").innerText = message;
+
+            iconBox.classList.remove("danger", "warning");
+            if (type === "danger") {
+                iconBox.classList.add("danger");
+                iconSym.className = "fa-solid fa-circle-xmark";
+            } else if (type === "warning") {
+                iconBox.classList.add("warning");
+                iconSym.className = "fa-solid fa-triangle-exclamation";
+            } else {
+                iconSym.className = "fa-solid fa-circle-check";
+            }
+
+            if (typeof onConfirm === "function") {
+                actionsBox.innerHTML = `
+                    <button type="button" onclick="toggleModal('activityModal', false)" class="btn-outline">Batal</button>
+                    <button type="button" id="btnConfirmActivity" class="btn-grad">${confirmLabel}</button>
+                `;
+                document.getElementById("btnConfirmActivity").onclick = async () => {
+                    toggleModal("activityModal", false);
+                    await onConfirm();
+                };
+            } else {
+                actionsBox.innerHTML = `<button type="button" onclick="toggleModal('activityModal', false)" class="btn-grad">OK</button>`;
+            }
+
+            toggleModal("activityModal", true);
+        }
+
+        // =========================================================================
+        // NAVIGASI 5 SUB MENU
+        // =========================================================================
+        function switchSubMenu(tabKey) {
+            document.querySelectorAll(".sub-tab").forEach(b => b.classList.remove("active"));
+            document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+
+            document.getElementById(`tabBtn-${tabKey}`).classList.add("active");
+            document.getElementById(`panel-${tabKey}`).classList.add("active");
+            renderAll();
+        }
+
+        function renderTypeBadge(typeVal) {
+            const t = (typeVal || "REQUESTED").toUpperCase();
+            if (t === "IMMEDIATE") return `<span class="badge badge-red"><i class="fa-solid fa-bolt"></i> IMMEDIATE</span>`;
+            if (t === "SCHEDULED") return `<span class="badge badge-blue"><i class="fa-regular fa-calendar-check"></i> SCHEDULED</span>`;
+            return `<span class="badge badge-amber"><i class="fa-solid fa-clipboard"></i> REQUESTED</span>`;
+        }
+
+        function renderSecurityBadge(secVal) {
+            const s = (secVal || "SAFE TO OPERATE").toUpperCase();
+            if (s === "UNSAFE") return `<span class="badge badge-red"><i class="fa-solid fa-skull-crossbones"></i> UNSAFE</span>`;
+            if (s === "NEED TO BE REPAIRED") return `<span class="badge badge-amber"><i class="fa-solid fa-wrench"></i> NEED TO BE REPAIRED</span>`;
+            return `<span class="badge badge-green"><i class="fa-solid fa-shield-check"></i> SAFE TO OPERATE</span>`;
+        }
+
+        // =========================================================================
+        // SUB MENU 1 : POP-UP PENDAFTARAN & WAITING LIST (LANJUT / STOP)
+        // =========================================================================
+        async function openRegisterModal() {
+            await loadConnectedMasterData();
+            document.getElementById("registerForm").reset();
+            document.getElementById("chkStartImmediate").checked = true;
+            document.getElementById("chkEndUnknown").checked = false;
+            toggleStartDateMode();
+            toggleEndDateMode();
+            toggleModal("registerModal", true);
+        }
+
+        function toggleStartDateMode() {
+            const isImm = document.getElementById("chkStartImmediate").checked;
+            const startInput = document.getElementById("regStartDate");
+            if (isImm) {
+                startInput.value = getTodayStr();
+                startInput.readOnly = true;
+                startInput.style.background = "#f1f5f9";
+            } else {
+                startInput.readOnly = false;
+                startInput.style.background = "#ffffff";
+                if (!startInput.value) startInput.value = getTodayStr();
+            }
+        }
+
+        function toggleEndDateMode() {
+            const isUnknown = document.getElementById("chkEndUnknown").checked;
+            const endInput = document.getElementById("regEndDate");
+            if (isUnknown) {
+                endInput.value = "";
+                endInput.disabled = true;
+                endInput.required = false;
+            } else {
+                endInput.disabled = false;
+                endInput.required = true;
+                if (!endInput.value) endInput.value = getTodayStr();
+            }
+        }
+
+        async function submitMaintenanceRegister(e) {
+            e.preventDefault();
+            const rawLambung = document.getElementById("regNoLambung").value.trim().toUpperCase();
+
+            // Validasi No. Lambung wajib sesuai Master Data
+            if (!connectedMasterData.units || connectedMasterData.units.length === 0) {
+                showActivityPopup({
+                    title: "Master Data Kosong!",
+                    message: "Daftar No. Lambung pada Master Data (DATA.HTML) masih kosong. Silakan isi Master Data terlebih dahulu.",
+                    type: "danger"
+                });
+                return;
+            }
+
+            const matchedUnit = findMasterUnit(rawLambung);
+            if (!matchedUnit) {
+                showActivityPopup({
+                    title: "No. Lambung Ditolak (Non-Master Data)",
+                    message: `No. Lambung "${rawLambung}" tidak ditemukan di Master Data RIC. Pendaftaran maintenance wajib menggunakan unit terdaftar.`,
+                    type: "danger"
+                });
+                return;
+            }
+
+            const typeVal = document.getElementById("regType").value;
+            const descVal = document.getElementById("regDescription").value.trim();
+            const secStatus = document.getElementById("regSecurityStatus").value;
+            const startImmediate = document.getElementById("chkStartImmediate").checked;
+            const startDate = startImmediate ? getTodayStr() : document.getElementById("regStartDate").value;
+            const endUnknown = document.getElementById("chkEndUnknown").checked;
+            const endDate = endUnknown ? "UNKNOWN" : document.getElementById("regEndDate").value;
+
+            const newRecord = {
+                id: "MNT-" + Date.now(),
+                noLambung: matchedUnit.lambung,
+                site: matchedUnit.site || "-",
+                vendor: matchedUnit.vendor || "-",
+                jenisUnit: matchedUnit.jenis || "Unit",
+                type: typeVal,
+                description: descVal,
+                securityStatus: secStatus,
+                startImmediate: startImmediate,
+                startDate: startDate,
+                endUnknown: endUnknown,
+                endDate: endDate,
+                stage: "WAITING", // Masuk ke Waiting List Sub Menu 1
+                createdAt: new Date().toISOString()
+            };
+
+            maintenanceList.unshift(newRecord);
+            saveMaintenanceStorage();
+            toggleModal("registerModal", false);
+            renderAll();
+
+            await pushToCloud({ action: "registerMaintenance", item: newRecord });
+            showActivityPopup({
+                title: "Terdaftar ke Waiting List!",
+                message: `Jadwal maintenance unit ${matchedUnit.lambung} (${typeVal}) telah masuk ke Waiting List Sub Menu 1 & tersinkron ke Cloud.`,
+                type: "success"
+            });
+        }
+
+        function renderWaitingList() {
+            const q = (document.getElementById("wlSearch").value || "").toLowerCase();
+            const fType = document.getElementById("wlFilterType").value;
+            const fSec = document.getElementById("wlFilterSecurity").value;
+
+            const items = maintenanceList.filter(item => {
+                if (item.stage !== "WAITING") return false;
+                const matchQ = (item.noLambung || "").toLowerCase().includes(q) ||
+                               (item.description || "").toLowerCase().includes(q);
+                const matchType = fType === "all" || item.type === fType;
+                const matchSec = fSec === "all" || item.securityStatus === fSec;
+                return matchQ && matchType && matchSec;
+            });
+
+            document.getElementById("wlCounter").innerText = items.length;
+            const tbody = document.getElementById("waitingTableBody");
+
+            if (items.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:42px; color:#64748b;">Waiting List kosong. Klik <b>Pendaftaran Maintenance</b> untuk mendaftarkan unit.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = items.map(item => `
+                <tr>
+                    <td><span style="font-size:11.5px; color:#64748b;">${formatDateTimeDisplay(item.createdAt)}</span></td>
+                    <td>
+                        <div style="font-size:10px; font-weight:700; color:#64748b;">SITE ${item.site || "-"} • ${item.vendor || "-"}</div>
+                        <strong>${item.noLambung}</strong>
+                    </td>
+                    <td style="text-align:center;">${renderTypeBadge(item.type)}</td>
+                    <td style="max-width:240px; white-space:normal; line-height:1.35;">${item.description}</td>
+                    <td style="text-align:center;">${renderSecurityBadge(item.securityStatus)}</td>
+                    <td>
+                        <strong>${item.startDate}</strong>
+                        ${item.startImmediate ? `<div style="font-size:10px; color:#059669; font-weight:700;">Start Immediately</div>` : ""}
+                    </td>
+                    <td>
+                        ${item.endUnknown || item.endDate === "UNKNOWN"
+                            ? `<span class="badge badge-slate">UNKNOWN</span>`
+                            : `<strong>${item.endDate}</strong>`
+                        }
+                    </td>
+                    <td style="text-align:right;">
+                        <div style="display:inline-flex; gap:6px;">
+                            <button onclick="decideWaitingList('${item.id}', 'LANJUT')" class="btn-action-sm btn-lanjut" title="Lanjutkan ke Sub Menu 2: Progress Maintenance">
+                                <i class="fa-solid fa-arrow-right"></i> LANJUT
+                            </button>
+                            <button onclick="decideWaitingList('${item.id}', 'STOP')" class="btn-action-sm btn-stop" title="Hentikan Jadwal Maintenance">
+                                <i class="fa-solid fa-ban"></i> STOP
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join("");
+        }
+
+        function decideWaitingList(id, decision) {
+            const idx = maintenanceList.findIndex(x => String(x.id) === String(id));
+            if (idx === -1) return;
+            const item = maintenanceList[idx];
+
+            if (decision === "LANJUT") {
+                showActivityPopup({
+                    title: "Lanjut ke Progress Maintenance?",
+                    message: `Pindahkan unit ${item.noLambung} ke Sub Menu 2 (Progress Maintenance) untuk proses perbaikan?`,
+                    type: "success",
+                    confirmLabel: "Ya, Lanjut Perbaikan",
+                    onConfirm: async () => {
+                        maintenanceList[idx].stage = "PROGRESS";
+                        maintenanceList[idx].startedAt = new Date().toISOString();
+                        saveMaintenanceStorage();
+                        renderAll();
+                        await pushToCloud({ action: "decideMaintenance", id: item.id, decision: "LANJUT", item: maintenanceList[idx] });
+                        showActivityPopup({
+                            title: "Masuk ke Sub Menu 2 : Progress Maintenance",
+                            message: `Unit ${item.noLambung} siap diperbaiki dan telah masuk ke tabel Progress Maintenance.`,
+                            type: "success"
+                        });
+                    }
+                });
+            } else {
+                showActivityPopup({
+                    title: "STOP Jadwal Maintenance?",
+                    message: `Hentikan antrian maintenance untuk unit ${item.noLambung}? Data akan dipindahkan ke Sub Menu 5 (Riwayat Stop).`,
+                    type: "danger",
+                    confirmLabel: "Ya, STOP",
+                    onConfirm: async () => {
+                        maintenanceList[idx].stage = "STOPPED";
+                        maintenanceList[idx].stoppedAt = new Date().toISOString();
+                        saveMaintenanceStorage();
+                        renderAll();
+                        await pushToCloud({ action: "decideMaintenance", id: item.id, decision: "STOP", item: maintenanceList[idx] });
+                        showActivityPopup({
+                            title: "Jadwal Dihentikan (STOP)",
+                            message: `Antrian maintenance unit ${item.noLambung} telah dihentikan.`,
+                            type: "warning"
+                        });
+                    }
+                });
+            }
+        }
+
+        // =========================================================================
+        // SUB MENU 2 : PROGRESS MAINTENANCE (UPLOAD CATATAN, EVIDEN & COMPLETED)
+        // =========================================================================
+        function renderProgressTable() {
+            const q = (document.getElementById("prSearch").value || "").toLowerCase();
+            const fType = document.getElementById("prFilterType").value;
+            const fSec = document.getElementById("prFilterSecurity").value;
+
+            const items = maintenanceList.filter(item => {
+                if (item.stage !== "PROGRESS") return false;
+                const matchQ = (item.noLambung || "").toLowerCase().includes(q) ||
+                               (item.description || "").toLowerCase().includes(q);
+                const matchType = fType === "all" || item.type === fType;
+                const matchSec = fSec === "all" || item.securityStatus === fSec;
+                return matchQ && matchType && matchSec;
+            });
+
+            document.getElementById("prCounter").innerText = items.length;
+            const tbody = document.getElementById("progressTableBody");
+
+            if (items.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:42px; color:#64748b;">Belum ada unit di <b>Progress Maintenance</b>. Verifikasi <b>LANJUT</b> pada Waiting List Sub Menu 1 terlebih dahulu.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = items.map(item => {
+                const daysCount = calculateMaintenanceDays(item.startDate, item.actualEndDate || item.endDate, item.endUnknown && !item.actualEndDate);
+                const endLabel = item.actualEndDate || (item.endUnknown ? "UNKNOWN (Berjalan)" : item.endDate);
+                const hasEviden = Boolean(item.evidenceDataUrl);
+                const hasNotes = Boolean(item.repairNotes && item.repairNotes.trim().length > 0);
+
+                return `
+                    <tr>
+                        <td>
+                            <div style="font-size:10px; font-weight:700; color:#64748b;">SITE ${item.site || "-"} • ${item.vendor || "-"}</div>
+                            <strong>${item.noLambung}</strong>
+                        </td>
+                        <td style="text-align:center;">${renderTypeBadge(item.type)}</td>
+                        <td style="max-width:220px; white-space:normal; line-height:1.35;">${item.description}</td>
+                        <td style="text-align:center;">${renderSecurityBadge(item.securityStatus)}</td>
+                        <td>
+                            <div style="font-size:11.5px;">Start: <strong>${item.startDate}</strong></div>
+                            <div style="font-size:11.5px; color:#64748b;">End: <strong>${endLabel}</strong></div>
+                        </td>
+                        <td style="text-align:center;">
+                            <span class="badge badge-blue" style="font-size:12px;"><i class="fa-solid fa-calendar-day"></i> ${daysCount} Hari</span>
+                        </td>
+                        <td style="text-align:center;">
+                            ${hasNotes
+                                ? `<span class="badge badge-green"><i class="fa-solid fa-note-sticky"></i> Catatan Ada</span>`
+                                : `<span class="badge badge-amber">Belum Catatan</span>`
+                            }
+                            ${hasEviden
+                                ? `<span class="badge badge-blue" style="margin-left:4px;"><i class="fa-solid fa-image"></i> Eviden Ada</span>`
+                                : `<span class="badge badge-slate" style="margin-left:4px;">Belum Eviden</span>`
+                            }
+                        </td>
+                        <td style="text-align:right;">
+                            <button onclick="openProgressModal('${item.id}')" class="btn-action-sm btn-progress-exec">
+                                <i class="fa-solid fa-screwdriver-wrench"></i> Update & Eviden
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        function openProgressModal(id) {
+            const item = maintenanceList.find(x => String(x.id) === String(id));
+            if (!item) return;
+
+            activeModalStartDate = item.startDate;
+            document.getElementById("paRecordId").value = item.id;
+            document.getElementById("paSubtitle").innerText = `ID Maintenance: ${item.id}`;
+            document.getElementById("paUnitSite").innerText = `${item.noLambung} (Site ${item.site || "-"} • ${item.vendor || "-"})`;
+            document.getElementById("paTypeSec").innerText = `${item.type} | ${item.securityStatus}`;
+            document.getElementById("paStartInfo").innerText = item.startDate;
+            document.getElementById("paDescInfo").innerText = item.description;
+
+            const defaultEnd = item.actualEndDate || (!item.endUnknown && item.endDate !== "UNKNOWN" ? item.endDate : getTodayStr());
+            document.getElementById("paActualEndDate").value = defaultEnd;
+            document.getElementById("paPostSecurityStatus").value = item.postSecurityStatus || "SAFE TO OPERATE";
+            document.getElementById("paNotes").value = item.repairNotes || "";
+
+            recalculateModalDays();
+
+            tempEvidenceDataUrl = item.evidenceDataUrl || "";
+            tempEvidenceFileName = item.evidenceFileName || "";
+            document.getElementById("paEvidenceFile").value = "";
+
+            const previewImg = document.getElementById("paEvidencePreview");
+            const labelEl = document.getElementById("paEvidenceLabel");
+            if (tempEvidenceDataUrl) {
+                labelEl.innerText = `Eviden tersimpan: ${tempEvidenceFileName || "Eviden_Maintenance.jpg"} (Klik untuk mengganti)`;
+                if (tempEvidenceDataUrl.startsWith("data:image")) {
+                    previewImg.src = tempEvidenceDataUrl;
+                    previewImg.style.display = "inline-block";
+                } else {
+                    previewImg.style.display = "none";
+                }
+            } else {
+                labelEl.innerText = "Klik untuk Upload Bukti Eviden Perbaikan";
+                previewImg.style.display = "none";
+            }
+
+            toggleModal("progressActionModal", true);
+        }
+
+        function recalculateModalDays() {
+            const endVal = document.getElementById("paActualEndDate").value || getTodayStr();
+            const days = calculateMaintenanceDays(activeModalStartDate, endVal, false);
+            document.getElementById("paDaysInfo").innerText = `${days} Hari (${activeModalStartDate} s/d ${endVal})`;
+        }
+
+        function handleEvidenceFile(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            tempEvidenceFileName = file.name;
+            document.getElementById("paEvidenceLabel").innerText = `File dipilih: ${file.name}`;
+
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                const rawUrl = evt.target.result;
+                if (file.type.startsWith("image/")) {
+                    const img = new Image();
+                    img.onload = function() {
+                        const canvas = document.createElement("canvas");
+                        const maxW = 900;
+                        const scale = img.width > maxW ? maxW / img.width : 1;
+                        canvas.width = Math.round(img.width * scale);
+                        canvas.height = Math.round(img.height * scale);
+                        const ctx = canvas.getContext("2d");
+                        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                        tempEvidenceDataUrl = canvas.toDataURL("image/jpeg", 0.78);
+                        const previewImg = document.getElementById("paEvidencePreview");
+                        previewImg.src = tempEvidenceDataUrl;
+                        previewImg.style.display = "inline-block";
+                    };
+                    img.src = rawUrl;
+                } else {
+                    tempEvidenceDataUrl = rawUrl;
+                    document.getElementById("paEvidencePreview").style.display = "none";
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function saveProgressAction(e, isCompleting = false) {
+            if (e) e.preventDefault();
+            const id = document.getElementById("paRecordId").value;
+            const idx = maintenanceList.findIndex(x => String(x.id) === String(id));
+            if (idx === -1) return false;
+
+            const actualEnd = document.getElementById("paActualEndDate").value || getTodayStr();
+            const postSec = document.getElementById("paPostSecurityStatus").value;
+            const notes = document.getElementById("paNotes").value.trim();
+
+            if (!notes) {
+                showActivityPopup({
+                    title: "Catatan Perbaikan Wajib Diisi",
+                    message: "Silakan isi catatan hasil perbaikan / maintenance terlebih dahulu.",
+                    type: "warning"
+                });
+                return false;
+            }
+
+            const totalDays = calculateMaintenanceDays(maintenanceList[idx].startDate, actualEnd, false);
+
+            maintenanceList[idx].actualEndDate = actualEnd;
+            maintenanceList[idx].totalDays = totalDays;
+            maintenanceList[idx].postSecurityStatus = postSec;
+            maintenanceList[idx].repairNotes = notes;
+            maintenanceList[idx].evidenceDataUrl = tempEvidenceDataUrl;
+            maintenanceList[idx].evidenceFileName = tempEvidenceFileName || (tempEvidenceDataUrl ? "Eviden_Maintenance.jpg" : "");
+
+            if (isCompleting) {
+                if (!tempEvidenceDataUrl) {
+                    showActivityPopup({
+                        title: "Bukti Eviden Belum Diunggah",
+                        message: "Harap upload bukti eviden perbaikan sebelum menekan MARK AS COMPLETED.",
+                        type: "warning"
+                    });
+                    return false;
+                }
+                maintenanceList[idx].stage = "COMPLETED";
+                maintenanceList[idx].securityStatus = postSec;
+                maintenanceList[idx].completedAt = new Date().toISOString();
+            }
+
+            saveMaintenanceStorage();
+            toggleModal("progressActionModal", false);
+            renderAll();
+
+            if (!isCompleting) {
+                pushToCloud({ action: "updateProgressMaintenance", item: maintenanceList[idx] });
+                showActivityPopup({
+                    title: "Progress Maintenance Tersimpan",
+                    message: `Catatan dan eviden sementara unit ${maintenanceList[idx].noLambung} (${totalDays} Hari) telah disimpan.`,
+                    type: "success"
+                });
+            }
+            return maintenanceList[idx];
+        }
+
+        function markMaintenanceCompleted() {
+            const completedItem = saveProgressAction(null, true);
+            if (!completedItem) return;
+
+            pushToCloud({ action: "completeMaintenance", item: completedItem });
+            showActivityPopup({
+                title: "MARK AS COMPLETED Berhasil!",
+                message: `Maintenance unit ${completedItem.noLambung} selesai dalam ${completedItem.totalDays} Hari dan telah masuk ke Sub Menu 3 : Arsip Maintenance.`,
+                type: "success"
+            });
+        }
+
+        // =========================================================================
+        // SUB MENU 3 : ARSIP MAINTENANCE (COMPLETED + POP-UP PDF / EXCEL)
+        // =========================================================================
+        function getFilteredArsip() {
+            const q = (document.getElementById("arSearch").value || "").toLowerCase();
+            const sDate = document.getElementById("arStartDate").value;
+            const eDate = document.getElementById("arEndDate").value;
+            const fType = document.getElementById("arFilterType").value;
+
+            return maintenanceList
+                .filter(item => {
+                    if (item.stage !== "COMPLETED") return false;
+                    const matchQ = (item.noLambung || "").toLowerCase().includes(q) ||
+                                   (item.description || "").toLowerCase().includes(q) ||
+                                   (item.repairNotes || "").toLowerCase().includes(q);
+                    const endDt = item.actualEndDate || "";
+                    const matchDate = (!sDate || endDt >= sDate) && (!eDate || endDt <= eDate);
+                    const matchType = fType === "all" || item.type === fType;
+                    return matchQ && matchDate && matchType;
+                })
+                .sort((a, b) => new Date(b.completedAt || 0) - new Date(a.completedAt || 0));
+        }
+
+        function renderArsipTable() {
+            const list = getFilteredArsip();
+            document.getElementById("arCounter").innerText = list.length;
+            const tbody = document.getElementById("arsipTableBody");
+
+            if (list.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:42px; color:#64748b;">Belum ada riwayat maintenance berstatus <b>Completed</b> di Arsip.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = list.map(item => {
+                const days = item.totalDays || calculateMaintenanceDays(item.startDate, item.actualEndDate, false);
+                return `
+                    <tr>
+                        <td>
+                            <div style="font-size:10px; font-weight:700; color:#64748b;">SITE ${item.site || "-"} • ${item.vendor || "-"}</div>
+                            <strong>${item.noLambung}</strong>
+                        </td>
+                        <td style="text-align:center;">${renderTypeBadge(item.type)}</td>
+                        <td style="max-width:210px; white-space:normal; line-height:1.35;">${item.description}</td>
+                        <td>
+                            <div style="font-size:11.5px;">Start: <strong>${item.startDate}</strong></div>
+                            <div style="font-size:11.5px; color:#059669;">End: <strong>${item.actualEndDate || "-"}</strong></div>
+                        </td>
+                        <td style="text-align:center;">
+                            <span class="badge badge-green" style="font-size:12px;">${days} Hari</span>
+                        </td>
+                        <td style="max-width:220px; overflow:hidden; text-overflow:ellipsis;" title="${item.repairNotes || ""}">${item.repairNotes || "-"}</td>
+                        <td style="text-align:center;">
+                            <button onclick="viewEvidenceModal('${item.id}')" class="btn-tool" style="padding:5px 10px;">
+                                <i class="fa-solid fa-eye" style="color:#059669;"></i> Lihat Eviden
+                            </button>
+                        </td>
+                        <td style="text-align:right;">
+                            <button onclick="openExportPopup('${item.id}')" class="btn-action-sm btn-lanjut">
+                                <i class="fa-solid fa-file-export"></i> PDF / Excel
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        function viewEvidenceModal(id) {
+            const item = maintenanceList.find(x => String(x.id) === String(id));
+            if (!item) return;
+
+            const days = item.totalDays || calculateMaintenanceDays(item.startDate, item.actualEndDate, false);
+            document.getElementById("evViewTitle").innerText = `Bukti Eviden Maintenance: ${item.noLambung}`;
+            document.getElementById("evViewSub").innerText = `Periode: ${item.startDate} s/d ${item.actualEndDate || "-"} (${days} Hari) | Status: ${item.securityStatus}`;
+
+            const box = document.getElementById("evViewContent");
+            let mediaHtml = `<p style="color:#64748b; font-size:12.5px; padding:18px;">Tidak ada lampiran gambar eviden.</p>`;
+            if (item.evidenceDataUrl) {
+                if (item.evidenceDataUrl.startsWith("data:image")) {
+                    mediaHtml = `<img src="${item.evidenceDataUrl}" style="max-width:100%; max-height:360px; border-radius:14px; border:1px solid #e2e8f0; margin-bottom:12px;" alt="Eviden Maintenance">`;
+                } else {
+                    mediaHtml = `<a href="${item.evidenceDataUrl}" download="${item.evidenceFileName || "Eviden_Maintenance.pdf"}" class="btn-grad" style="text-decoration:none; margin-bottom:12px;"><i class="fa-solid fa-download"></i> Unduh Lampiran Dokumen</a>`;
+                }
+            }
+
+            box.innerHTML = `
+                ${mediaHtml}
+                <div style="text-align:left; background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:12px 14px; font-size:12.5px;">
+                    <strong style="display:block; font-size:11px; color:#64748b; text-transform:uppercase; margin-bottom:4px;">Catatan Hasil Perbaikan:</strong>
+                    <p style="color:#0f172a; line-height:1.5;">${item.repairNotes || "-"}</p>
+                </div>
+            `;
+            toggleModal("evidenceViewModal", true);
+        }
+
+        // =========================================================================
+        // SUB MENU 4 : REKAP SECURITY STATUS UNIT (MASTER DATA)
+        // =========================================================================
+        function renderFleetStatusTable() {
+            const q = (document.getElementById("flSearch").value || "").toLowerCase();
+            const fSec = document.getElementById("flFilterStatus").value;
+            const units = connectedMasterData.units || [];
+
+            const enriched = units.map(u => {
+                const uNorm = normalizeCode(u.lambung);
+                const unitLogs = maintenanceList
+                    .filter(m => normalizeCode(m.noLambung) === uNorm && m.stage !== "STOPPED")
+                    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+                const activeRec = unitLogs.find(m => m.stage === "WAITING" || m.stage === "PROGRESS") || unitLogs[0] || null;
+                const secStatus = activeRec ? activeRec.securityStatus : "SAFE TO OPERATE";
+                const stageLabel = activeRec
+                    ? (activeRec.stage === "WAITING" ? "Waiting List (Sub Menu 1)" : activeRec.stage === "PROGRESS" ? "Dalam Perbaikan (Sub Menu 2)" : "Selesai (Arsip)")
+                    : "Normal / Tidak Ada Jadwal";
+                const descLabel = activeRec ? activeRec.description : "-";
+
+                return { ...u, secStatus, stageLabel, descLabel };
+            }).filter(item => {
+                const matchQ = (item.lambung || "").toLowerCase().includes(q) || (item.site || "").toLowerCase().includes(q);
+                const matchSec = fSec === "all" || item.secStatus === fSec;
+                return matchQ && matchSec;
+            });
+
+            document.getElementById("flCounter").innerText = enriched.length;
+            const tbody = document.getElementById("fleetTableBody");
+
+            if (enriched.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:42px; color:#64748b;">Tidak ada unit Master Data yang sesuai filter.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = enriched.map(u => `
+                <tr>
+                    <td><strong>${u.lambung}</strong></td>
+                    <td>SITE ${u.site || "-"} <span style="color:#64748b; font-size:11px;">(${u.vendor || "-"})</span></td>
+                    <td>${u.jenis || "-"}</td>
+                    <td style="text-align:center;">${renderSecurityBadge(u.secStatus)}</td>
+                    <td><span class="badge badge-slate">${u.stageLabel}</span></td>
+                    <td style="max-width:260px; overflow:hidden; text-overflow:ellipsis;">${u.descLabel}</td>
+                </tr>
+            `).join("");
+        }
+
+        // =========================================================================
+        // SUB MENU 5 : RIWAYAT STOP / DIBATALKAN
+        // =========================================================================
+        function renderStoppedTable() {
+            const q = (document.getElementById("stSearch").value || "").toLowerCase();
+            const items = maintenanceList.filter(item => {
+                if (item.stage !== "STOPPED") return false;
+                return (item.noLambung || "").toLowerCase().includes(q) || (item.description || "").toLowerCase().includes(q);
+            });
+
+            document.getElementById("stCounter").innerText = items.length;
+            const tbody = document.getElementById("stoppedTableBody");
+
+            if (items.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:42px; color:#64748b;">Tidak ada jadwal maintenance yang dihentikan (STOP).</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = items.map(item => `
+                <tr>
+                    <td style="font-size:11.5px; color:#64748b;">${formatDateTimeDisplay(item.createdAt)}</td>
+                    <td style="font-size:11.5px; color:#dc2626;">${formatDateTimeDisplay(item.stoppedAt)}</td>
+                    <td><strong>${item.noLambung}</strong> <span style="font-size:11px; color:#64748b;">(${item.site || "-"})</span></td>
+                    <td style="text-align:center;">${renderTypeBadge(item.type)}</td>
+                    <td style="max-width:240px; white-space:normal;">${item.description}</td>
+                    <td style="text-align:center;">${renderSecurityBadge(item.securityStatus)}</td>
+                    <td style="text-align:right;">
+                        <button onclick="restoreToWaitingList('${item.id}')" class="btn-action-sm btn-lanjut">
+                            <i class="fa-solid fa-rotate-left"></i> Kembalikan ke Waiting List
+                        </button>
+                    </td>
+                </tr>
+            `).join("");
+        }
+
+        async function restoreToWaitingList(id) {
+            const idx = maintenanceList.findIndex(x => String(x.id) === String(id));
+            if (idx === -1) return;
+            maintenanceList[idx].stage = "WAITING";
+            saveMaintenanceStorage();
+            renderAll();
+            await pushToCloud({ action: "restoreMaintenance", id: maintenanceList[idx].id, item: maintenanceList[idx] });
+            showActivityPopup({
+                title: "Dikembalikan ke Waiting List",
+                message: `Jadwal unit ${maintenanceList[idx].noLambung} telah dipulihkan ke Waiting List Sub Menu 1.`,
+                type: "success"
+            });
+        }
+
+        // =========================================================================
+        // POP-UP & EKSEKUSI EXPORT PDF / EXCEL (SUB MENU 3 ARSIP)
+        // =========================================================================
+        function openExportPopup(targetId) {
+            document.getElementById("exportTargetId").value = targetId || "batch";
+            if (targetId && targetId !== "batch" && targetId !== "all") {
+                const item = maintenanceList.find(x => String(x.id) === String(targetId));
+                document.getElementById("exportModalTitle").innerText = `Export Berita Acara Maintenance: ${item ? item.noLambung : ""}`;
+                document.getElementById("exportModalDesc").innerText = `Unduh laporan maintenance unit ${item ? item.noLambung : ""} beserta jumlah hari perbaikan dan foto eviden dalam format PDF atau Excel.`;
+            } else {
+                document.getElementById("exportModalTitle").innerText = "Export Rekap Arsip Maintenance (PDF / Excel)";
+                document.getElementById("exportModalDesc").innerText = "Pilih format unduhan rekap seluruh riwayat maintenance yang berstatus Completed.";
+            }
+            toggleModal("exportModal", true);
+        }
+
+        function getRecordsForExport() {
+            const targetId = document.getElementById("exportTargetId").value;
+            if (targetId && targetId !== "batch" && targetId !== "all") {
+                const single = maintenanceList.find(x => String(x.id) === String(targetId));
+                return single ? [single] : [];
+            }
+            return getFilteredArsip();
+        }
+
+        function executeExportExcel() {
+            const records = getRecordsForExport();
+            if (records.length === 0) {
+                toggleModal("exportModal", false);
+                showActivityPopup({
+                    title: "Data Arsip Kosong",
+                    message: "Belum ada data maintenance berstatus Completed untuk diekspor ke Excel.",
+                    type: "warning"
+                });
+                return;
+            }
+
+            const rows = records.map((r, idx) => {
+                const days = r.totalDays || calculateMaintenanceDays(r.startDate, r.actualEndDate, false);
+                return {
+                    "No": idx + 1,
+                    "No. Lambung": r.noLambung,
+                    "Site": r.site || "-",
+                    "Vendor": r.vendor || "-",
+                    "Type Maintenance": r.type,
+                    "Deskripsi Ketidaksesuaian": r.description,
+                    "Security Status Akhir": r.securityStatus,
+                    "Start Date": r.startDate,
+                    "End Date Selesai": r.actualEndDate || "-",
+                    "Jumlah Hari Perbaikan": `${days} Hari`,
+                    "Catatan Perbaikan": r.repairNotes || "-",
+                    "Status": "COMPLETED"
+                };
+            });
+
+            const ws = XLSX.utils.json_to_sheet(rows);
+            ws["!cols"] = [
+                { wch: 5 }, { wch: 15 }, { wch: 10 }, { wch: 14 }, { wch: 16 },
+                { wch: 35 }, { wch: 22 }, { wch: 14 }, { wch: 16 }, { wch: 18 }, { wch: 42 }, { wch: 14 }
+            ];
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Arsip_Maintenance_DMS");
+            const fileName = records.length === 1
+                ? `Maintenance_${records[0].noLambung}_${records[0].actualEndDate || getTodayStr()}.xlsx`
+                : `Rekap_Arsip_Maintenance_DMS_${getTodayStr()}.xlsx`;
+            XLSX.writeFile(wb, fileName);
+
+            toggleModal("exportModal", false);
+            showActivityPopup({
+                title: "Download Excel Berhasil",
+                message: `File ${fileName} berhasil diunduh.`,
+                type: "success"
+            });
+        }
+
+        function executeExportPDF() {
+            const records = getRecordsForExport();
+            if (records.length === 0) {
+                toggleModal("exportModal", false);
+                showActivityPopup({
+                    title: "Data Arsip Kosong",
+                    message: "Belum ada data maintenance berstatus Completed untuk diekspor ke PDF.",
+                    type: "warning"
+                });
+                return;
+            }
+
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+
+            doc.setFillColor(6, 95, 70);
+            doc.rect(14, 12, 182, 18, "F");
+            doc.setTextColor(255, 255, 255);
+            doc.setFontSize(13);
+            doc.setFont("helvetica", "bold");
+            doc.text("LAPORAN STATUS & MAINTENANCE UNIT DMS - PT MAJAU INTI JAYA", 18, 21);
+            doc.setFontSize(8.5);
+            doc.setFont("helvetica", "normal");
+            doc.text(`Risk Intervention Center (RIC) | Dicetak: ${formatDateTimeDisplay(new Date().toISOString())}`, 18, 26.5);
+
+            const tableBody = records.map((r, idx) => {
+                const days = r.totalDays || calculateMaintenanceDays(r.startDate, r.actualEndDate, false);
+                return [
+                    idx + 1,
+                    `${r.noLambung}
+(${r.site || "-"})`,
+                    r.type,
+                    r.description,
+                    `${r.startDate}
+s/d ${r.actualEndDate || "-"}
+(${days} Hari)`,
+                    r.repairNotes || "-"
+                ];
+            });
+
+            doc.autoTable({
+                startY: 35,
+                head: [["No", "Unit & Site", "Type", "Ketidaksesuaian", "Periode & Hari", "Catatan Perbaikan"]],
+                body: tableBody,
+                theme: "grid",
+                headStyles: { fillColor: [16, 185, 129], textColor: 255, fontSize: 8.5, fontStyle: "bold" },
+                bodyStyles: { fontSize: 8, textColor: [15, 23, 42], valign: "top" },
+                columnStyles: {
+                    0: { cellWidth: 10, halign: "center" },
+                    1: { cellWidth: 26 },
+                    2: { cellWidth: 22 },
+                    3: { cellWidth: 42 },
+                    4: { cellWidth: 28 },
+                    5: { cellWidth: 54 }
+                }
+            });
+
+            let curY = doc.lastAutoTable.finalY + 10;
+            records.forEach((r, idx) => {
+                if (r.evidenceDataUrl && r.evidenceDataUrl.startsWith("data:image")) {
+                    if (curY > 215) {
+                        doc.addPage();
+                        curY = 18;
+                    }
+                    const days = r.totalDays || calculateMaintenanceDays(r.startDate, r.actualEndDate, false);
+                    doc.setTextColor(6, 78, 59);
+                    doc.setFontSize(9.5);
+                    doc.setFont("helvetica", "bold");
+                    doc.text(`Eviden #${idx + 1}: Unit ${r.noLambung} (${r.type}) — Durasi ${days} Hari`, 14, curY);
+                    curY += 3;
+                    try {
+                        doc.addImage(r.evidenceDataUrl, "JPEG", 14, curY, 85, 52);
+                        curY += 58;
+                    } catch (err) {
+                        curY += 6;
+                    }
+                }
+            });
+
+            const fileName = records.length === 1
+                ? `Berita_Acara_Maintenance_${records[0].noLambung}_${records[0].actualEndDate || getTodayStr()}.pdf`
+                : `Laporan_Arsip_Maintenance_DMS_${getTodayStr()}.pdf`;
+            doc.save(fileName);
+
+            toggleModal("exportModal", false);
+            showActivityPopup({
+                title: "Download PDF Berhasil",
+                message: `File ${fileName} berhasil diunduh beserta bukti eviden.`,
+                type: "success"
+            });
+        }
+
+        // =========================================================================
+        // KPI, FILTER RESET & ONLINE CLOUD SYNC
+        // =========================================================================
+        function updateCountersAndKpi() {
+            const waitCount = maintenanceList.filter(x => x.stage === "WAITING").length;
+            const progCount = maintenanceList.filter(x => x.stage === "PROGRESS").length;
+            const compCount = maintenanceList.filter(x => x.stage === "COMPLETED").length;
+            const stopCount = maintenanceList.filter(x => x.stage === "STOPPED").length;
+            const unsafeCount = maintenanceList.filter(x =>
+                (x.stage === "WAITING" || x.stage === "PROGRESS") &&
+                (x.securityStatus === "UNSAFE" || x.securityStatus === "NEED TO BE REPAIRED")
+            ).length;
+
+            document.getElementById("kpiWaiting").innerText = waitCount;
+            document.getElementById("kpiProgress").innerText = progCount;
+            document.getElementById("kpiCompleted").innerText = compCount;
+            document.getElementById("kpiUnsafe").innerText = unsafeCount;
+            document.getElementById("kpiStopped").innerText = stopCount;
+
+            document.getElementById("pillWaitingCount").innerText = waitCount;
+            document.getElementById("pillProgressCount").innerText = progCount;
+            document.getElementById("pillArsipCount").innerText = compCount;
+            document.getElementById("pillFleetCount").innerText = (connectedMasterData.units || []).length;
+            document.getElementById("pillStoppedCount").innerText = stopCount;
+        }
+
+        function resetWaitingFilter() {
+            document.getElementById("wlSearch").value = "";
+            document.getElementById("wlFilterType").value = "all";
+            document.getElementById("wlFilterSecurity").value = "all";
+            renderWaitingList();
+        }
+
+        function resetProgressFilter() {
+            document.getElementById("prSearch").value = "";
+            document.getElementById("prFilterType").value = "all";
+            document.getElementById("prFilterSecurity").value = "all";
+            renderProgressTable();
+        }
+
+        function resetArsipFilter() {
+            document.getElementById("arSearch").value = "";
+            document.getElementById("arStartDate").value = "";
+            document.getElementById("arEndDate").value = "";
+            document.getElementById("arFilterType").value = "all";
+            renderArsipTable();
+        }
+
+        function resetFleetFilter() {
+            document.getElementById("flSearch").value = "";
+            document.getElementById("flFilterStatus").value = "all";
+            renderFleetStatusTable();
+        }
+
+        function extractCloudMaintenanceRecords(payload) {
+            if (Array.isArray(payload)) return payload;
+            if (payload && typeof payload === "object") {
+                if (Array.isArray(payload.maintenance)) return payload.maintenance;
+                if (Array.isArray(payload.data)) return payload.data;
+                if (Array.isArray(payload.records)) return payload.records;
+                if (Array.isArray(payload.items)) return payload.items;
+            }
+            return null;
+        }
+
+        async function syncMaintenanceFromCloud(showFeedback = false) {
+            if (!CLOUD_API_URL) {
+                if (showFeedback) renderAll();
+                return;
+            }
+            try {
+                const sep = CLOUD_API_URL.includes("?") ? "&" : "?";
+                const res = await fetch(`${CLOUD_API_URL}${sep}module=maintenance&_t=${Date.now()}`, {
+                    method: "GET",
+                    cache: "no-store"
+                });
+                const json = await res.json();
+                const records = extractCloudMaintenanceRecords(json);
+                const isOk = json && (json.status === "ok" || json.ok === true || Array.isArray(json) || Array.isArray(records));
+
+                if (isOk && Array.isArray(records)) {
+                    maintenanceList = records;
+                    saveMaintenanceStorage();
+                    renderAll();
+                    if (showFeedback) {
+                        showActivityPopup({
+                            title: "Data Maintenance Di-refresh",
+                            message: `Sinkronisasi Cloud (${maintenanceList.length} data) & Master Data (${connectedMasterData.units.length} Unit) selesai.`,
+                            type: "success"
+                        });
+                    }
+                } else if (showFeedback) {
+                    renderAll();
+                    showActivityPopup({
+                        title: "Sinkronisasi Cloud Gagal",
+                        message: "Respons dari Cloud tidak sesuai format; menampilkan data tersimpan di perangkat.",
+                        type: "warning"
+                    });
+                }
+            } catch (err) {
+                console.error("Maintenance Cloud Sync Error:", err);
+                renderAll();
+                if (showFeedback) {
+                    showActivityPopup({
+                        title: "Sinkronisasi Cloud Gagal",
+                        message: "Gagal terhubung ke Cloud; menampilkan data tersimpan di perangkat.",
+                        type: "warning"
+                    });
+                }
+            }
+        }
+
+        async function pushToCloud(payload) {
+            if (!CLOUD_API_URL) return false;
+            try {
+                const res = await fetch(CLOUD_API_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({ ...payload, module: payload.module || "maintenance" })
+                });
+                try {
+                    const json = await res.json();
+                    const records = extractCloudMaintenanceRecords(json);
+                    if (Array.isArray(records)) {
+                        maintenanceList = records;
+                        saveMaintenanceStorage();
+                        renderAll();
+                        return true;
+                    }
+                } catch (_) {}
+                await syncMaintenanceFromCloud(false);
+                return true;
+            } catch (e) {
+                console.error("Maintenance Cloud Push Error:", e);
+                try {
+                    await fetch(CLOUD_API_URL, {
+                        method: "POST",
+                        mode: "no-cors",
+                        headers: { "Content-Type": "text/plain;charset=utf-8" },
+                        body: JSON.stringify({ ...payload, module: payload.module || "maintenance" })
+                    });
+                    await syncMaintenanceFromCloud(false);
+                    return true;
+                } catch (fallbackErr) {
+                    console.error("Maintenance Cloud Fallback Error:", fallbackErr);
+                    return false;
+                }
+            }
+        }
+
+        async function refreshMaintenanceData() {
+            await loadConnectedMasterData();
+            maintenanceList = JSON.parse(localStorage.getItem(STORAGE_KEY_MAINTENANCE)) || [];
+            renderAll();
+            await syncMaintenanceFromCloud(true);
+        }
+
+        function renderAll() {
+            updateCountersAndKpi();
+            renderWaitingList();
+            renderProgressTable();
+            renderArsipTable();
+            renderFleetStatusTable();
+            renderStoppedTable();
+        }
+
+        window.onload = async () => {
+            await loadConnectedMasterData();
+            maintenanceList = JSON.parse(localStorage.getItem(STORAGE_KEY_MAINTENANCE)) || [];
+            renderAll();
+            await syncMaintenanceFromCloud(false);
+        };
+    </script>
+</body>
+</html>

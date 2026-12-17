@@ -1,0 +1,1881 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DASHBOARD & ANALITIK DMS | RIC PT MIJ</title>
+
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- FontAwesome & Lucide Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Chart.js, SheetJS (Excel) & jsPDF + AutoTable (PDF) -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+
+    <style>
+        :root {
+            --green-light: #34d399;
+            --green-mid: #10b981;
+            --green-dark: #064e3b;
+            --grad-primary: linear-gradient(135deg, #22c55e 0%, #065f46 100%);
+            --grad-hover: linear-gradient(135deg, #16a34a 0%, #042f2e 100%);
+            --grad-soft: linear-gradient(135deg, rgba(34, 197, 94, 0.12) 0%, rgba(6, 95, 70, 0.12) 100%);
+            --bg-white: #ffffff;
+            --bg-surface: #f8fafc;
+            --border-color: #e2e8f0;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-white);
+            color: var(--text-main);
+            padding: 24px;
+            min-height: 100vh;
+        }
+
+        /* ================= PAGE HEADER ================= */
+        .page-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .page-title h2 {
+            font-size: 21px;
+            font-weight: 800;
+            background: var(--grad-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.3px;
+        }
+
+        .page-title p {
+            font-size: 13px;
+            color: var(--text-muted);
+            font-weight: 500;
+            margin-top: 2px;
+        }
+
+        .header-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-grad {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
+            border: none;
+            border-radius: 12px;
+            background: var(--grad-primary);
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.22);
+            transition: all 0.2s ease;
+        }
+
+        .btn-grad:hover {
+            background: var(--grad-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-outline {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 12px;
+            background: var(--bg-white);
+            color: var(--text-main);
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-outline:hover {
+            border-color: var(--green-mid);
+            color: var(--green-dark);
+            background: var(--grad-soft);
+        }
+
+        .btn-danger-outline {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            border: 1.5px solid #fecaca;
+            border-radius: 12px;
+            background: #fef2f2;
+            color: #dc2626;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-danger-outline:hover {
+            background: #dc2626;
+            color: #ffffff;
+            border-color: #dc2626;
+        }
+
+        /* ================= GLOBAL FILTER BAR ================= */
+        .control-bar {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 14px 16px;
+            margin-bottom: 22px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .filter-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg-white);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 7px 12px;
+        }
+
+        .filter-input {
+            border: none;
+            outline: none;
+            background: transparent;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .filter-select-box {
+            padding: 8px 12px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-white);
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--text-main);
+            outline: none;
+        }
+
+        .filter-select-box:focus, .filter-group:focus-within {
+            border-color: var(--green-mid);
+        }
+
+        .btn-tool {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-white);
+            color: var(--text-main);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-tool:hover {
+            border-color: var(--green-mid);
+            background: var(--grad-soft);
+            color: var(--green-dark);
+        }
+
+        .sync-badge-box {
+            margin-left: auto;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg-white);
+            border: 1px solid var(--border-color);
+            padding: 7px 14px;
+            border-radius: 10px;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--green-dark);
+        }
+
+        /* ================= KPI GRID ================= */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+            gap: 14px;
+            margin-bottom: 22px;
+        }
+
+        .kpi-card {
+            background: var(--bg-white);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 16px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 10px rgba(6, 78, 59, 0.03);
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--green-mid);
+        }
+
+        .kpi-info span {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .kpi-info h3 {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--green-dark);
+        }
+
+        .kpi-info small {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            display: block;
+            margin-top: 3px;
+        }
+
+        .kpi-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: var(--grad-soft);
+            color: #059669;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+            flex-shrink: 0;
+        }
+
+        .kpi-icon.red { background: #fef2f2; color: #dc2626; }
+        .kpi-icon.blue { background: #eff6ff; color: #2563eb; }
+        .kpi-icon.amber { background: #fffbeb; color: #d97706; }
+        .kpi-icon.slate { background: #f1f5f9; color: #475569; }
+
+        /* ================= SUB MENU TABS ================= */
+        .sub-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            padding: 8px;
+            border-radius: 16px;
+            margin-bottom: 22px;
+        }
+
+        .sub-tab {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            border-radius: 11px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .sub-tab:hover {
+            color: var(--green-dark);
+            background: rgba(16, 185, 129, 0.08);
+        }
+
+        .sub-tab.active {
+            background: var(--grad-primary);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.22);
+        }
+
+        .tab-panel {
+            display: none;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        /* ================= CHARTS SECTION ================= */
+        .charts-grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+            margin-bottom: 22px;
+        }
+
+        .chart-card {
+            background: var(--bg-white);
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            padding: 20px 22px;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.03);
+        }
+
+        .chart-card.full {
+            grid-column: span 2;
+        }
+
+        .chart-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .chart-header h4 {
+            font-size: 13.5px;
+            font-weight: 800;
+            color: var(--green-dark);
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .chart-box {
+            width: 100%;
+            height: 290px;
+            position: relative;
+        }
+
+        .chart-box.tall {
+            height: 330px;
+        }
+
+        /* ================= TABLES ================= */
+        .section-heading {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .section-heading h3 {
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .section-heading span {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .table-card {
+            background: var(--bg-white);
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.03);
+            margin-bottom: 22px;
+        }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            min-width: 920px;
+        }
+
+        thead {
+            background: var(--grad-primary);
+            color: #ffffff;
+        }
+
+        th {
+            padding: 13px 14px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 12px 14px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--text-main);
+            border-bottom: 1px solid var(--border-color);
+            white-space: nowrap;
+        }
+
+        tbody tr:hover {
+            background-color: #f0fdf4;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 9px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .badge-green { background: #dcfce7; color: #166534; }
+        .badge-red { background: #fee2e2; color: #b91c1c; }
+        .badge-blue { background: #dbeafe; color: #1d4ed8; }
+        .badge-amber { background: #fef3c7; color: #b45309; }
+        .badge-slate { background: #f1f5f9; color: #334155; }
+
+        .btn-sm-view {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-white);
+            color: var(--green-dark);
+            font-size: 11.5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-sm-view:hover {
+            background: var(--grad-soft);
+            border-color: var(--green-mid);
+        }
+
+        /* ================= MODALS ================= */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.52);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            padding: 16px;
+        }
+
+        .modal-overlay.hidden {
+            display: none;
+        }
+
+        .modal-card {
+            background: var(--bg-white);
+            border-radius: 22px;
+            width: 100%;
+            max-width: 620px;
+            padding: 26px;
+            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.18);
+            border: 1px solid var(--border-color);
+            max-height: 92vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .activity-modal-card {
+            text-align: center;
+            max-width: 440px;
+        }
+
+        .activity-icon-box {
+            width: 58px;
+            height: 58px;
+            border-radius: 18px;
+            background: var(--grad-primary);
+            color: #ffffff;
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 14px;
+            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.25);
+        }
+
+        .activity-modal-card h4 {
+            font-size: 17px;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 6px;
+        }
+
+        .activity-modal-card p {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 18px;
+            line-height: 1.55;
+            font-weight: 500;
+        }
+
+        .activity-modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 14px;
+            margin-bottom: 18px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .modal-header h3 {
+            font-size: 18px;
+            font-weight: 800;
+            background: var(--grad-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .modal-close {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            border: none;
+            background: var(--bg-surface);
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 15px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @media (max-width: 900px) {
+            .charts-grid-2 { grid-template-columns: 1fr; }
+            .chart-card.full { grid-column: span 1; }
+        }
+
+        @media (max-width: 640px) {
+            body { padding: 14px; }
+            .sync-badge-box { margin-left: 0; width: 100%; justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- HEADER HALAMAN -->
+    <div class="page-header">
+        <div class="page-title">
+            <h2>DASHBOARD & ANALITIK TERPADU DMS PT MIJ</h2>
+            <p>Ringkasan Statistik, Grafik & Monitoring Gabungan dari POST EVENT, COACHING, REAL TIME & STATUS MAINTENANCE</p>
+        </div>
+
+        <div class="header-actions">
+            <button onclick="refreshDashboardAll(true)" class="btn-outline">
+                <i class="fa-solid fa-rotate"></i> Refresh Semua Data
+            </button>
+            <button onclick="openExportModal()" class="btn-grad">
+                <i class="fa-solid fa-file-export"></i> Export PDF / Excel
+            </button>
+        </div>
+    </div>
+
+    <!-- FILTER GLOBAL -->
+    <div class="control-bar">
+        <div class="filter-group">
+            <i class="fa-solid fa-magnifying-glass" style="color:#64748b; font-size:12px;"></i>
+            <input type="text" id="globalSearch" oninput="renderDashboard()" placeholder="Cari No. Lambung / Driver / Lokasi..." class="filter-input" style="width:195px;">
+        </div>
+
+        <div class="filter-group">
+            <i class="fa-solid fa-calendar-days" style="color:#64748b; font-size:12px;"></i>
+            <span style="font-size:11px; font-weight:700; color:#64748b;">Dari:</span>
+            <input type="date" id="globalStartDate" onchange="renderDashboard()" class="filter-input">
+            <span style="font-size:11px; font-weight:700; color:#64748b;">Ke:</span>
+            <input type="date" id="globalEndDate" onchange="renderDashboard()" class="filter-input">
+        </div>
+
+        <select id="globalSite" onchange="renderDashboard()" class="filter-select-box">
+            <option value="all">Semua Site</option>
+            <option value="BMO 1">BMO 1</option>
+            <option value="BMO 2">BMO 2</option>
+            <option value="BMO 3">BMO 3</option>
+            <option value="SMO">SMO</option>
+            <option value="LMO">LMO</option>
+            <option value="GMO">GMO</option>
+            <option value="HO">HO</option>
+        </select>
+
+        <button onclick="resetGlobalFilter()" class="btn-tool">
+            <i class="fa-solid fa-filter-circle-xmark"></i> Reset Filter
+        </button>
+
+        <div class="sync-badge-box">
+            <i class="fa-solid fa-circle-check" style="color:#10b981;"></i>
+            <span id="lastSyncLabel">Sinkron: Siap</span>
+        </div>
+    </div>
+
+    <!-- KPI RINGKASAN 4 MODUL -->
+    <div class="kpi-grid">
+        <div class="kpi-card">
+            <div class="kpi-info">
+                <span>Post Event Alert (True)</span>
+                <h3 id="kpiPostTrue" style="color:#dc2626;">0</h3>
+                <small id="kpiPostMeta">Avg Resp: 0m | Total: 0</small>
+            </div>
+            <div class="kpi-icon red"><i class="fa-solid fa-triangle-exclamation"></i></div>
+        </div>
+
+        <div class="kpi-card">
+            <div class="kpi-info">
+                <span>Coaching Driver DMS</span>
+                <h3 id="kpiCoachCompleted" style="color:#059669;">0</h3>
+                <small id="kpiCoachMeta">Verify: 0 | To Coach: 0</small>
+            </div>
+            <div class="kpi-icon"><i class="fa-solid fa-user-graduate"></i></div>
+        </div>
+
+        <div class="kpi-card">
+            <div class="kpi-info">
+                <span>Real Time Unit (Lost Vis.)</span>
+                <h3 id="kpiRealLost" style="color:#d97706;">0</h3>
+                <small id="kpiRealMeta">Driving: 0 | Stationary: 0</small>
+            </div>
+            <div class="kpi-icon amber"><i class="fa-solid fa-satellite-dish"></i></div>
+        </div>
+
+        <div class="kpi-card">
+            <div class="kpi-info">
+                <span>Maintenance Aktif</span>
+                <h3 id="kpiMaintActive" style="color:#2563eb;">0</h3>
+                <small id="kpiMaintMeta">Arsip: 0 | Unsafe/Repair: 0</small>
+            </div>
+            <div class="kpi-icon blue"><i class="fa-solid fa-screwdriver-wrench"></i></div>
+        </div>
+
+        <div class="kpi-card">
+            <div class="kpi-info">
+                <span>Unit Master Terdaftar</span>
+                <h3 id="kpiMasterUnits">0</h3>
+                <small id="kpiMasterPengawas">Pengawas RIC: 0</small>
+            </div>
+            <div class="kpi-icon slate"><i class="fa-solid fa-truck-monster"></i></div>
+        </div>
+    </div>
+
+    <!-- NAVIGASI TAMPILAN ANALITIK -->
+    <div class="sub-nav">
+        <button class="sub-tab active" id="tabBtn-overview" onclick="switchDashTab('overview')">
+            <i class="fa-solid fa-chart-pie"></i> Ringkasan Grafik & Statistik
+        </button>
+        <button class="sub-tab" id="tabBtn-post-coach" onclick="switchDashTab('post-coach')">
+            <i class="fa-solid fa-shield-halved"></i> Monitoring Post Event & Coaching
+        </button>
+        <button class="sub-tab" id="tabBtn-realtime-maint" onclick="switchDashTab('realtime-maint')">
+            <i class="fa-solid fa-gears"></i> Monitoring Real Time & Maintenance
+        </button>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1 : RINGKASAN GRAFIK & STATISTIK                                  -->
+    <!-- ===================================================================== -->
+    <div id="panel-overview" class="tab-panel active">
+        <div class="charts-grid-2">
+            <div class="chart-card full">
+                <div class="chart-header">
+                    <h4>1. Tren Jam Kejadian vs Jam Intervensi Alert DMS (POST_4.HTML)</h4>
+                    <button onclick="downloadCanvasHD('chartPostTimeline', 'Tren_Kejadian_Intervensi_DMS')" class="btn-tool">
+                        <i class="fa-solid fa-download"></i> Download JPG
+                    </button>
+                </div>
+                <div class="chart-box tall">
+                    <canvas id="chartPostTimeline"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h4>2. Top Tipe Alert DMS (POST_4.HTML)</h4>
+                    <button onclick="downloadCanvasHD('chartAlertTypes', 'Top_Tipe_Alert_DMS')" class="btn-tool">
+                        <i class="fa-solid fa-download"></i> JPG
+                    </button>
+                </div>
+                <div class="chart-box">
+                    <canvas id="chartAlertTypes"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h4>3. Status Real Time Unit Terkini (REAL_2.HTML)</h4>
+                    <button onclick="downloadCanvasHD('chartRealtimeStatus', 'Status_Realtime_Unit_DMS')" class="btn-tool">
+                        <i class="fa-solid fa-download"></i> JPG
+                    </button>
+                </div>
+                <div class="chart-box">
+                    <canvas id="chartRealtimeStatus"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h4>4. Pipeline Coaching Driver (COACHING_2.HTML)</h4>
+                    <button onclick="downloadCanvasHD('chartCoachingPipeline', 'Pipeline_Coaching_DMS')" class="btn-tool">
+                        <i class="fa-solid fa-download"></i> JPG
+                    </button>
+                </div>
+                <div class="chart-box">
+                    <canvas id="chartCoachingPipeline"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h4>5. Status & Tahap Maintenance Unit (STATUS_2.HTML)</h4>
+                    <button onclick="downloadCanvasHD('chartMaintenanceStage', 'Status_Maintenance_DMS')" class="btn-tool">
+                        <i class="fa-solid fa-download"></i> JPG
+                    </button>
+                </div>
+                <div class="chart-box">
+                    <canvas id="chartMaintenanceStage"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- TABEL RINGKASAN PER SITE -->
+        <div class="section-heading">
+            <h3>Rekapitulasi Statistik per Site Operasional</h3>
+            <span>Gabungan Alert True, Coaching Selesai, Lost Visibility & Maintenance Aktif</span>
+        </div>
+        <div class="table-card">
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Site</th>
+                            <th style="text-align:center;">Alert True</th>
+                            <th style="text-align:center;">Alert False</th>
+                            <th style="text-align:center;">Belum Intervensi</th>
+                            <th style="text-align:center;">Coaching Selesai</th>
+                            <th style="text-align:center;">Lost Visibility</th>
+                            <th style="text-align:center;">Maintenance Aktif</th>
+                        </tr>
+                    </thead>
+                    <tbody id="siteSummaryBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2 : MONITORING POST EVENT & COACHING                              -->
+    <!-- ===================================================================== -->
+    <div id="panel-post-coach" class="tab-panel">
+        <div class="section-heading">
+            <h3>Data Alert DMS (POST_4.HTML)</h3>
+            <span id="postTableCountLabel">0 Data</span>
+        </div>
+        <div class="table-card">
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Site | Lambung</th>
+                            <th>Tipe Alert</th>
+                            <th style="text-align:center;">Kejadian</th>
+                            <th style="text-align:center;">Intervensi</th>
+                            <th style="text-align:center;">Durasi</th>
+                            <th style="text-align:center;">Status</th>
+                            <th style="text-align:center;">Coaching</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dashPostTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="section-heading">
+            <h3>Data Coaching & Treatment Driver (COACHING_2.HTML)</h3>
+            <span id="coachTableCountLabel">0 Data</span>
+        </div>
+        <div class="table-card">
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Driver / Operator</th>
+                            <th>No. Lambung & Site</th>
+                            <th>Tipe Alert</th>
+                            <th>Nama Coach</th>
+                            <th style="text-align:center;">Priority</th>
+                            <th style="text-align:center;">Tahap</th>
+                            <th style="text-align:right;">Bukti Eviden</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dashCoachTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3 : MONITORING REAL TIME & MAINTENANCE                            -->
+    <!-- ===================================================================== -->
+    <div id="panel-realtime-maint" class="tab-panel">
+        <div class="section-heading">
+            <h3>Status Real Time Unit & Akumulasi Hari Lost Visibility (REAL_2.HTML)</h3>
+            <span id="realTableCountLabel">0 Unit</span>
+        </div>
+        <div class="table-card">
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>No. Lambung & Site</th>
+                            <th style="text-align:center;">Status Terkini</th>
+                            <th style="text-align:center;">Speed</th>
+                            <th>Location</th>
+                            <th style="text-align:center;">Hari Lost Visibility</th>
+                            <th style="text-align:center;">Last Update</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dashRealTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="section-heading">
+            <h3>Status & Jadwal Maintenance Unit (STATUS_2.HTML)</h3>
+            <span id="maintTableCountLabel">0 Data</span>
+        </div>
+        <div class="table-card">
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>No. Lambung & Site</th>
+                            <th style="text-align:center;">Type</th>
+                            <th>Deskripsi Ketidaksesuaian</th>
+                            <th style="text-align:center;">Security Status</th>
+                            <th>Periode & Hari</th>
+                            <th style="text-align:center;">Tahap</th>
+                            <th style="text-align:right;">Bukti Eviden</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dashMaintTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- POP-UP EXPORT PDF / EXCEL -->
+    <div id="exportModal" class="modal-overlay hidden">
+        <div class="modal-card activity-modal-card">
+            <div class="activity-icon-box">
+                <i class="fa-solid fa-file-export"></i>
+            </div>
+            <h4>Export Laporan Dashboard Terpadu</h4>
+            <p>Unduh ringkasan statistik per site, data alert, coaching, real time unit, dan maintenance sesuai filter aktif.</p>
+            <div class="activity-modal-actions" style="margin-bottom:14px;">
+                <button type="button" onclick="exportDashboardPDF()" class="btn-danger-outline" style="padding:11px 18px;">
+                    <i class="fa-solid fa-file-pdf"></i> Download PDF
+                </button>
+                <button type="button" onclick="exportDashboardExcel()" class="btn-grad" style="padding:11px 18px;">
+                    <i class="fa-solid fa-file-excel"></i> Download Excel
+                </button>
+            </div>
+            <button type="button" onclick="toggleModal('exportModal', false)" class="btn-outline" style="width:100%; justify-content:center;">
+                Tutup
+            </button>
+        </div>
+    </div>
+
+    <!-- POP-UP LIHAT BUKTI EVIDEN -->
+    <div id="evidenceModal" class="modal-overlay hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div>
+                    <h3 id="evModalTitle">Bukti Eviden</h3>
+                    <p id="evModalSub" style="font-size:12px; color:#64748b; font-weight:600; margin-top:2px;">-</p>
+                </div>
+                <button type="button" class="modal-close" onclick="toggleModal('evidenceModal', false)"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="evModalBody" style="text-align:center;"></div>
+            <div style="margin-top:16px; display:flex; justify-content:flex-end;">
+                <button type="button" onclick="toggleModal('evidenceModal', false)" class="btn-grad">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- POP-UP NOTIFIKASI -->
+    <div id="infoModal" class="modal-overlay hidden">
+        <div class="modal-card activity-modal-card">
+            <div class="activity-icon-box">
+                <i class="fa-solid fa-circle-check"></i>
+            </div>
+            <h4 id="infoTitle">Informasi</h4>
+            <p id="infoMessage">Data telah diperbarui.</p>
+            <div class="activity-modal-actions">
+                <button type="button" onclick="toggleModal('infoModal', false)" class="btn-grad">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // KONFIGURASI ONLINE CLOUD & MASTER DATA (SELARAS DENGAN 4 FILE SUMBER)
+        // =========================================================================
+        const CLOUD_API_URL = "https://script.google.com/macros/s/AKfycbzd_3lDShdGs4rdK3NbW47ptnryGY3UF0PU_qOQiz-xmTmg0OVpjQpf6_iGA2d0c4L6/exec";
+
+        const KEY_POST_EVENTS = "dms_post_events_final";
+        const KEY_COACHING_QUEUE = "ric_coaching_queue";
+        const KEY_REALTIME_LOGS = "ric_realtime_dms_logs_v1";
+        const KEY_REALTIME_RECORDS = "ric_realtime_dms_records_v1";
+        const KEY_MAINTENANCE = "ric_maintenance_records_v1";
+
+        const MASTER_DB_NAME = "RIC_PT_MIJ_PERMANENT_DB";
+        const MASTER_DB_VERSION = 1;
+        const MASTER_STORE_NAME = "master_store";
+        const MASTER_RECORD_KEY = "ric_master_singleton";
+
+        const SITES_LIST = ["BMO 1", "BMO 2", "BMO 3", "SMO", "LMO", "GMO", "HO"];
+
+        let masterData = { units: [], pengawas: [] };
+        let rawPostEvents = [];
+        let rawCoachingList = [];
+        let rawRealtimeRecords = [];
+        let rawMaintenanceList = [];
+
+        const chartInstances = {};
+
+        const whiteBgPlugin = {
+            id: "custom_canvas_background_color",
+            beforeDraw: (chart) => {
+                const ctx = chart.canvas.getContext("2d");
+                ctx.save();
+                ctx.globalCompositeOperation = "destination-over";
+                ctx.fillStyle = "#ffffff";
+                ctx.fillRect(0, 0, chart.width, chart.height);
+                ctx.restore();
+            }
+        };
+
+        function normalizeCode(val) {
+            return (val || "").toString().trim().toUpperCase().replace(/[\s\-_]/g, "");
+        }
+
+        function getTodayStr() {
+            const d = new Date();
+            const yyyy = d.getFullYear();
+            const mm = String(d.getMonth() + 1).padStart(2, "0");
+            const dd = String(d.getDate()).padStart(2, "0");
+            return `${yyyy}-${mm}-${dd}`;
+        }
+
+        function formatDateTimeDisplay(isoOrStr) {
+            if (!isoOrStr) return "-";
+            const d = new Date(isoOrStr);
+            if (isNaN(d.getTime())) return isoOrStr;
+            const yyyy = d.getFullYear();
+            const mm = String(d.getMonth() + 1).padStart(2, "0");
+            const dd = String(d.getDate()).padStart(2, "0");
+            const hh = String(d.getHours()).padStart(2, "0");
+            const min = String(d.getMinutes()).padStart(2, "0");
+            return `${yyyy}-${mm}-${dd} ${hh}:${min}`;
+        }
+
+        function formatDateString(val) {
+            if (!val || val === "-") return "";
+            if (val instanceof Date) {
+                const y = val.getFullYear();
+                const m = String(val.getMonth() + 1).padStart(2, "0");
+                const d = String(val.getDate()).padStart(2, "0");
+                return `${y}-${m}-${d}`;
+            }
+            const s = val.toString().trim();
+            if (s.includes("/")) {
+                const parts = s.split("/");
+                if (parts.length === 3) {
+                    if (parts[0].length === 4) return `${parts[0]}-${parts[1].padStart(2, "0")}-${parts[2].padStart(2, "0")}`;
+                    return `${parts[2]}-${parts[0].padStart(2, "0")}-${parts[1].padStart(2, "0")}`;
+                }
+            }
+            return s;
+        }
+
+        function formatTimeString(val) {
+            if (!val || val === "-") return "";
+            if (val instanceof Date) {
+                const h = String(val.getHours()).padStart(2, "0");
+                const m = String(val.getMinutes()).padStart(2, "0");
+                return `${h}:${m}`;
+            }
+            const s = val.toString().trim();
+            if (s.includes(":")) {
+                const p = s.split(":");
+                return `${p[0].padStart(2, "0")}:${p[1].padStart(2, "0")}`;
+            }
+            return s;
+        }
+
+        function getPostDiffMinutes(e) {
+            if (!e || e.status === "Belum Terintervensi") return null;
+            const dEvt = formatDateString(e.dateEvent || e.date);
+            const dInt = formatDateString(e.dateIntervention || dEvt);
+            const tEvt = formatTimeString(e.timeEvent);
+            const tInt = formatTimeString(e.timeIntervention);
+            if (!dEvt || !tEvt || !dInt || !tInt) return null;
+            const start = new Date(`${dEvt}T${tEvt.length === 5 ? tEvt + ":00" : tEvt}`);
+            const end = new Date(`${dInt}T${tInt.length === 5 ? tInt + ":00" : tInt}`);
+            const diffMs = end.getTime() - start.getTime();
+            if (isNaN(diffMs)) return null;
+            const diffMin = Math.round(diffMs / 60000);
+            return diffMin < 0 ? 0 : diffMin;
+        }
+
+        function calcMaintenanceDays(startDateStr, endDateStr, isUnknown = false) {
+            if (!startDateStr) return 0;
+            const start = new Date(startDateStr + "T00:00:00");
+            const targetEnd = (!endDateStr || isUnknown || endDateStr === "UNKNOWN") ? getTodayStr() : endDateStr;
+            const end = new Date(targetEnd + "T00:00:00");
+            if (isNaN(start.getTime()) || isNaN(end.getTime())) return 0;
+            const diffDays = Math.round((end.getTime() - start.getTime()) / 86400000);
+            return diffDays < 0 ? 0 : diffDays + 1;
+        }
+
+        function toggleModal(id, show) {
+            const el = document.getElementById(id);
+            if (el) el.classList.toggle("hidden", !show);
+        }
+
+        function showInfo(title, message) {
+            document.getElementById("infoTitle").innerText = title;
+            document.getElementById("infoMessage").innerText = message;
+            toggleModal("infoModal", true);
+        }
+
+        function switchDashTab(tabKey) {
+            document.querySelectorAll(".sub-tab").forEach(b => b.classList.remove("active"));
+            document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+            document.getElementById(`tabBtn-${tabKey}`).classList.add("active");
+            document.getElementById(`panel-${tabKey}`).classList.add("active");
+            renderDashboard();
+        }
+
+        // =========================================================================
+        // PEMUATAN DATA DARI CLOUD & FALLBACK LOKAL (4 FILE + MASTER DATA)
+        // =========================================================================
+        function applyMaster(obj) {
+            if (!obj || typeof obj !== "object") return;
+            masterData = {
+                units: Array.isArray(obj.units) ? obj.units : [],
+                pengawas: Array.isArray(obj.pengawas) ? obj.pengawas : []
+            };
+        }
+
+        function loadMasterFromSources() {
+            return new Promise((resolve) => {
+                try {
+                    if (window.parent && window.parent.RIC_MASTER_DATA) {
+                        applyMaster(window.parent.RIC_MASTER_DATA);
+                    } else if (window.RIC_MASTER_DATA) {
+                        applyMaster(window.RIC_MASTER_DATA);
+                    }
+                } catch (e) {}
+
+                try {
+                    const req = indexedDB.open(MASTER_DB_NAME, MASTER_DB_VERSION);
+                    req.onupgradeneeded = (e) => {
+                        const db = e.target.result;
+                        if (!db.objectStoreNames.contains(MASTER_STORE_NAME)) {
+                            db.createObjectStore(MASTER_STORE_NAME);
+                        }
+                    };
+                    req.onsuccess = (e) => {
+                        const db = e.target.result;
+                        const tx = db.transaction(MASTER_STORE_NAME, "readonly");
+                        const store = tx.objectStore(MASTER_STORE_NAME);
+                        const getReq = store.get(MASTER_RECORD_KEY);
+                        getReq.onsuccess = () => {
+                            if (getReq.result) applyMaster(getReq.result);
+                            resolve(masterData);
+                        };
+                        getReq.onerror = () => resolve(masterData);
+                    };
+                    req.onerror = () => resolve(masterData);
+                } catch (err) {
+                    resolve(masterData);
+                }
+            });
+        }
+
+        function normalizeCoachingQueue(coachQueue) {
+            const list = Array.isArray(coachQueue) ? [...coachQueue] : [];
+            rawPostEvents.forEach(ev => {
+                if (ev.status === "True" && ev.coachingSent && ev.coachingData) {
+                    const exists = list.some(q => String(q.id) === String(ev.coachingData.id) || String(q.sourceEventId) === String(ev.id));
+                    if (!exists) {
+                        list.unshift({ ...ev.coachingData, workflowStage: "VERIFY" });
+                    }
+                }
+            });
+            return list.map(item => {
+                if (!item.workflowStage) {
+                    if (item.statusCoaching === "COMPLETED") item.workflowStage = "COMPLETED";
+                    else if (item.statusCoaching === "STOPPED") item.workflowStage = "STOPPED";
+                    else if (item.statusCoaching === "TO_COACH") item.workflowStage = "TO_COACH";
+                    else item.workflowStage = "VERIFY";
+                }
+                return item;
+            });
+        }
+
+        function updateSyncClockLabel() {
+            const now = new Date();
+            const hh = String(now.getHours()).padStart(2, "0");
+            const mm = String(now.getMinutes()).padStart(2, "0");
+            const ss = String(now.getSeconds()).padStart(2, "0");
+            document.getElementById("lastSyncLabel").innerText = `Sinkron: ${hh}:${mm}:${ss}`;
+        }
+
+        function loadAllModuleData() {
+            rawPostEvents = JSON.parse(localStorage.getItem(KEY_POST_EVENTS)) || [];
+            const coachQueue = JSON.parse(localStorage.getItem(KEY_COACHING_QUEUE)) || [];
+            rawCoachingList = normalizeCoachingQueue(coachQueue);
+            rawRealtimeRecords = JSON.parse(localStorage.getItem(KEY_REALTIME_RECORDS)) || [];
+            rawMaintenanceList = JSON.parse(localStorage.getItem(KEY_MAINTENANCE)) || [];
+            updateSyncClockLabel();
+        }
+
+        function extractArrayFromPayload(payload, keys) {
+            if (Array.isArray(payload)) return payload;
+            if (payload && typeof payload === "object") {
+                for (const k of keys) {
+                    if (Array.isArray(payload[k])) return payload[k];
+                }
+            }
+            return null;
+        }
+
+        async function fetchCloudModule(moduleName, candidateKeys) {
+            const sep = CLOUD_API_URL.includes("?") ? "&" : "?";
+            const res = await fetch(`${CLOUD_API_URL}${sep}module=${encodeURIComponent(moduleName)}&_t=${Date.now()}`, {
+                method: "GET",
+                cache: "no-store"
+            });
+            const json = await res.json();
+            return { json, records: extractArrayFromPayload(json, candidateKeys) };
+        }
+
+        async function syncAllFromCloud(showFeedback = false) {
+            if (!CLOUD_API_URL) return false;
+            try {
+                // Coba ambil sekaligus dari endpoint Cloud
+                const [postRes, coachRes, realRes, maintRes, masterRes] = await Promise.allSettled([
+                    fetchCloudModule("post_events", ["post_events", "postEvents", "data", "records", "items"]),
+                    fetchCloudModule("coaching", ["coaching", "coachingQueue", "data", "records", "items"]),
+                    fetchCloudModule("realtime", ["realtime", "records", "data", "items"]),
+                    fetchCloudModule("maintenance", ["maintenance", "data", "records", "items"]),
+                    fetchCloudModule("master", ["master", "data"])
+                ]);
+
+                let anySynced = false;
+
+                if (postRes.status === "fulfilled" && Array.isArray(postRes.value.records)) {
+                    rawPostEvents = postRes.value.records;
+                    localStorage.setItem(KEY_POST_EVENTS, JSON.stringify(rawPostEvents));
+                    anySynced = true;
+                }
+
+                if (coachRes.status === "fulfilled" && Array.isArray(coachRes.value.records)) {
+                    rawCoachingList = normalizeCoachingQueue(coachRes.value.records);
+                    localStorage.setItem(KEY_COACHING_QUEUE, JSON.stringify(rawCoachingList));
+                    anySynced = true;
+                } else {
+                    rawCoachingList = normalizeCoachingQueue(JSON.parse(localStorage.getItem(KEY_COACHING_QUEUE)) || []);
+                }
+
+                if (realRes.status === "fulfilled" && Array.isArray(realRes.value.records)) {
+                    rawRealtimeRecords = realRes.value.records;
+                    localStorage.setItem(KEY_REALTIME_RECORDS, JSON.stringify(rawRealtimeRecords));
+                    anySynced = true;
+                }
+
+                if (maintRes.status === "fulfilled" && Array.isArray(maintRes.value.records)) {
+                    rawMaintenanceList = maintRes.value.records;
+                    localStorage.setItem(KEY_MAINTENANCE, JSON.stringify(rawMaintenanceList));
+                    anySynced = true;
+                }
+
+                if (masterRes.status === "fulfilled" && masterRes.value.json) {
+                    const mj = masterRes.value.json;
+                    const mObj = mj.master || (mj.data && (mj.data.units || mj.data.pengawas) ? mj.data : (mj.units || mj.pengawas ? mj : null));
+                    if (mObj) {
+                        applyMaster(mObj);
+                        anySynced = true;
+                    }
+                }
+
+                updateSyncClockLabel();
+                renderDashboard();
+
+                if (showFeedback) {
+                    showInfo(
+                        anySynced ? "Dashboard Diperbarui (Cloud)" : "Dashboard Diperbarui",
+                        `Data tersinkronisasi: ${rawPostEvents.length} Post Event, ${rawCoachingList.length} Coaching, ${rawRealtimeRecords.length} Real Time, ${rawMaintenanceList.length} Maintenance.`
+                    );
+                }
+                return anySynced;
+            } catch (err) {
+                console.error("Dashboard Cloud Sync Error:", err);
+                renderDashboard();
+                if (showFeedback) {
+                    showInfo("Dashboard Diperbarui (Lokal)", `Gagal terhubung ke Cloud; menampilkan data tersimpan: ${rawPostEvents.length} Post Event, ${rawCoachingList.length} Coaching, ${rawRealtimeRecords.length} Real Time, ${rawMaintenanceList.length} Maintenance.`);
+                }
+                return false;
+            }
+        }
+
+        // =========================================================================
+        // FILTER DATA
+        // =========================================================================
+        function getFilteredDataset() {
+            const q = (document.getElementById("globalSearch").value || "").toLowerCase().trim();
+            const sDate = document.getElementById("globalStartDate").value;
+            const eDate = document.getElementById("globalEndDate").value;
+            const site = document.getElementById("globalSite").value;
+
+            const inDateRange = (dtStr) => {
+                if (!dtStr) return true;
+                if (sDate && dtStr < sDate) return false;
+                if (eDate && dtStr > eDate) return false;
+                return true;
+            };
+
+            const postFiltered = rawPostEvents.filter(item => {
+                const dt = formatDateString(item.dateEvent || item.date);
+                const matchSite = site === "all" || item.site === site;
+                const matchQ = !q ||
+                    (item.noLambung || "").toLowerCase().includes(q) ||
+                    (item.type || "").toLowerCase().includes(q) ||
+                    (item.site || "").toLowerCase().includes(q);
+                return matchSite && matchQ && inDateRange(dt);
+            });
+
+            const coachFiltered = rawCoachingList.filter(item => {
+                const dt = item.coachingDate || (item.completedAt ? item.completedAt.split("T")[0] : formatDateString(item.dateEvent));
+                const matchSite = site === "all" || item.site === site;
+                const matchQ = !q ||
+                    (item.driverName || "").toLowerCase().includes(q) ||
+                    (item.noLambung || "").toLowerCase().includes(q) ||
+                    (item.coachName || "").toLowerCase().includes(q) ||
+                    (item.alertType || "").toLowerCase().includes(q);
+                return matchSite && matchQ && inDateRange(dt);
+            });
+
+            const realFiltered = rawRealtimeRecords.filter(item => {
+                const matchSite = site === "all" || item.site === site;
+                const matchQ = !q ||
+                    (item.noLambung || "").toLowerCase().includes(q) ||
+                    (item.location || "").toLowerCase().includes(q) ||
+                    (item.pengawas || "").toLowerCase().includes(q);
+                return matchSite && matchQ && inDateRange(item.tanggalInput);
+            });
+
+            const maintFiltered = rawMaintenanceList.filter(item => {
+                const dt = item.actualEndDate || item.startDate || "";
+                const matchSite = site === "all" || item.site === site;
+                const matchQ = !q ||
+                    (item.noLambung || "").toLowerCase().includes(q) ||
+                    (item.description || "").toLowerCase().includes(q) ||
+                    (item.repairNotes || "").toLowerCase().includes(q);
+                return matchSite && matchQ && inDateRange(dt);
+            });
+
+            return { postFiltered, coachFiltered, realFiltered, maintFiltered };
+        }
+
+        function resetGlobalFilter() {
+            document.getElementById("globalSearch").value = "";
+            document.getElementById("globalStartDate").value = "";
+            document.getElementById("globalEndDate").value = "";
+            document.getElementById("globalSite").value = "all";
+            renderDashboard();
+        }
+
+        // =========================================================================
+        // RENDER KPI, GRAFIK & TABEL
+        // =========================================================================
+        function renderDashboard() {
+            const { postFiltered, coachFiltered, realFiltered, maintFiltered } = getFilteredDataset();
+
+            // 1. KPI Post Event
+            const postTrue = postFiltered.filter(x => x.status === "True").length;
+            let totalMin = 0, countInt = 0;
+            postFiltered.forEach(x => {
+                const d = getPostDiffMinutes(x);
+                if (d !== null && !isNaN(d)) {
+                    totalMin += d;
+                    countInt++;
+                }
+            });
+            const avgResp = countInt > 0 ? Math.round(totalMin / countInt) : 0;
+            document.getElementById("kpiPostTrue").innerText = postTrue;
+            document.getElementById("kpiPostMeta").innerText = `Avg Resp: ${avgResp}m | Total: ${postFiltered.length}`;
+
+            // 2. KPI Coaching
+            const coachVerify = coachFiltered.filter(x => x.workflowStage === "VERIFY").length;
+            const coachToCoach = coachFiltered.filter(x => x.workflowStage === "TO_COACH").length;
+            const coachCompleted = coachFiltered.filter(x => x.workflowStage === "COMPLETED").length;
+            document.getElementById("kpiCoachCompleted").innerText = coachCompleted;
+            document.getElementById("kpiCoachMeta").innerText = `Verify: ${coachVerify} | To Coach: ${coachToCoach}`;
+
+            // 3. KPI Real Time (berdasarkan status terkini per unit pada data terfilter)
+            const latestRealByUnit = {};
+            realFiltered.forEach(r => {
+                const k = normalizeCode(r.noLambung);
+                if (!latestRealByUnit[k] || new Date(r.uploadedAt) > new Date(latestRealByUnit[k].uploadedAt)) {
+                    latestRealByUnit[k] = r;
+                }
+            });
+            const latestRealList = Object.values(latestRealByUnit);
+            const rDriving = latestRealList.filter(r => r.status === "DRIVING").length;
+            const rStationary = latestRealList.filter(r => r.status === "STATIONARY").length;
+            const rOff = latestRealList.filter(r => r.status === "IGNITION OFF").length;
+            const rLost = latestRealList.filter(r => r.status === "LOST VISIBILITY").length;
+            document.getElementById("kpiRealLost").innerText = rLost;
+            document.getElementById("kpiRealMeta").innerText = `Driving: ${rDriving} | Stationary: ${rStationary}`;
+
+            // 4. KPI Maintenance
+            const mWaiting = maintFiltered.filter(m => m.stage === "WAITING").length;
+            const mProgress = maintFiltered.filter(m => m.stage === "PROGRESS").length;
+            const mCompleted = maintFiltered.filter(m => m.stage === "COMPLETED").length;
+            const mStopped = maintFiltered.filter(m => m.stage === "STOPPED").length;
+            const mUnsafe = maintFiltered.filter(m =>
+                (m.stage === "WAITING" || m.stage === "PROGRESS") &&
+                (m.securityStatus === "UNSAFE" || m.securityStatus === "NEED TO BE REPAIRED")
+            ).length;
+            document.getElementById("kpiMaintActive").innerText = mWaiting + mProgress;
+            document.getElementById("kpiMaintMeta").innerText = `Arsip: ${mCompleted} | Unsafe/Repair: ${mUnsafe}`;
+
+            // 5. KPI Master Data
+            document.getElementById("kpiMasterUnits").innerText = masterData.units.length;
+            document.getElementById("kpiMasterPengawas").innerText = `Pengawas RIC: ${masterData.pengawas.length}`;
+
+            // Render Charts & Tables
+            renderCharts(postFiltered, coachFiltered, { rDriving, rStationary, rOff, rLost }, { mWaiting, mProgress, mCompleted, mStopped });
+            renderSiteSummaryTable(postFiltered, coachFiltered, realFiltered, maintFiltered);
+            renderPostAndCoachTables(postFiltered, coachFiltered);
+            renderRealtimeAndMaintTables(latestRealList, realFiltered, maintFiltered);
+
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function createOrReplaceChart(canvasId, config) {
+            const canvas = document.getElementById(canvasId);
+            if (!canvas) return;
+            if (chartInstances[canvasId]) {
+                chartInstances[canvasId].destroy();
+            }
+            chartInstances[canvasId] = new Chart(canvas.getContext("2d"), {
+                ...config,
+                plugins: [whiteBgPlugin]
+            });
+        }
+
+        function renderCharts(postFiltered, coachFiltered, realCounts, maintCounts) {
+            // Chart 1: Jam Kejadian vs Jam Intervensi
+            const timeLabels = postFiltered.map(d => `${(formatDateString(d.dateEvent || d.date) || "").substring(5)} | ${d.noLambung}`);
+            const eventHours = postFiltered.map(d => {
+                const t = formatTimeString(d.timeEvent);
+                if (!t) return null;
+                const [h, m] = t.split(":").map(Number);
+                return h + (m / 60);
+            });
+            const intHours = postFiltered.map(d => {
+                const t = formatTimeString(d.timeIntervention);
+                if (d.status === "Belum Terintervensi" || !t) return null;
+                const [h, m] = t.split(":").map(Number);
+                return h + (m / 60);
+            });
+
+            createOrReplaceChart("chartPostTimeline", {
+                type: "line",
+                data: {
+                    labels: timeLabels,
+                    datasets: [
+                        {
+                            label: "Jam Kejadian",
+                            data: eventHours,
+                            borderColor: "#94a3b8",
+                            borderDash: [5, 5],
+                            tension: 0.15,
+                            pointRadius: 3
+                        },
+                        {
+                            label: "Jam Intervensi",
+                            data: intHours,
+                            borderColor: "#10b981",
+                            backgroundColor: "rgba(16, 185, 129, 0.12)",
+                            tension: 0.15,
+                            pointRadius: 5,
+                            pointBackgroundColor: "#059669"
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            min: 0,
+                            max: 24,
+                            ticks: {
+                                callback: (v) => `${String(Math.floor(v)).padStart(2, "0")}:00`
+                            }
+                        },
+                        x: { ticks: { font: { size: 9, weight: "bold" } } }
+                    }
+                }
+            });
+
+            // Chart 2: Top Tipe Alert
+            const typeMap = {};
+            postFiltered.forEach(p => {
+                const k = p.type || "Lainnya";
+                typeMap[k] = (typeMap[k] || 0) + 1;
+            });
+            const sortedTypes = Object.entries(typeMap).sort((a, b) => b[1] - a[1]).slice(0, 8);
+            createOrReplaceChart("chartAlertTypes", {
+                type: "bar",
+                data: {
+                    labels: sortedTypes.map(x => x[0]),
+                    datasets: [{
+                        label: "Jumlah Alert",
+                        data: sortedTypes.map(x => x[1]),
+                        backgroundColor: "#ef4444",
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, ticks: { precision: 0 } },
+                        x: { ticks: { font: { size: 10, weight: "bold" } } }
+                    }
+                }
+            });
+
+            // Chart 3: Real Time Status Unit
+            createOrReplaceChart("chartRealtimeStatus", {
+                type: "doughnut",
+                data: {
+                    labels: ["DRIVING", "STATIONARY", "IGNITION OFF", "LOST VISIBILITY"],
+                    datasets: [{
+                        data: [realCounts.rDriving, realCounts.rStationary, realCounts.rOff, realCounts.rLost],
+                        backgroundColor: ["#16a34a", "#2563eb", "#64748b", "#ef4444"]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: "bottom", labels: { font: { size: 11, weight: "bold" } } } }
+                }
+            });
+
+            // Chart 4: Pipeline Coaching
+            const cVerify = coachFiltered.filter(x => x.workflowStage === "VERIFY").length;
+            const cToCoach = coachFiltered.filter(x => x.workflowStage === "TO_COACH").length;
+            const cComp = coachFiltered.filter(x => x.workflowStage === "COMPLETED").length;
+            const cStop = coachFiltered.filter(x => x.workflowStage === "STOPPED").length;
+            createOrReplaceChart("chartCoachingPipeline", {
+                type: "bar",
+                data: {
+                    labels: ["Verifikasi", "To Coach", "Completed", "STOP"],
+                    datasets: [{
+                        label: "Jumlah Driver",
+                        data: [cVerify, cToCoach, cComp, cStop],
+                        backgroundColor: ["#f59e0b", "#2563eb", "#10b981", "#dc2626"],
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+                }
+            });
+
+            // Chart 5: Stage Maintenance
+            createOrReplaceChart("chartMaintenanceStage", {
+                type: "bar",
+                data: {
+                    labels: ["Waiting List", "Progress", "Completed (Arsip)", "STOP"],
+                    datasets: [{
+                        label: "Jumlah Unit",
+                        data: [maintCounts.mWaiting, maintCounts.mProgress, maintCounts.mCompleted, maintCounts.mStopped],
+                        backgroundColor: ["#d97706", "#2563eb", "#059669", "#475569"],
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+                }
+            });
+        }
+
+        function getSiteSummaryRows(postFiltered, coachFiltered, realFiltered, maintFiltered) {
+            return SITES_LIST.map(s => {
+                const pSite = postFiltered.filter(x => x.site === s);
+                const cSite = coachFiltered.filter(x => x.site === s && x.workflowStage === "COMPLETED");
+                const rSiteLost = realFiltered.filter(x => x.site === s && x.status === "LOST VISIBILITY");
+                const uniqueLostUnits = new Set(rSiteLost.map(x => normalizeCode(x.noLambung))).size;
+                const mSiteActive = maintFiltered.filter(x => x.site === s && (x.stage === "WAITING" || x.stage === "PROGRESS")).length;
+
+                return {
+                    site: s,
+                    alertTrue: pSite.filter(x => x.status === "True").length,
+                    alertFalse: pSite.filter(x => x.status === "False").length,
+                    alertPending: pSite.filter(x => x.status === "Belum Terintervensi").length,
+                    coachCompleted: cSite.length,
+                    lostVisibilityUnits: uniqueLostUnits,
+                    maintActive: mSiteActive
+                };
+            });
+        }
+
+        function renderSiteSummaryTable(postFiltered, coachFiltered, realFiltered, maintFiltered) {
+            const rows = getSiteSummaryRows(postFiltered, coachFiltered, realFiltered, maintFiltered);
+            document.getElementById("siteSummaryBody").innerHTML = rows.map(r => `
+                <tr>
+                    <td><strong>${r.site}</strong></td>
+                    <td style="text-align:center;"><span class="badge badge-red">${r.alertTrue}</span></td>
+                    <td style="text-align:center;"><span class="badge badge-blue">${r.alertFalse}</span></td>
+                    <td style="text-align:center;"><span class="badge badge-green">${r.alertPending}</span></td>
+                    <td style="text-align:center;"><span class="badge badge-green">${r.coachCompleted}</span></td>
+                    <td style="text-align:center;"><span class="badge badge-amber">${r.lostVisibilityUnits} Unit</span></td>
+                    <td style="text-align:center;"><span class="badge badge-slate">${r.maintActive} Unit</span></td>
+                </tr>
+            `).join("");
+        }
+
+        function openEvidencePreview(title, sub, dataUrl, fileName, notes) {
+            document.getElementById("evModalTitle").innerText = title || "Bukti Eviden";
+            document.getElementById("evModalSub").innerText = sub || "-";
+            let mediaHtml = `<p style="color:#64748b; font-size:12.5px; padding:14px;">Tidak ada lampiran bukti eviden.</p>`;
+            if (dataUrl) {
+                if (dataUrl.startsWith("data:image")) {
+                    mediaHtml = `<img src="${dataUrl}" style="max-width:100%; max-height:340px; border-radius:12px; border:1px solid #e2e8f0; margin-bottom:12px;" alt="Eviden">`;
+                } else {
+                    mediaHtml = `<a href="${dataUrl}" download="${fileName || "Eviden.pdf"}" class="btn-grad" style="text-decoration:none; margin-bottom:12px;"><i class="fa-solid fa-download"></i> Unduh Lampiran</a>`;
+                }
+            }
+            document.getElementById("evModalBody").innerHTML = `
+                ${mediaHtml}
+                ${notes ? `<div style="text-align:left; background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:12px; font-size:12.5px;"><b>Catatan:</b><br>${notes}</div>` : ""}
+            `;
+            toggleModal("evidenceModal", true);
+        }
+
+        function renderPostAndCoachTables(postFiltered, coachFiltered) {
+            document.getElementById("postTableCountLabel").innerText = `${postFiltered.length} Data`;
+            const postBody = document.getElementById("dashPostTableBody");
+            if (postFiltered.length === 0) {
+                postBody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:28px; color:#64748b;">Belum ada data pada POST_4.HTML.</td></tr>`;
+            } else {
+                postBody.innerHTML = postFiltered.slice(0, 30).map(item => {
+                    const diff = getPostDiffMinutes(item);
+                    const stBadge = item.status === "True"
+                        ? `<span class="badge badge-red">TRUE</span>`
+                        : item.status === "False"
+                            ? `<span class="badge badge-blue">FALSE</span>`
+                            : `<span class="badge badge-green">BELUM INTERVENSI</span>`;
+                    return `
+                        <tr>
+                            <td><span style="font-size:10px; color:#64748b;">${item.site || "-"}</span> <strong>${item.noLambung}</strong></td>
+                            <td>${item.type || "-"}</td>
+                            <td style="text-align:center;">${formatDateString(item.dateEvent || item.date)} ${formatTimeString(item.timeEvent)}</td>
+                            <td style="text-align:center;">${item.status === "Belum Terintervensi" ? "-" : `${formatDateString(item.dateIntervention)} ${formatTimeString(item.timeIntervention)}`}</td>
+                            <td style="text-align:center;">${diff !== null ? `<strong>${diff}m</strong>` : "-"}</td>
+                            <td style="text-align:center;">${stBadge}</td>
+                            <td style="text-align:center;">${item.coachingSent ? `<span class="badge badge-green">Terkirim</span>` : `<span class="badge badge-slate">-</span>`}</td>
+                        </tr>
+                    `;
+                }).join("");
+            }
+
+            document.getElementById("coachTableCountLabel").innerText = `${coachFiltered.length} Data`;
+            const coachBody = document.getElementById("dashCoachTableBody");
+            if (coachFiltered.length === 0) {
+                coachBody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:28px; color:#64748b;">Belum ada data pada COACHING_2.HTML.</td></tr>`;
+            } else {
+                coachBody.innerHTML = coachFiltered.slice(0, 30).map(item => {
+                    const safeNotes = (item.coachNotes || "").replace(/'/g, "&#39;");
+                    const safeUrl = item.evidenceDataUrl || "";
+                    return `
+                        <tr>
+                            <td><strong>${item.driverName || "-"}</strong></td>
+                            <td>${item.noLambung} <span style="font-size:11px; color:#64748b;">(${item.site || "-"})</span></td>
+                            <td><span class="badge badge-red">${item.alertType || "-"}</span></td>
+                            <td>${item.coachName || "-"}</td>
+                            <td style="text-align:center;"><span class="badge badge-amber">${item.priority || "MEDIUM"}</span></td>
+                            <td style="text-align:center;"><span class="badge badge-blue">${item.workflowStage}</span></td>
+                            <td style="text-align:right;">
+                                <button onclick="openEvidencePreview('Eviden Coaching: ${item.driverName || ""}', '${item.noLambung} | ${item.coachingDate || ""}', '${safeUrl}', '${item.evidenceFileName || ""}', '${safeNotes}')" class="btn-sm-view">
+                                    <i class="fa-solid fa-eye"></i> Lihat
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                }).join("");
+            }
+        }
+
+        function renderRealtimeAndMaintTables(latestRealList, realFiltered, maintFiltered) {
+            document.getElementById("realTableCountLabel").innerText = `${latestRealList.length} Unit`;
+            const realBody = document.getElementById("dashRealTableBody");
+            if (latestRealList.length === 0) {
+                realBody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:28px; color:#64748b;">Belum ada data Real Time pada REAL_2.HTML.</td></tr>`;
+            } else {
+                realBody.innerHTML = latestRealList.slice(0, 30).map(r => {
+                    const lostDaysCount = new Set(
+                        realFiltered
+                            .filter(x => normalizeCode(x.noLambung) === normalizeCode(r.noLambung) && x.status === "LOST VISIBILITY")
+                            .map(x => x.tanggalInput)
+                    ).size;
+                    const stBadge = r.status === "LOST VISIBILITY"
+                        ? `<span class="badge badge-red">LOST VISIBILITY</span>`
+                        : r.status === "DRIVING"
+                            ? `<span class="badge badge-green">DRIVING</span>`
+                            : `<span class="badge badge-blue">${r.status}</span>`;
+                    return `
+                        <tr>
+                            <td><strong>${r.noLambung}</strong> <span style="font-size:11px; color:#64748b;">(${r.site || "-"})</span></td>
+                            <td style="text-align:center;">${stBadge}</td>
+                            <td style="text-align:center;">${r.speed}</td>
+                            <td>${r.location || "-"}</td>
+                            <td style="text-align:center;"><span class="badge ${lostDaysCount > 0 ? "badge-red" : "badge-slate"}">${lostDaysCount} Hari</span></td>
+                            <td style="text-align:center;">${formatDateTimeDisplay(r.effectiveLastUpdate)}</td>
+                        </tr>
+                    `;
+                }).join("");
+            }
+
+            document.getElementById("maintTableCountLabel").innerText = `${maintFiltered.length} Data`;
+            const maintBody = document.getElementById("dashMaintTableBody");
+            if (maintFiltered.length === 0) {
+                maintBody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:28px; color:#64748b;">Belum ada data pada STATUS_2.HTML.</td></tr>`;
+            } else {
+                maintBody.innerHTML = maintFiltered.slice(0, 30).map(m => {
+                    const days = m.totalDays || calcMaintenanceDays(m.startDate, m.actualEndDate || m.endDate, m.endUnknown && !m.actualEndDate);
+                    const safeNotes = (m.repairNotes || "").replace(/'/g, "&#39;");
+                    const safeUrl = m.evidenceDataUrl || "";
+                    return `
+                        <tr>
+                            <td><strong>${m.noLambung}</strong> <span style="font-size:11px; color:#64748b;">(${m.site || "-"})</span></td>
+                            <td style="text-align:center;"><span class="badge badge-blue">${m.type || "-"}</span></td>
+                            <td style="max-width:220px; overflow:hidden; text-overflow:ellipsis;">${m.description || "-"}</td>
+                            <td style="text-align:center;"><span class="badge ${m.securityStatus === "SAFE TO OPERATE" ? "badge-green" : "badge-red"}">${m.securityStatus || "-"}</span></td>
+                            <td>${m.startDate || "-"} (${days} Hari)</td>
+                            <td style="text-align:center;"><span class="badge badge-slate">${m.stage}</span></td>
+                            <td style="text-align:right;">
+                                <button onclick="openEvidencePreview('Eviden Maintenance: ${m.noLambung}', '${m.type} | ${days} Hari', '${safeUrl}', '${m.evidenceFileName || ""}', '${safeNotes}')" class="btn-sm-view">
+                                    <i class="fa-solid fa-eye"></i> Lihat
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                }).join("");
+            }
+        }
+
+        // =========================================================================
+        // EXPORT GRAFIK, EXCEL & PDF
+        // =========================================================================
+        function downloadCanvasHD(canvasId, baseName) {
+            const canvas = document.getElementById(canvasId);
+            if (!canvas) return;
+            const link = document.createElement("a");
+            link.download = `${baseName}_${getTodayStr()}.jpg`;
+            link.href = canvas.toDataURL("image/jpeg", 1.0);
+            link.click();
+        }
+
+        function openExportModal() {
+            toggleModal("exportModal", true);
+        }
+
+        function exportDashboardExcel() {
+            const { postFiltered, coachFiltered, realFiltered, maintFiltered } = getFilteredDataset();
+            const siteRows = getSiteSummaryRows(postFiltered, coachFiltered, realFiltered, maintFiltered).map(r => ({
+                "Site": r.site,
+                "Alert True": r.alertTrue,
+                "Alert False": r.alertFalse,
+                "Belum Intervensi": r.alertPending,
+                "Coaching Selesai": r.coachCompleted,
+                "Unit Lost Visibility": r.lostVisibilityUnits,
+                "Maintenance Aktif": r.maintActive
+            }));
+
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(siteRows), "Ringkasan_Per_Site");
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(postFiltered.map(p => ({
+                "Site": p.site,
+                "No. Lambung": p.noLambung,
+                "Tipe Alert": p.type,
+                "Status": p.status,
+                "Tanggal Kejadian": formatDateString(p.dateEvent || p.date),
+                "Jam Kejadian": formatTimeString(p.timeEvent)
+            }))), "Post_Event_DMS");
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(coachFiltered.map(c => ({
+                "Driver": c.driverName,
+                "No. Lambung": c.noLambung,
+                "Site": c.site,
+                "Tipe Alert": c.alertType,
+                "Coach": c.coachName,
+                "Priority": c.priority,
+                "Tahap": c.workflowStage
+            }))), "Coaching_DMS");
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(realFiltered.map(r => ({
+                "Tanggal Input": r.tanggalInput,
+                "No. Lambung": r.noLambung,
+                "Site": r.site,
+                "Status": r.status,
+                "Speed": r.speed,
+                "Location": r.location,
+                "Last Update": formatDateTimeDisplay(r.effectiveLastUpdate)
+            }))), "Realtime_DMS");
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(maintFiltered.map(m => ({
+                "No. Lambung": m.noLambung,
+                "Site": m.site,
+                "Type": m.type,
+                "Deskripsi": m.description,
+                "Security Status": m.securityStatus,
+                "Start Date": m.startDate,
+                "End Date": m.actualEndDate || m.endDate,
+                "Tahap": m.stage
+            }))), "Maintenance_DMS");
+
+            const fileName = `Dashboard_Terpadu_DMS_PT_MIJ_${getTodayStr()}.xlsx`;
+            XLSX.writeFile(wb, fileName);
+            toggleModal("exportModal", false);
+            showInfo("Download Excel Berhasil", `Laporan ${fileName} berhasil diunduh.`);
+        }
+
+        function exportDashboardPDF() {
+            const { postFiltered, coachFiltered, realFiltered, maintFiltered } = getFilteredDataset();
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+
+            doc.setFillColor(6, 95, 70);
+            doc.rect(14, 12, 182, 18, "F");
+            doc.setTextColor(255, 255, 255);
+            doc.setFontSize(12.5);
+            doc.setFont("helvetica", "bold");
+            doc.text("DASHBOARD & ANALITIK TERPADU DMS - PT MAJAU INTI JAYA", 18, 21);
+            doc.setFontSize(8.5);
+            doc.setFont("helvetica", "normal");
+            doc.text(`Risk Intervention Center (RIC) | Dicetak: ${formatDateTimeDisplay(new Date().toISOString())}`, 18, 26.5);
+
+            const siteRows = getSiteSummaryRows(postFiltered, coachFiltered, realFiltered, maintFiltered).map(r => [
+                r.site,
+                r.alertTrue,
+                r.alertFalse,
+                r.alertPending,
+                r.coachCompleted,
+                `${r.lostVisibilityUnits} Unit`,
+                `${r.maintActive} Unit`
+            ]);
+
+            doc.autoTable({
+                startY: 36,
+                head: [["Site", "Alert True", "Alert False", "Belum Int.", "Coach Done", "Lost Vis.", "Maint. Aktif"]],
+                body: siteRows,
+                theme: "grid",
+                headStyles: { fillColor: [16, 185, 129], textColor: 255, fontSize: 8.5, fontStyle: "bold" },
+                bodyStyles: { fontSize: 8, textColor: [15, 23, 42], halign: "center" }
+            });
+
+            const fileName = `Dashboard_Terpadu_DMS_PT_MIJ_${getTodayStr()}.pdf`;
+            doc.save(fileName);
+            toggleModal("exportModal", false);
+            showInfo("Download PDF Berhasil", `Laporan ${fileName} berhasil diunduh.`);
+        }
+
+        async function refreshDashboardAll(showPopup = false) {
+            await loadMasterFromSources();
+            loadAllModuleData();
+            renderDashboard();
+            await syncAllFromCloud(showPopup);
+        }
+
+        window.addEventListener("storage", () => {
+            loadAllModuleData();
+            renderDashboard();
+        });
+        window.addEventListener("ricCoachingSubmitted", () => {
+            loadAllModuleData();
+            renderDashboard();
+        });
+
+        window.onload = async () => {
+            await loadMasterFromSources();
+            loadAllModuleData();
+            renderDashboard();
+            await syncAllFromCloud(false);
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,2029 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Master Data - RIC PT MIJ</title>
+
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- SheetJS (Excel Export & Import) & jsPDF + AutoTable (PDF Export) -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+
+    <style>
+        :root {
+            --green-light: #34d399;
+            --green-mid: #10b981;
+            --green-dark: #064e3b;
+            --grad-primary: linear-gradient(135deg, #22c55e 0%, #065f46 100%);
+            --grad-hover: linear-gradient(135deg, #16a34a 0%, #042f2e 100%);
+            --grad-soft: linear-gradient(135deg, rgba(34, 197, 94, 0.12) 0%, rgba(6, 95, 70, 0.12) 100%);
+            --bg-white: #ffffff;
+            --bg-surface: #f8fafc;
+            --border-color: #e2e8f0;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-white);
+            color: var(--text-main);
+            padding: 24px;
+            min-height: 100vh;
+        }
+
+        /* ================= TOP BAR & SUMMARY ================= */
+        .page-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .page-title h2 {
+            font-size: 20px;
+            font-weight: 800;
+            background: var(--grad-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.3px;
+        }
+
+        .page-title p {
+            font-size: 13px;
+            color: var(--text-muted);
+            font-weight: 500;
+            margin-top: 2px;
+        }
+
+        .header-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-grad {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
+            border: none;
+            border-radius: 12px;
+            background: var(--grad-primary);
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.22);
+            transition: all 0.2s ease;
+        }
+
+        .btn-grad:hover {
+            background: var(--grad-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-grad:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-outline {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 12px;
+            background: var(--bg-white);
+            color: var(--text-main);
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-outline:hover {
+            border-color: var(--green-mid);
+            color: var(--green-dark);
+            background: var(--grad-soft);
+        }
+
+        /* ================= KPI CARDS ================= */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .kpi-card {
+            background: var(--bg-white);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 18px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 10px rgba(6, 78, 59, 0.03);
+        }
+
+        .kpi-info span {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .kpi-info h3 {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--green-dark);
+        }
+
+        .kpi-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: var(--grad-soft);
+            color: #059669;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        /* ================= TABS & FILTER BAR ================= */
+        .control-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            background: var(--bg-surface);
+            padding: 12px 16px;
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 20px;
+        }
+
+        .tab-switcher {
+            display: flex;
+            gap: 8px;
+            background: #e2e8f0;
+            padding: 4px;
+            border-radius: 12px;
+        }
+
+        .tab-btn {
+            padding: 9px 18px;
+            border: none;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-muted);
+            background: transparent;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn.active {
+            background: var(--grad-primary);
+            color: #ffffff;
+            box-shadow: 0 2px 8px rgba(6, 95, 70, 0.25);
+        }
+
+        .filter-tools {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .search-box {
+            position: relative;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+
+        .search-input, .filter-select {
+            padding: 9px 14px 9px 34px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            font-size: 13px;
+            font-weight: 600;
+            background: var(--bg-white);
+            color: var(--text-main);
+            outline: none;
+        }
+
+        .filter-select {
+            padding-left: 12px;
+        }
+
+        .search-input:focus, .filter-select:focus {
+            border-color: var(--green-mid);
+        }
+
+        /* ================= DATA TABLE ================= */
+        .table-card {
+            background: var(--bg-white);
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.03);
+        }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        thead {
+            background: var(--grad-primary);
+            color: #ffffff;
+        }
+
+        th {
+            padding: 14px 16px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 13px 16px;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: var(--text-main);
+            border-bottom: 1px solid var(--border-color);
+            white-space: nowrap;
+        }
+
+        tbody tr:hover {
+            background-color: #f0fdf4;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 11.5px;
+            font-weight: 700;
+        }
+
+        .badge-green {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .badge-emerald {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .badge-slate {
+            background: #f1f5f9;
+            color: #334155;
+        }
+
+        .action-btns {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+
+        .btn-edit {
+            background: #ecfdf5;
+            color: #059669;
+        }
+
+        .btn-edit:hover {
+            background: var(--grad-primary);
+            color: #ffffff;
+        }
+
+        .btn-delete {
+            background: #fef2f2;
+            color: #dc2626;
+        }
+
+        .btn-delete:hover {
+            background: #dc2626;
+            color: #ffffff;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 52px 20px;
+            color: var(--text-muted);
+        }
+
+        .empty-state i {
+            font-size: 38px;
+            color: #cbd5e1;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        /* ================= POP UP MODALS ================= */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.5);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            padding: 16px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-card {
+            background: var(--bg-white);
+            border-radius: 22px;
+            width: 100%;
+            max-width: 500px;
+            padding: 26px;
+            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.16);
+            border: 1px solid var(--border-color);
+            animation: popScale 0.22s ease;
+            max-height: 92vh;
+            overflow-y: auto;
+        }
+
+        .modal-card.wide {
+            max-width: 600px;
+        }
+
+        @keyframes popScale {
+            from { opacity: 0; transform: scale(0.94); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 14px;
+            margin-bottom: 18px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .modal-header h3 {
+            font-size: 17px;
+            font-weight: 800;
+            background: var(--grad-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .modal-close {
+            width: 32px;
+            height: 32px;
+            border-radius: 9px;
+            border: none;
+            background: var(--bg-surface);
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        /* Wizard Step Indicator */
+        .step-indicator {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .step-dot {
+            flex: 1;
+            text-align: center;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+            position: relative;
+        }
+
+        .step-circle {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #e2e8f0;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 4px;
+            font-size: 12px;
+            font-weight: 800;
+            transition: all 0.2s;
+        }
+
+        .step-dot.active .step-circle,
+        .step-dot.done .step-circle {
+            background: var(--grad-primary);
+            color: #ffffff;
+        }
+
+        .step-dot.active {
+            color: var(--green-dark);
+        }
+
+        .wizard-step {
+            display: none;
+        }
+
+        .wizard-step.active {
+            display: block;
+            animation: fadeIn 0.2s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateX(6px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 6px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 11px 14px;
+            border-radius: 11px;
+            border: 1.5px solid var(--border-color);
+            font-size: 13.5px;
+            font-weight: 600;
+            color: var(--text-main);
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .form-control:focus {
+            border-color: var(--green-mid);
+        }
+
+        .wizard-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        /* Pilihan Kategori Pendaftaran Pop-up */
+        .choice-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .choice-grid.three {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        .choice-card {
+            border: 1.5px solid var(--border-color);
+            border-radius: 16px;
+            padding: 20px 14px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: var(--bg-white);
+        }
+
+        .choice-card:hover {
+            border-color: var(--green-mid);
+            background: var(--grad-soft);
+            transform: translateY(-2px);
+        }
+
+        .choice-card i {
+            font-size: 26px;
+            background: var(--grad-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .choice-card h4 {
+            font-size: 13.5px;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 4px;
+        }
+
+        .choice-card span {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        /* ================= UPLOAD EXCEL STYLES ================= */
+        .upload-template-box {
+            background: #f0fdf4;
+            border: 1px dashed #34d399;
+            border-radius: 14px;
+            padding: 14px 16px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .upload-template-box h4 {
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--green-dark);
+            margin-bottom: 2px;
+        }
+
+        .upload-template-box p {
+            font-size: 11.5px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .drop-zone {
+            border: 2px dashed #cbd5e1;
+            border-radius: 16px;
+            padding: 26px 16px;
+            text-align: center;
+            background: var(--bg-surface);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-bottom: 16px;
+        }
+
+        .drop-zone:hover, .drop-zone.dragover {
+            border-color: var(--green-mid);
+            background: #f0fdf4;
+        }
+
+        .drop-zone i {
+            font-size: 32px;
+            color: #10b981;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .drop-zone p {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .drop-zone span {
+            font-size: 11.5px;
+            color: var(--text-muted);
+            display: block;
+            margin-top: 3px;
+        }
+
+        .preview-box {
+            display: none;
+            margin-top: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            overflow: hidden;
+        }
+
+        .preview-box.active {
+            display: block;
+        }
+
+        .preview-summary {
+            background: var(--bg-surface);
+            padding: 10px 14px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--green-dark);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .preview-table-wrap {
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .preview-table-wrap table th,
+        .preview-table-wrap table td {
+            padding: 8px 12px;
+            font-size: 11.5px;
+        }
+
+        /* Pop Up Notifikasi / Konfirmasi Aktivitas */
+        .notif-card {
+            text-align: center;
+            max-width: 380px;
+        }
+
+        .notif-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            background: var(--grad-primary);
+            color: #ffffff;
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 14px;
+        }
+
+        .notif-icon.danger {
+            background: linear-gradient(135deg, #ef4444 0%, #991b1b 100%);
+        }
+
+        .notif-card h4 {
+            font-size: 17px;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 6px;
+        }
+
+        .notif-card p {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .notif-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .btn-danger {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 11px;
+            background: linear-gradient(135deg, #ef4444 0%, #991b1b 100%);
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .section-view {
+            display: none;
+        }
+
+        .section-view.active {
+            display: block;
+        }
+
+        @media (max-width: 640px) {
+            body {
+                padding: 14px;
+            }
+            .choice-grid, .choice-grid.three {
+                grid-template-columns: 1fr;
+            }
+            .header-actions {
+                width: 100%;
+            }
+            .header-actions button {
+                flex: 1;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- HEADER KONTEN MASTER DATA -->
+    <div class="page-header">
+        <div class="page-title">
+            <h2>MASTER DATA & REGISTRASI SISTEM</h2>
+            <p>Pusat database unit armada dan pengawas operasional Risk Intervention Centre</p>
+        </div>
+        <div class="header-actions">
+            <button class="btn-outline" onclick="openUploadExcelModal()">
+                <i class="fa-solid fa-file-arrow-up"></i> Upload Excel Unit
+            </button>
+            <button class="btn-outline" onclick="openExportModal()">
+                <i class="fa-solid fa-file-export"></i> Download Excel / PDF
+            </button>
+            <button class="btn-outline" onclick="syncFromCloud(true)">
+                <i class="fa-solid fa-rotate"></i> Refresh Data
+            </button>
+            <button class="btn-grad" onclick="openAddChoiceModal()">
+                <i class="fa-solid fa-plus"></i> ADD DATA
+            </button>
+        </div>
+    </div>
+
+    <!-- RINGKASAN DATA -->
+    <div class="kpi-grid">
+        <div class="kpi-card">
+            <div class="kpi-info">
+                <span>Total Unit Terdaftar</span>
+                <h3 id="statTotalUnit">0</h3>
+            </div>
+            <div class="kpi-icon"><i class="fa-solid fa-truck-moving"></i></div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-info">
+                <span>Vendor Cartrack</span>
+                <h3 id="statCartrack">0</h3>
+            </div>
+            <div class="kpi-icon"><i class="fa-solid fa-satellite"></i></div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-info">
+                <span>Vendor Solo System</span>
+                <h3 id="statSolo">0</h3>
+            </div>
+            <div class="kpi-icon"><i class="fa-solid fa-microchip"></i></div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-info">
+                <span>Total Pengawas RIC</span>
+                <h3 id="statTotalPengawas">0</h3>
+            </div>
+            <div class="kpi-icon"><i class="fa-solid fa-user-shield"></i></div>
+        </div>
+    </div>
+
+    <!-- TAB SWITCHER & PENCARIAN -->
+    <div class="control-bar">
+        <div class="tab-switcher">
+            <button class="tab-btn active" id="tabBtnUnit" onclick="switchTab('unit')">
+                <i class="fa-solid fa-truck-front"></i> Data Unit
+            </button>
+            <button class="tab-btn" id="tabBtnPengawas" onclick="switchTab('pengawas')">
+                <i class="fa-solid fa-users-gear"></i> Data Pengawas RIC
+            </button>
+        </div>
+
+        <div class="filter-tools">
+            <select id="filterSite" class="filter-select" onchange="renderTables()">
+                <option value="">Semua Site</option>
+                <option value="BMO 1">BMO 1</option>
+                <option value="BMO 2">BMO 2</option>
+                <option value="BMO 3">BMO 3</option>
+                <option value="LMO">LMO</option>
+                <option value="GMO">GMO</option>
+                <option value="SMO">SMO</option>
+                <option value="HO">HO</option>
+            </select>
+            <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="searchInput" class="search-input" placeholder="Cari data..." onkeyup="renderTables()">
+            </div>
+        </div>
+    </div>
+
+    <!-- TABEL 1: DATA UNIT -->
+    <div class="section-view active" id="viewUnit">
+        <div class="table-card">
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>Jenis Unit</th>
+                            <th>No Lambung</th>
+                            <th>Site</th>
+                            <th>Vendor</th>
+                            <th>Waktu Input</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodyUnit"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- TABEL 2: DATA PENGAWAS RIC -->
+    <div class="section-view" id="viewPengawas">
+        <div class="table-card">
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>Nama Pengawas</th>
+                            <th>Site</th>
+                            <th>Jabatan (Layer)</th>
+                            <th>Waktu Input</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodyPengawas"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= POP UP 1: PILIH JENIS PENDAFTARAN (ADD) ================= -->
+    <div class="modal-overlay" id="modalAddChoice">
+        <div class="modal-card wide">
+            <div class="modal-header">
+                <h3>Pilih Jenis Pendaftaran</h3>
+                <button class="modal-close" onclick="closeModal('modalAddChoice')"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="choice-grid three">
+                <div class="choice-card" onclick="openUnitModal()">
+                    <i class="fa-solid fa-truck-front"></i>
+                    <h4>Data Unit</h4>
+                    <span>Input manual satu per satu</span>
+                </div>
+                <div class="choice-card" onclick="openUploadExcelModalFromChoice()">
+                    <i class="fa-solid fa-file-excel"></i>
+                    <h4>Upload Excel Unit</h4>
+                    <span>Impor massal No Lambung</span>
+                </div>
+                <div class="choice-card" onclick="openPengawasModal()">
+                    <i class="fa-solid fa-user-shield"></i>
+                    <h4>Pengawas RIC</h4>
+                    <span>Nama, Site & Layer 1 - 4</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= POP UP 2: FORM WIZARD DATA UNIT ================= -->
+    <div class="modal-overlay" id="modalUnit">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="modalUnitTitle">Pendaftaran Data Unit</h3>
+                <button class="modal-close" onclick="closeModal('modalUnit')"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <!-- Step Indicator -->
+            <div class="step-indicator">
+                <div class="step-dot active" id="uDot1"><div class="step-circle">1</div>Jenis</div>
+                <div class="step-dot" id="uDot2"><div class="step-circle">2</div>Lambung</div>
+                <div class="step-dot" id="uDot3"><div class="step-circle">3</div>Site</div>
+                <div class="step-dot" id="uDot4"><div class="step-circle">4</div>Vendor</div>
+            </div>
+
+            <form id="formUnit" onsubmit="saveUnitData(event)">
+                <input type="hidden" id="unitEditId">
+
+                <!-- Step 1: Jenis Unit -->
+                <div class="wizard-step active" id="uStep1">
+                    <div class="form-group">
+                        <label>1. Pilih Jenis Unit</label>
+                        <select id="unitJenis" class="form-control" onchange="toggleOtherUnit()">
+                            <option value="BUS">BUS</option>
+                            <option value="LV">LV</option>
+                            <option value="ELF">ELF</option>
+                            <option value="MAINHAUL">MAINHAUL</option>
+                            <option value="DUMP TRUCK">DUMP TRUCK</option>
+                            <option value="FUEL TRUCK">FUEL TRUCK</option>
+                            <option value="WATER TRUCK">WATER TRUCK</option>
+                            <option value="EXCAVATOR">EXCAVATOR</option>
+                            <option value="WHEEL LOADER">WHEEL LOADER</option>
+                            <option value="DOZER">DOZER</option>
+                            <option value="BOMAG">BOMAG</option>
+                            <option value="GRADER">GRADER</option>
+                            <option value="LAINNYA">DLL (Ketik Manual)</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="unitJenisLainWrap" style="display:none;">
+                        <label>Tulis Jenis Unit Lainnya</label>
+                        <input type="text" id="unitJenisLain" class="form-control" placeholder="Contoh: CRANE TRUCK / LOWBOY">
+                    </div>
+                    <div class="wizard-footer">
+                        <span></span>
+                        <button type="button" class="btn-grad" onclick="goUnitStep(2)">Lanjut <i class="fa-solid fa-arrow-right"></i></button>
+                    </div>
+                </div>
+
+                <!-- Step 2: No Lambung -->
+                <div class="wizard-step" id="uStep2">
+                    <div class="form-group">
+                        <label>2. Nomor Lambung Unit</label>
+                        <input type="text" id="unitLambung" class="form-control" placeholder="Contoh: MIJ-BUS-01" style="text-transform: uppercase;">
+                    </div>
+                    <div class="wizard-footer">
+                        <button type="button" class="btn-outline" onclick="goUnitStep(1)"><i class="fa-solid fa-arrow-left"></i> Kembali</button>
+                        <button type="button" class="btn-grad" onclick="validateUnitStep2()">Lanjut <i class="fa-solid fa-arrow-right"></i></button>
+                    </div>
+                </div>
+
+                <!-- Step 3: Site -->
+                <div class="wizard-step" id="uStep3">
+                    <div class="form-group">
+                        <label>3. Lokasi Site Operasional</label>
+                        <select id="unitSite" class="form-control">
+                            <option value="BMO 1">BMO 1</option>
+                            <option value="BMO 2">BMO 2</option>
+                            <option value="BMO 3">BMO 3</option>
+                            <option value="LMO">LMO</option>
+                            <option value="GMO">GMO</option>
+                            <option value="SMO">SMO</option>
+                            <option value="HO">HO</option>
+                        </select>
+                    </div>
+                    <div class="wizard-footer">
+                        <button type="button" class="btn-outline" onclick="goUnitStep(2)"><i class="fa-solid fa-arrow-left"></i> Kembali</button>
+                        <button type="button" class="btn-grad" onclick="goUnitStep(4)">Lanjut <i class="fa-solid fa-arrow-right"></i></button>
+                    </div>
+                </div>
+
+                <!-- Step 4: Vendor -->
+                <div class="wizard-step" id="uStep4">
+                    <div class="form-group">
+                        <label>4. Vendor Perangkat Monitoring</label>
+                        <select id="unitVendor" class="form-control">
+                            <option value="CARTRACK">CARTRACK</option>
+                            <option value="SOLO SYSTEM">SOLO SYSTEM</option>
+                        </select>
+                    </div>
+                    <div class="wizard-footer">
+                        <button type="button" class="btn-outline" onclick="goUnitStep(3)"><i class="fa-solid fa-arrow-left"></i> Kembali</button>
+                        <button type="submit" class="btn-grad"><i class="fa-solid fa-check"></i> Submit Data Unit</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= POP UP 3: FORM WIZARD DATA PENGAWAS RIC ================= -->
+    <div class="modal-overlay" id="modalPengawas">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="modalPengawasTitle">Pendaftaran Pengawas RIC</h3>
+                <button class="modal-close" onclick="closeModal('modalPengawas')"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <!-- Step Indicator -->
+            <div class="step-indicator">
+                <div class="step-dot active" id="pDot1"><div class="step-circle">1</div>Nama</div>
+                <div class="step-dot" id="pDot2"><div class="step-circle">2</div>Site</div>
+                <div class="step-dot" id="pDot3"><div class="step-circle">3</div>Jabatan</div>
+            </div>
+
+            <form id="formPengawas" onsubmit="savePengawasData(event)">
+                <input type="hidden" id="pengawasEditId">
+
+                <!-- Step 1: Nama -->
+                <div class="wizard-step active" id="pStep1">
+                    <div class="form-group">
+                        <label>1. Nama Lengkap Pengawas RIC</label>
+                        <input type="text" id="pengawasNama" class="form-control" placeholder="Masukkan nama lengkap pengawas" style="text-transform: uppercase;">
+                    </div>
+                    <div class="wizard-footer">
+                        <span></span>
+                        <button type="button" class="btn-grad" onclick="validatePengawasStep1()">Lanjut <i class="fa-solid fa-arrow-right"></i></button>
+                    </div>
+                </div>
+
+                <!-- Step 2: Site -->
+                <div class="wizard-step" id="pStep2">
+                    <div class="form-group">
+                        <label>2. Penempatan Site</label>
+                        <select id="pengawasSite" class="form-control">
+                            <option value="BMO 1">BMO 1</option>
+                            <option value="BMO 2">BMO 2</option>
+                            <option value="BMO 3">BMO 3</option>
+                            <option value="LMO">LMO</option>
+                            <option value="GMO">GMO</option>
+                            <option value="SMO">SMO</option>
+                            <option value="HO">HO</option>
+                        </select>
+                    </div>
+                    <div class="wizard-footer">
+                        <button type="button" class="btn-outline" onclick="goPengawasStep(1)"><i class="fa-solid fa-arrow-left"></i> Kembali</button>
+                        <button type="button" class="btn-grad" onclick="goPengawasStep(3)">Lanjut <i class="fa-solid fa-arrow-right"></i></button>
+                    </div>
+                </div>
+
+                <!-- Step 3: Jabatan (Layer 1, 2, 3, 4) -->
+                <div class="wizard-step" id="pStep3">
+                    <div class="form-group">
+                        <label>3. Jabatan (Layer Pengawasan)</label>
+                        <select id="pengawasJabatan" class="form-control">
+                            <option value="LAYER 1">LAYER 1</option>
+                            <option value="LAYER 2">LAYER 2</option>
+                            <option value="LAYER 3">LAYER 3</option>
+                            <option value="LAYER 4">LAYER 4</option>
+                        </select>
+                    </div>
+                    <div class="wizard-footer">
+                        <button type="button" class="btn-outline" onclick="goPengawasStep(2)"><i class="fa-solid fa-arrow-left"></i> Kembali</button>
+                        <button type="submit" class="btn-grad"><i class="fa-solid fa-check"></i> Submit Pengawas</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= POP UP BARU: UPLOAD EXCEL DATA UNIT ================= -->
+    <div class="modal-overlay" id="modalUploadExcel">
+        <div class="modal-card wide">
+            <div class="modal-header">
+                <h3>Upload Excel Data Unit</h3>
+                <button class="modal-close" onclick="closeModal('modalUploadExcel')"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <!-- 1. Unduh Template -->
+            <div class="upload-template-box">
+                <div>
+                    <h4><i class="fa-solid fa-file-excel"></i> 1. Download Template Excel</h4>
+                    <p>Kolom wajib: JENIS UNIT, NO LAMBUNG, SITE, VENDOR</p>
+                </div>
+                <button type="button" class="btn-outline" onclick="downloadUnitTemplate()">
+                    <i class="fa-solid fa-download"></i> Download Template
+                </button>
+            </div>
+
+            <!-- 2. Area Upload File Excel -->
+            <div class="drop-zone" id="excelDropZone" onclick="document.getElementById('excelFileInput').click()">
+                <i class="fa-solid fa-cloud-arrow-up"></i>
+                <p id="excelFileLabel">Klik atau seret file Excel ke sini</p>
+                <span>Mendukung format .xlsx, .xls, dan .csv</span>
+                <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv" style="display:none;" onchange="handleUnitExcelFile(event)">
+            </div>
+
+            <!-- 3. Pratinjau Hasil Pembacaan -->
+            <div class="preview-box" id="excelPreviewBox">
+                <div class="preview-summary">
+                    <span id="excelPreviewCount">0 unit siap diimpor</span>
+                    <span id="excelPreviewSkip" style="color:#b45309;"></span>
+                </div>
+                <div class="preview-table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Jenis Unit</th>
+                                <th>No Lambung</th>
+                                <th>Site</th>
+                                <th>Vendor</th>
+                            </tr>
+                        </thead>
+                        <tbody id="excelPreviewBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="wizard-footer">
+                <button type="button" class="btn-outline" onclick="closeModal('modalUploadExcel')">Batal</button>
+                <button type="button" class="btn-grad" id="btnConfirmImportExcel" disabled onclick="confirmImportExcelUnits()">
+                    <i class="fa-solid fa-file-import"></i> Simpan Data Excel
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= POP UP 4: DOWNLOAD EXCEL / PDF ================= -->
+    <div class="modal-overlay" id="modalExport">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Download Master Data</h3>
+                <button class="modal-close" onclick="closeModal('modalExport')"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="form-group">
+                <label>Pilih Kategori Data yang Diunduh</label>
+                <select id="exportDataset" class="form-control">
+                    <option value="unit">Data Unit Terdaftar</option>
+                    <option value="pengawas">Data Pengawas RIC</option>
+                    <option value="all">Semua Data (Unit & Pengawas)</option>
+                </select>
+            </div>
+            <div class="choice-grid" style="margin-top: 16px;">
+                <div class="choice-card" onclick="exportToExcel()">
+                    <i class="fa-solid fa-file-excel"></i>
+                    <h4>File Excel (.xlsx)</h4>
+                    <span>Format spreadsheet siap olah</span>
+                </div>
+                <div class="choice-card" onclick="exportToPDF()">
+                    <i class="fa-solid fa-file-pdf"></i>
+                    <h4>File PDF (.pdf)</h4>
+                    <span>Laporan dokumen siap cetak</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= POP UP 5: AKTIVITAS & KONFIRMASI HAPUS ================= -->
+    <div class="modal-overlay" id="modalActivityPopup">
+        <div class="modal-card notif-card">
+            <div class="notif-icon" id="notifIconBox">
+                <i class="fa-solid fa-circle-check" id="notifIconSymbol"></i>
+            </div>
+            <h4 id="notifTitle">Berhasil</h4>
+            <p id="notifMessage">Data berhasil diproses.</p>
+            <div class="notif-actions" id="notifActions">
+                <button class="btn-grad" onclick="closeModal('modalActivityPopup')">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Konfigurasi Endpoint Cloud (Google Apps Script Web App URL)
+        const CLOUD_API_URL = "https://script.google.com/macros/s/AKfycbzd_3lDShdGs4rdK3NbW47ptnryGY3UF0PU_qOQiz-xmTmg0OVpjQpf6_iGA2d0c4L6/exec";
+        const CLOUD_TIMEOUT_MS = 12000;
+        const CLOUD_MASTER_KEY = "ric_master_data_v1";
+        const DB_NAME = "RIC_PT_MIJ_PERMANENT_DB";
+        const DB_VERSION = 1;
+        const STORE_NAME = "master_store";
+        const RECORD_KEY = "ric_master_singleton";
+
+        // State Awal Full Kosong (Tanpa Dummy Data)
+        let masterStore = {
+            units: [],
+            pengawas: []
+        };
+
+        let pendingExcelUnits = [];
+        let activeTab = "unit";
+        let dbInstance = null;
+
+        function isCloudReady() {
+            return typeof CLOUD_API_URL === "string" && CLOUD_API_URL.trim().length > 0;
+        }
+
+        function mergeById(primaryArr = [], secondaryArr = [], fallbackKeyFn = null) {
+            const seen = new Set();
+            const out = [];
+            [...(Array.isArray(primaryArr) ? primaryArr : []), ...(Array.isArray(secondaryArr) ? secondaryArr : [])].forEach((item) => {
+                if (!item || typeof item !== "object") return;
+                const key = item.id || (fallbackKeyFn ? fallbackKeyFn(item) : JSON.stringify(item));
+                if (!seen.has(key)) {
+                    seen.add(key);
+                    out.push(item);
+                }
+            });
+            return out;
+        }
+
+        // ================= PENYIMPANAN PERMANEN (IndexedDB + Cloud Sync) =================
+        function openPermanentDB() {
+            return new Promise((resolve, reject) => {
+                if (dbInstance) return resolve(dbInstance);
+                const request = indexedDB.open(DB_NAME, DB_VERSION);
+                request.onupgradeneeded = (e) => {
+                    const db = e.target.result;
+                    if (!db.objectStoreNames.contains(STORE_NAME)) {
+                        db.createObjectStore(STORE_NAME);
+                    }
+                };
+                request.onsuccess = (e) => {
+                    dbInstance = e.target.result;
+                    resolve(dbInstance);
+                };
+                request.onerror = (e) => reject(e.target.error);
+            });
+        }
+
+        async function loadPermanentData() {
+            try {
+                const db = await openPermanentDB();
+                return await new Promise((resolve) => {
+                    const tx = db.transaction(STORE_NAME, "readonly");
+                    const store = tx.objectStore(STORE_NAME);
+                    const req = store.get(RECORD_KEY);
+                    req.onsuccess = () => {
+                        if (req.result && Array.isArray(req.result.units) && Array.isArray(req.result.pengawas)) {
+                            masterStore = {
+                                units: req.result.units,
+                                pengawas: req.result.pengawas
+                            };
+                        } else {
+                            masterStore = { units: [], pengawas: [] };
+                        }
+                        resolve(masterStore);
+                    };
+                    req.onerror = () => resolve(masterStore);
+                });
+            } catch (err) {
+                return masterStore;
+            }
+        }
+
+        async function persistPermanentData() {
+            try {
+                const db = await openPermanentDB();
+                await new Promise((resolve, reject) => {
+                    const tx = db.transaction(STORE_NAME, "readwrite");
+                    const store = tx.objectStore(STORE_NAME);
+                    const req = store.put(masterStore, RECORD_KEY);
+                    req.onsuccess = () => resolve();
+                    req.onerror = () => reject(req.error);
+                });
+            } catch (err) {
+                console.error(err);
+            }
+            broadcastMasterData();
+        }
+
+        // Bagikan referensi masterStore ke window induk (index.html) agar seluruh halaman lain terhubung
+        function broadcastMasterData() {
+            try {
+                if (window.parent && window.parent !== window) {
+                    window.parent.RIC_MASTER_DATA = masterStore;
+                    window.parent.dispatchEvent(new CustomEvent('ricMasterUpdated', { detail: masterStore }));
+                }
+                window.RIC_MASTER_DATA = masterStore;
+            } catch (e) {
+                window.RIC_MASTER_DATA = masterStore;
+            }
+        }
+
+        // Kontrol Modal Umum
+        function openModal(id) {
+            document.getElementById(id).classList.add('active');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+        }
+
+        // Pop-up Aktivitas
+        function showActivityPopup(title, message, isDanger = false, onConfirm = null) {
+            const iconBox = document.getElementById('notifIconBox');
+            const iconSym = document.getElementById('notifIconSymbol');
+            const actionsBox = document.getElementById('notifActions');
+
+            document.getElementById('notifTitle').textContent = title;
+            document.getElementById('notifMessage').textContent = message;
+
+            if (isDanger) {
+                iconBox.classList.add('danger');
+                iconSym.className = "fa-solid fa-triangle-exclamation";
+            } else {
+                iconBox.classList.remove('danger');
+                iconSym.className = "fa-solid fa-circle-check";
+            }
+
+            if (onConfirm) {
+                actionsBox.innerHTML = `
+                    <button class="btn-outline" onclick="closeModal('modalActivityPopup')">Batal</button>
+                    <button class="btn-danger" id="btnConfirmAction">Ya, Hapus Data</button>
+                `;
+                document.getElementById('btnConfirmAction').onclick = () => {
+                    closeModal('modalActivityPopup');
+                    onConfirm();
+                };
+            } else {
+                actionsBox.innerHTML = `<button class="btn-grad" onclick="closeModal('modalActivityPopup')">OK</button>`;
+            }
+
+            openModal('modalActivityPopup');
+        }
+
+        // Switch Tab Unit vs Pengawas
+        function switchTab(tab) {
+            activeTab = tab;
+            document.getElementById('tabBtnUnit').classList.toggle('active', tab === 'unit');
+            document.getElementById('tabBtnPengawas').classList.toggle('active', tab === 'pengawas');
+            document.getElementById('viewUnit').classList.toggle('active', tab === 'unit');
+            document.getElementById('viewPengawas').classList.toggle('active', tab === 'pengawas');
+            renderTables();
+        }
+
+        // Render KPI & Tabel
+        function renderTables() {
+            const keyword = document.getElementById('searchInput').value.trim().toUpperCase();
+            const siteFilter = document.getElementById('filterSite').value;
+
+            // Update KPI
+            document.getElementById('statTotalUnit').textContent = masterStore.units.length;
+            document.getElementById('statCartrack').textContent = masterStore.units.filter(u => u.vendor === 'CARTRACK').length;
+            document.getElementById('statSolo').textContent = masterStore.units.filter(u => u.vendor === 'SOLO SYSTEM').length;
+            document.getElementById('statTotalPengawas').textContent = masterStore.pengawas.length;
+
+            // Render Tabel Unit
+            const filteredUnits = masterStore.units.filter(u => {
+                const matchSite = !siteFilter || u.site === siteFilter;
+                const matchKey = !keyword || u.jenis.includes(keyword) || u.lambung.includes(keyword) || u.site.includes(keyword) || u.vendor.includes(keyword);
+                return matchSite && matchKey;
+            });
+
+            const tbodyUnit = document.getElementById('tbodyUnit');
+            if (filteredUnits.length === 0) {
+                tbodyUnit.innerHTML = `<tr><td colspan="7"><div class="empty-state"><i class="fa-solid fa-folder-open"></i><p>Belum ada data unit terdaftar. Klik tombol ADD DATA atau Upload Excel Unit untuk menambahkan.</p></div></td></tr>`;
+            } else {
+                tbodyUnit.innerHTML = filteredUnits.map((u, idx) => `
+                    <tr>
+                        <td>${idx + 1}</td>
+                        <td><span class="badge badge-slate">${u.jenis}</span></td>
+                        <td><strong>${u.lambung}</strong></td>
+                        <td><span class="badge badge-green">${u.site}</span></td>
+                        <td><span class="badge badge-emerald">${u.vendor}</span></td>
+                        <td style="color:#64748b; font-size:12px;">${u.updatedAt}</td>
+                        <td>
+                            <div class="action-btns">
+                                <button class="btn-icon btn-edit" title="Ubah Data" onclick="editUnit('${u.id}')"><i class="fa-solid fa-pen"></i></button>
+                                <button class="btn-icon btn-delete" title="Hapus Data" onclick="confirmDeleteUnit('${u.id}')"><i class="fa-solid fa-trash"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+
+            // Render Tabel Pengawas
+            const filteredPengawas = masterStore.pengawas.filter(p => {
+                const matchSite = !siteFilter || p.site === siteFilter;
+                const matchKey = !keyword || p.nama.includes(keyword) || p.site.includes(keyword) || p.jabatan.includes(keyword);
+                return matchSite && matchKey;
+            });
+
+            const tbodyPengawas = document.getElementById('tbodyPengawas');
+            if (filteredPengawas.length === 0) {
+                tbodyPengawas.innerHTML = `<tr><td colspan="6"><div class="empty-state"><i class="fa-solid fa-users-slash"></i><p>Belum ada data pengawas RIC terdaftar. Klik tombol ADD DATA untuk menambahkan.</p></div></td></tr>`;
+            } else {
+                tbodyPengawas.innerHTML = filteredPengawas.map((p, idx) => `
+                    <tr>
+                        <td>${idx + 1}</td>
+                        <td><strong>${p.nama}</strong></td>
+                        <td><span class="badge badge-green">${p.site}</span></td>
+                        <td><span class="badge badge-emerald">${p.jabatan}</span></td>
+                        <td style="color:#64748b; font-size:12px;">${p.updatedAt}</td>
+                        <td>
+                            <div class="action-btns">
+                                <button class="btn-icon btn-edit" title="Ubah Data" onclick="editPengawas('${p.id}')"><i class="fa-solid fa-pen"></i></button>
+                                <button class="btn-icon btn-delete" title="Hapus Data" onclick="confirmDeletePengawas('${p.id}')"><i class="fa-solid fa-trash"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+
+            broadcastMasterData();
+        }
+
+        // ================= FLOW POP UP ADD =================
+        function openAddChoiceModal() {
+            openModal('modalAddChoice');
+        }
+
+        function openUploadExcelModalFromChoice() {
+            closeModal('modalAddChoice');
+            openUploadExcelModal();
+        }
+
+        // ================= FITUR UPLOAD EXCEL DATA UNIT =================
+        function openUploadExcelModal() {
+            pendingExcelUnits = [];
+            document.getElementById('excelFileInput').value = "";
+            document.getElementById('excelFileLabel').textContent = "Klik atau seret file Excel ke sini";
+            document.getElementById('excelPreviewBox').classList.remove('active');
+            document.getElementById('excelPreviewBody').innerHTML = "";
+            document.getElementById('excelPreviewCount').textContent = "0 unit siap diimpor";
+            document.getElementById('excelPreviewSkip').textContent = "";
+            document.getElementById('btnConfirmImportExcel').disabled = true;
+            openModal('modalUploadExcel');
+        }
+
+        function downloadUnitTemplate() {
+            const templateRows = [
+                {
+                    "JENIS UNIT": "BUS",
+                    "NO LAMBUNG": "MIJ-BUS-01",
+                    "SITE": "BMO 1",
+                    "VENDOR": "CARTRACK"
+                },
+                {
+                    "JENIS UNIT": "LV",
+                    "NO LAMBUNG": "MIJ-LV-02",
+                    "SITE": "LMO",
+                    "VENDOR": "SOLO SYSTEM"
+                }
+            ];
+            const ws = XLSX.utils.json_to_sheet(templateRows);
+            ws['!cols'] = [{ wch: 18 }, { wch: 18 }, { wch: 12 }, { wch: 16 }];
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Template Unit");
+            XLSX.writeFile(wb, "Template_Upload_Unit_RIC.xlsx");
+        }
+
+        function handleUnitExcelFile(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            processExcelFile(file);
+        }
+
+        function processExcelFile(file) {
+            document.getElementById('excelFileLabel').textContent = file.name;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const wb = XLSX.read(data, { type: 'array' });
+                    const firstSheet = wb.Sheets[wb.SheetNames[0]];
+                    const rows = XLSX.utils.sheet_to_json(firstSheet, { defval: "" });
+
+                    const existingSet = new Set(masterStore.units.map(u => u.lambung.trim().toUpperCase()));
+                    const validItems = [];
+                    const seenInFile = new Set();
+                    let skippedCount = 0;
+
+                    rows.forEach((raw) => {
+                        const normalized = {};
+                        Object.keys(raw).forEach(k => {
+                            normalized[k.trim().toUpperCase()] = String(raw[k] ?? "").trim();
+                        });
+
+                        const lambung = (
+                            normalized["NO LAMBUNG"] ||
+                            normalized["NO. LAMBUNG"] ||
+                            normalized["NOMOR LAMBUNG"] ||
+                            normalized["LAMBUNG"] ||
+                            ""
+                        ).toUpperCase();
+
+                        if (!lambung) return;
+
+                        if (existingSet.has(lambung) || seenInFile.has(lambung)) {
+                            skippedCount++;
+                            return;
+                        }
+                        seenInFile.add(lambung);
+
+                        const jenis = (normalized["JENIS UNIT"] || normalized["JENIS"] || "UNIT").toUpperCase();
+                        const site = (normalized["SITE"] || "BMO 1").toUpperCase();
+                        const vendorRaw = (normalized["VENDOR"] || "CARTRACK").toUpperCase();
+                        const vendor = vendorRaw.includes("SOLO") ? "SOLO SYSTEM" : "CARTRACK";
+
+                        validItems.push({ jenis, lambung, site, vendor });
+                    });
+
+                    pendingExcelUnits = validItems;
+
+                    const previewBox = document.getElementById('excelPreviewBox');
+                    const previewBody = document.getElementById('excelPreviewBody');
+                    const btnImport = document.getElementById('btnConfirmImportExcel');
+
+                    document.getElementById('excelPreviewCount').textContent = `${validItems.length} unit baru siap disimpan`;
+                    document.getElementById('excelPreviewSkip').textContent = skippedCount > 0 ? `${skippedCount} duplikat dilewati` : "";
+
+                    if (validItems.length === 0) {
+                        previewBody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#64748b; padding:18px;">Tidak ada data unit baru yang valid ditemukan. Pastikan kolom <strong>NO LAMBUNG</strong> terisi.</td></tr>`;
+                        btnImport.disabled = true;
+                    } else {
+                        previewBody.innerHTML = validItems.slice(0, 100).map(item => `
+                            <tr>
+                                <td><span class="badge badge-slate">${item.jenis}</span></td>
+                                <td><strong>${item.lambung}</strong></td>
+                                <td><span class="badge badge-green">${item.site}</span></td>
+                                <td><span class="badge badge-emerald">${item.vendor}</span></td>
+                            </tr>
+                        `).join('');
+                        btnImport.disabled = false;
+                    }
+
+                    previewBox.classList.add('active');
+                } catch (err) {
+                    console.error(err);
+                    showActivityPopup("Gagal Membaca File", "Pastikan file yang diunggah berformat Excel (.xlsx/.xls) atau CSV sesuai template.", true);
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        async function confirmImportExcelUnits() {
+            if (!pendingExcelUnits.length) return;
+
+            const updatedAt = getFormattedNow();
+            const nowTs = Date.now();
+            const newUnits = pendingExcelUnits.map((item, idx) => ({
+                id: `U-${nowTs}-${idx}`,
+                jenis: item.jenis,
+                lambung: item.lambung,
+                site: item.site,
+                vendor: item.vendor,
+                updatedAt
+            }));
+
+            masterStore.units = [...newUnits, ...masterStore.units];
+            await persistPermanentData();
+            closeModal('modalUploadExcel');
+            switchTab('unit');
+
+            await syncCloudPayload({ action: "import_units", module: "master", items: newUnits, store: masterStore });
+            showActivityPopup("Impor Excel Berhasil", `Sebanyak ${newUnits.length} unit baru berhasil didaftarkan secara permanen ke Master Data.`);
+            pendingExcelUnits = [];
+        }
+
+        // Drag & Drop support pada zona upload Excel
+        const dropZone = document.getElementById('excelDropZone');
+        ['dragenter', 'dragover'].forEach(evtName => {
+            dropZone.addEventListener(evtName, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                dropZone.classList.add('dragover');
+            });
+        });
+        ['dragleave', 'drop'].forEach(evtName => {
+            dropZone.addEventListener(evtName, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                dropZone.classList.remove('dragover');
+            });
+        });
+        dropZone.addEventListener('drop', (e) => {
+            const files = e.dataTransfer.files;
+            if (files && files.length > 0) {
+                processExcelFile(files[0]);
+            }
+        });
+
+        // --- WIZARD UNIT ---
+        function openUnitModal(editObj = null) {
+            closeModal('modalAddChoice');
+            document.getElementById('formUnit').reset();
+            document.getElementById('unitJenisLainWrap').style.display = 'none';
+
+            if (editObj) {
+                document.getElementById('modalUnitTitle').textContent = "Ubah Data Unit";
+                document.getElementById('unitEditId').value = editObj.id;
+                const standardOptions = Array.from(document.getElementById('unitJenis').options).map(o => o.value);
+                if (standardOptions.includes(editObj.jenis)) {
+                    document.getElementById('unitJenis').value = editObj.jenis;
+                } else {
+                    document.getElementById('unitJenis').value = "LAINNYA";
+                    document.getElementById('unitJenisLainWrap').style.display = 'block';
+                    document.getElementById('unitJenisLain').value = editObj.jenis;
+                }
+                document.getElementById('unitLambung').value = editObj.lambung;
+                document.getElementById('unitSite').value = editObj.site;
+                document.getElementById('unitVendor').value = editObj.vendor;
+            } else {
+                document.getElementById('modalUnitTitle').textContent = "Pendaftaran Data Unit";
+                document.getElementById('unitEditId').value = "";
+            }
+
+            goUnitStep(1);
+            openModal('modalUnit');
+        }
+
+        function toggleOtherUnit() {
+            const val = document.getElementById('unitJenis').value;
+            document.getElementById('unitJenisLainWrap').style.display = val === 'LAINNYA' ? 'block' : 'none';
+        }
+
+        function goUnitStep(step) {
+            for (let i = 1; i <= 4; i++) {
+                document.getElementById(`uStep${i}`).classList.toggle('active', i === step);
+                const dot = document.getElementById(`uDot${i}`);
+                dot.classList.toggle('active', i === step);
+                dot.classList.toggle('done', i < step);
+            }
+        }
+
+        function validateUnitStep2() {
+            const lambung = document.getElementById('unitLambung').value.trim();
+            if (!lambung) {
+                showActivityPopup("Input Belum Lengkap", "Silakan isi Nomor Lambung Unit terlebih dahulu.", true);
+                return;
+            }
+            goUnitStep(3);
+        }
+
+        function getFormattedNow() {
+            const now = new Date();
+            const pad = n => String(n).padStart(2, '0');
+            return `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+        }
+
+        async function saveUnitData(event) {
+            event.preventDefault();
+            const editId = document.getElementById('unitEditId').value;
+            let jenis = document.getElementById('unitJenis').value;
+            if (jenis === 'LAINNYA') {
+                jenis = document.getElementById('unitJenisLain').value.trim().toUpperCase() || "UNIT LAINNYA";
+            }
+            const lambung = document.getElementById('unitLambung').value.trim().toUpperCase();
+            const site = document.getElementById('unitSite').value;
+            const vendor = document.getElementById('unitVendor').value;
+            const updatedAt = getFormattedNow();
+
+            if (!lambung) {
+                goUnitStep(2);
+                return;
+            }
+
+            if (editId) {
+                const idx = masterStore.units.findIndex(u => u.id === editId);
+                if (idx !== -1) {
+                    masterStore.units[idx] = { id: editId, jenis, lambung, site, vendor, updatedAt };
+                }
+                await persistPermanentData();
+                closeModal('modalUnit');
+                switchTab('unit');
+                await syncCloudPayload({ action: "update_unit", module: "master", data: masterStore.units[idx], store: masterStore });
+                showActivityPopup("Data Unit Diperbarui", `Unit ${lambung} (${jenis} - ${site}) telah disimpan permanen dan siap digunakan di seluruh sistem.`);
+            } else {
+                const newItem = {
+                    id: "U-" + Date.now(),
+                    jenis,
+                    lambung,
+                    site,
+                    vendor,
+                    updatedAt
+                };
+                masterStore.units.unshift(newItem);
+                await persistPermanentData();
+                closeModal('modalUnit');
+                switchTab('unit');
+                await syncCloudPayload({ action: "add_unit", module: "master", data: newItem, store: masterStore });
+                showActivityPopup("Unit Berhasil Didaftarkan", `Unit ${lambung} (${jenis} - ${vendor}) telah tersimpan permanen di Master Data.`);
+            }
+        }
+
+        function editUnit(id) {
+            const item = masterStore.units.find(u => u.id === id);
+            if (item) openUnitModal(item);
+        }
+
+        function confirmDeleteUnit(id) {
+            const item = masterStore.units.find(u => u.id === id);
+            if (!item) return;
+            showActivityPopup(
+                "Hapus Data Unit?",
+                `Apakah Anda yakin ingin menghapus unit ${item.lambung} (${item.jenis}) secara permanen?`,
+                true,
+                async () => {
+                    masterStore.units = masterStore.units.filter(u => u.id !== id);
+                    await persistPermanentData();
+                    renderTables();
+                    await syncCloudPayload({ action: "delete_unit", module: "master", id, store: masterStore });
+                    showActivityPopup("Data Terhapus", `Unit ${item.lambung} telah dihapus dari sistem.`);
+                }
+            );
+        }
+
+        // --- WIZARD PENGAWAS RIC ---
+        function openPengawasModal(editObj = null) {
+            closeModal('modalAddChoice');
+            document.getElementById('formPengawas').reset();
+
+            if (editObj) {
+                document.getElementById('modalPengawasTitle').textContent = "Ubah Data Pengawas RIC";
+                document.getElementById('pengawasEditId').value = editObj.id;
+                document.getElementById('pengawasNama').value = editObj.nama;
+                document.getElementById('pengawasSite').value = editObj.site;
+                document.getElementById('pengawasJabatan').value = editObj.jabatan;
+            } else {
+                document.getElementById('modalPengawasTitle').textContent = "Pendaftaran Pengawas RIC";
+                document.getElementById('pengawasEditId').value = "";
+            }
+
+            goPengawasStep(1);
+            openModal('modalPengawas');
+        }
+
+        function goPengawasStep(step) {
+            for (let i = 1; i <= 3; i++) {
+                document.getElementById(`pStep${i}`).classList.toggle('active', i === step);
+                const dot = document.getElementById(`pDot${i}`);
+                dot.classList.toggle('active', i === step);
+                dot.classList.toggle('done', i < step);
+            }
+        }
+
+        function validatePengawasStep1() {
+            const nama = document.getElementById('pengawasNama').value.trim();
+            if (!nama) {
+                showActivityPopup("Input Belum Lengkap", "Silakan masukkan Nama Pengawas terlebih dahulu.", true);
+                return;
+            }
+            goPengawasStep(2);
+        }
+
+        async function savePengawasData(event) {
+            event.preventDefault();
+            const editId = document.getElementById('pengawasEditId').value;
+            const nama = document.getElementById('pengawasNama').value.trim().toUpperCase();
+            const site = document.getElementById('pengawasSite').value;
+            const jabatan = document.getElementById('pengawasJabatan').value;
+            const updatedAt = getFormattedNow();
+
+            if (!nama) {
+                goPengawasStep(1);
+                return;
+            }
+
+            if (editId) {
+                const idx = masterStore.pengawas.findIndex(p => p.id === editId);
+                if (idx !== -1) {
+                    masterStore.pengawas[idx] = { id: editId, nama, site, jabatan, updatedAt };
+                }
+                await persistPermanentData();
+                closeModal('modalPengawas');
+                switchTab('pengawas');
+                await syncCloudPayload({ action: "update_pengawas", module: "master", data: masterStore.pengawas[idx], store: masterStore });
+                showActivityPopup("Data Pengawas Diperbarui", `Data ${nama} (${jabatan} - ${site}) telah disimpan permanen.`);
+            } else {
+                const newItem = {
+                    id: "P-" + Date.now(),
+                    nama,
+                    site,
+                    jabatan,
+                    updatedAt
+                };
+                masterStore.pengawas.unshift(newItem);
+                await persistPermanentData();
+                closeModal('modalPengawas');
+                switchTab('pengawas');
+                await syncCloudPayload({ action: "add_pengawas", module: "master", data: newItem, store: masterStore });
+                showActivityPopup("Pengawas Berhasil Didaftarkan", `${nama} (${jabatan} - ${site}) telah tersimpan permanen di Master Data.`);
+            }
+        }
+
+        function editPengawas(id) {
+            const item = masterStore.pengawas.find(p => p.id === id);
+            if (item) openPengawasModal(item);
+        }
+
+        function confirmDeletePengawas(id) {
+            const item = masterStore.pengawas.find(p => p.id === id);
+            if (!item) return;
+            showActivityPopup(
+                "Hapus Data Pengawas?",
+                `Apakah Anda yakin ingin menghapus ${item.nama} (${item.jabatan}) secara permanen?`,
+                true,
+                async () => {
+                    masterStore.pengawas = masterStore.pengawas.filter(p => p.id !== id);
+                    await persistPermanentData();
+                    renderTables();
+                    await syncCloudPayload({ action: "delete_pengawas", module: "master", id, store: masterStore });
+                    showActivityPopup("Data Terhapus", `Pengawas ${item.nama} telah dihapus dari sistem.`);
+                }
+            );
+        }
+
+        // ================= SINKRONISASI CLOUD =================
+        function postToParentBridge(msgObj) {
+            try {
+                if (window.parent && window.parent !== window) {
+                    window.parent.postMessage(msgObj, "*");
+                    return true;
+                }
+            } catch (e) {}
+            return false;
+        }
+
+        async function syncCloudPayload(payload) {
+            if (!isCloudReady()) return;
+            const enriched = {
+                ...payload,
+                timestamp: new Date().toISOString()
+            };
+
+            postToParentBridge({ type: "RIC_CLOUD_POST", payload: enriched });
+
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), CLOUD_TIMEOUT_MS);
+            try {
+                await fetch(CLOUD_API_URL.trim(), {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify(enriched),
+                    signal: controller.signal
+                });
+                clearTimeout(timer);
+
+                if (payload && payload.store) {
+                    const c2 = new AbortController();
+                    const t2 = setTimeout(() => c2.abort(), CLOUD_TIMEOUT_MS);
+                    await fetch(CLOUD_API_URL.trim(), {
+                        method: "POST",
+                        mode: "no-cors",
+                        headers: { "Content-Type": "text/plain;charset=utf-8" },
+                        body: JSON.stringify({
+                            action: "setStore",
+                            key: CLOUD_MASTER_KEY,
+                            value: payload.store,
+                            timestamp: new Date().toISOString()
+                        }),
+                        signal: c2.signal
+                    }).catch(() => {});
+                    clearTimeout(t2);
+                }
+            } catch (e) {
+                clearTimeout(timer);
+                console.error(e);
+            }
+        }
+
+        // ================= DOWNLOAD EXCEL & PDF =================
+        function openExportModal() {
+            document.getElementById('exportDataset').value = activeTab;
+            openModal('modalExport');
+        }
+
+        function exportToExcel() {
+            const choice = document.getElementById('exportDataset').value;
+            const wb = XLSX.utils.book_new();
+
+            if (choice === 'unit' || choice === 'all') {
+                const unitRows = masterStore.units.map((u, i) => ({
+                    "No": i + 1,
+                    "Jenis Unit": u.jenis,
+                    "No Lambung": u.lambung,
+                    "Site": u.site,
+                    "Vendor": u.vendor,
+                    "Waktu Input": u.updatedAt
+                }));
+                const wsUnit = XLSX.utils.json_to_sheet(unitRows);
+                XLSX.utils.book_append_sheet(wb, wsUnit, "Data Unit");
+            }
+
+            if (choice === 'pengawas' || choice === 'all') {
+                const pengawasRows = masterStore.pengawas.map((p, i) => ({
+                    "No": i + 1,
+                    "Nama Pengawas": p.nama,
+                    "Site": p.site,
+                    "Jabatan (Layer)": p.jabatan,
+                    "Waktu Input": p.updatedAt
+                }));
+                const wsPengawas = XLSX.utils.json_to_sheet(pengawasRows);
+                XLSX.utils.book_append_sheet(wb, wsPengawas, "Data Pengawas RIC");
+            }
+
+            XLSX.writeFile(wb, `Master_Data_RIC_PT_MIJ.xlsx`);
+            closeModal('modalExport');
+            showActivityPopup("Download Excel Berhasil", "File Master_Data_RIC_PT_MIJ.xlsx berhasil diunduh ke perangkat Anda.");
+        }
+
+        function exportToPDF() {
+            const choice = document.getElementById('exportDataset').value;
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+
+            doc.setFontSize(14);
+            doc.setTextColor(6, 95, 70);
+            doc.text("RISK INTERVENTION CENTRE - PT MAJAU INTI JAYA", 14, 16);
+            doc.setFontSize(10);
+            doc.setTextColor(100, 116, 139);
+            doc.text(`Laporan Master Data | Dicetak: ${getFormattedNow()}`, 14, 22);
+
+            let currentY = 28;
+
+            if (choice === 'unit' || choice === 'all') {
+                doc.setFontSize(11);
+                doc.setTextColor(15, 23, 42);
+                doc.text("1. DAFTAR DATA UNIT OPERASIONAL", 14, currentY);
+                doc.autoTable({
+                    startY: currentY + 4,
+                    head: [['No', 'Jenis Unit', 'No Lambung', 'Site', 'Vendor', 'Waktu Input']],
+                    body: masterStore.units.map((u, i) => [i + 1, u.jenis, u.lambung, u.site, u.vendor, u.updatedAt]),
+                    headStyles: { fillColor: [6, 95, 70] },
+                    styles: { fontSize: 9 }
+                });
+                currentY = doc.lastAutoTable.finalY + 12;
+            }
+
+            if (choice === 'pengawas' || choice === 'all') {
+                doc.setFontSize(11);
+                doc.setTextColor(15, 23, 42);
+                doc.text(choice === 'all' ? "2. DAFTAR PENGAWAS RIC" : "1. DAFTAR PENGAWAS RIC", 14, currentY);
+                doc.autoTable({
+                    startY: currentY + 4,
+                    head: [['No', 'Nama Pengawas', 'Site', 'Jabatan (Layer)', 'Waktu Input']],
+                    body: masterStore.pengawas.map((p, i) => [i + 1, p.nama, p.site, p.jabatan, p.updatedAt]),
+                    headStyles: { fillColor: [6, 95, 70] },
+                    styles: { fontSize: 9 }
+                });
+            }
+
+            doc.save("Master_Data_RIC_PT_MIJ.pdf");
+            closeModal('modalExport');
+            showActivityPopup("Download PDF Berhasil", "File Master_Data_RIC_PT_MIJ.pdf berhasil diunduh ke perangkat Anda.");
+        }
+
+        // Inisialisasi: Muat data permanen terlebih dahulu lalu render
+        (async function initMaster() {
+            await loadPermanentData();
+            renderTables();
+            if (isCloudReady()) {
+                await syncFromCloud(false);
+            }
+        })();
+
+        // Tangkap refresh / reload di dalam iframe atau browser agar data tersimpan lebih dulu
+        window.addEventListener("beforeunload", () => {
+            try {
+                if (dbInstance) {
+                    const tx = dbInstance.transaction(STORE_NAME, "readwrite");
+                    tx.objectStore(STORE_NAME).put(masterStore, RECORD_KEY);
+                }
+            } catch (e) {}
+        });
+
+        async function syncFromCloud(showPopup = false) {
+            await loadPermanentData();
+            if (isCloudReady()) {
+                const controller = new AbortController();
+                const timer = setTimeout(() => controller.abort(), CLOUD_TIMEOUT_MS);
+                try {
+                    const res = await fetch(`${CLOUD_API_URL.trim()}?action=getMaster&_t=${Date.now()}`, {
+                        method: "GET",
+                        cache: "no-store",
+                        signal: controller.signal
+                    });
+                    clearTimeout(timer);
+                    const json = await res.json().catch(() => null);
+                    let cloudStore = null;
+
+                    if (json && Array.isArray(json.units) && Array.isArray(json.pengawas)) {
+                        cloudStore = json;
+                    } else if (json && json.value && Array.isArray(json.value.units) && Array.isArray(json.value.pengawas)) {
+                        cloudStore = json.value;
+                    }
+
+                    if (cloudStore) {
+                        masterStore = {
+                            units: mergeById(cloudStore.units, masterStore.units, (u) => `${u.lambung || ""}|${u.site || ""}`),
+                            pengawas: mergeById(cloudStore.pengawas, masterStore.pengawas, (p) => `${p.nama || ""}|${p.site || ""}|${p.jabatan || ""}`)
+                        };
+                        await persistPermanentData();
+                    }
+                } catch (e) {
+                    clearTimeout(timer);
+                    console.error(e);
+                }
+            }
+            renderTables();
+            if (showPopup) {
+                showActivityPopup("Sinkronisasi Selesai", "Seluruh data Unit dan Pengawas RIC telah diperbarui.");
+            }
+        }
+    </script>
+</body>
+</html>
