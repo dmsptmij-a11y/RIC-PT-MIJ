@@ -1215,21 +1215,7 @@
             return typeof CLOUD_API_URL === "string" && CLOUD_API_URL.trim().length > 0;
         }
 
-        function mergeById(primaryArr = [], secondaryArr = [], fallbackKeyFn = null) {
-            const seen = new Set();
-            const out = [];
-            [...(Array.isArray(primaryArr) ? primaryArr : []), ...(Array.isArray(secondaryArr) ? secondaryArr : [])].forEach((item) => {
-                if (!item || typeof item !== "object") return;
-                const key = item.id || (fallbackKeyFn ? fallbackKeyFn(item) : JSON.stringify(item));
-                if (!seen.has(key)) {
-                    seen.add(key);
-                    out.push(item);
-                }
-            });
-            return out;
-        }
-
-        // ================= PENYIMPANAN PERMANEN (IndexedDB + Cloud Sync) =================
+        // ================= PENYIMPANAN LOKAL (CACHE) + CLOUD SYNC =================
         function openPermanentDB() {
             return new Promise((resolve, reject) => {
                 if (dbInstance) return resolve(dbInstance);
@@ -1574,7 +1560,7 @@
             switchTab('unit');
 
             await syncCloudPayload({ action: "import_units", module: "master", items: newUnits, store: masterStore });
-            showActivityPopup("Impor Excel Berhasil", `Sebanyak ${newUnits.length} unit baru berhasil didaftarkan secara permanen ke Master Data.`);
+            showActivityPopup("Impor Excel Berhasil", `Sebanyak ${newUnits.length} unit baru berhasil didaftarkan secara permanen ke Master Data Cloud.`);
             pendingExcelUnits = [];
         }
 
@@ -1685,7 +1671,7 @@
                 closeModal('modalUnit');
                 switchTab('unit');
                 await syncCloudPayload({ action: "update_unit", module: "master", data: masterStore.units[idx], store: masterStore });
-                showActivityPopup("Data Unit Diperbarui", `Unit ${lambung} (${jenis} - ${site}) telah disimpan permanen dan siap digunakan di seluruh sistem.`);
+                showActivityPopup("Data Unit Diperbarui", `Unit ${lambung} (${jenis} - ${site}) telah disimpan permanen ke Cloud.`);
             } else {
                 const newItem = {
                     id: "U-" + Date.now(),
@@ -1700,7 +1686,7 @@
                 closeModal('modalUnit');
                 switchTab('unit');
                 await syncCloudPayload({ action: "add_unit", module: "master", data: newItem, store: masterStore });
-                showActivityPopup("Unit Berhasil Didaftarkan", `Unit ${lambung} (${jenis} - ${vendor}) telah tersimpan permanen di Master Data.`);
+                showActivityPopup("Unit Berhasil Didaftarkan", `Unit ${lambung} (${jenis} - ${vendor}) telah tersimpan permanen di Master Data Cloud.`);
             }
         }
 
@@ -1721,7 +1707,7 @@
                     await persistPermanentData();
                     renderTables();
                     await syncCloudPayload({ action: "delete_unit", module: "master", id, store: masterStore });
-                    showActivityPopup("Data Terhapus", `Unit ${item.lambung} telah dihapus dari sistem.`);
+                    showActivityPopup("Data Terhapus", `Unit ${item.lambung} telah dihapus dari sistem Cloud.`);
                 }
             );
         }
@@ -1786,7 +1772,7 @@
                 closeModal('modalPengawas');
                 switchTab('pengawas');
                 await syncCloudPayload({ action: "update_pengawas", module: "master", data: masterStore.pengawas[idx], store: masterStore });
-                showActivityPopup("Data Pengawas Diperbarui", `Data ${nama} (${jabatan} - ${site}) telah disimpan permanen.`);
+                showActivityPopup("Data Pengawas Diperbarui", `Data ${nama} (${jabatan} - ${site}) telah disimpan permanen ke Cloud.`);
             } else {
                 const newItem = {
                     id: "P-" + Date.now(),
@@ -1800,7 +1786,7 @@
                 closeModal('modalPengawas');
                 switchTab('pengawas');
                 await syncCloudPayload({ action: "add_pengawas", module: "master", data: newItem, store: masterStore });
-                showActivityPopup("Pengawas Berhasil Didaftarkan", `${nama} (${jabatan} - ${site}) telah tersimpan permanen di Master Data.`);
+                showActivityPopup("Pengawas Berhasil Didaftarkan", `${nama} (${jabatan} - ${site}) telah tersimpan permanen di Master Data Cloud.`);
             }
         }
 
@@ -1821,7 +1807,7 @@
                     await persistPermanentData();
                     renderTables();
                     await syncCloudPayload({ action: "delete_pengawas", module: "master", id, store: masterStore });
-                    showActivityPopup("Data Terhapus", `Pengawas ${item.nama} telah dihapus dari sistem.`);
+                    showActivityPopup("Data Terhapus", `Pengawas ${item.nama} telah dihapus dari sistem Cloud.`);
                 }
             );
         }
@@ -1879,6 +1865,36 @@
                 clearTimeout(timer);
                 console.error(e);
             }
+        }
+
+        async function fetchCloudStore() {
+            const urls = [
+                `${CLOUD_API_URL.trim()}?action=getMaster&_t=${Date.now()}`,
+                `${CLOUD_API_URL.trim()}?action=getStore&key=${encodeURIComponent(CLOUD_MASTER_KEY)}&_t=${Date.now()}`
+            ];
+
+            for (const url of urls) {
+                const controller = new AbortController();
+                const timer = setTimeout(() => controller.abort(), CLOUD_TIMEOUT_MS);
+                try {
+                    const res = await fetch(url, {
+                        method: "GET",
+                        cache: "no-store",
+                        signal: controller.signal
+                    });
+                    clearTimeout(timer);
+                    const json = await res.json().catch(() => null);
+                    if (json && Array.isArray(json.units) && Array.isArray(json.pengawas)) {
+                        return { units: json.units, pengawas: json.pengawas };
+                    }
+                    if (json && json.value && Array.isArray(json.value.units) && Array.isArray(json.value.pengawas)) {
+                        return { units: json.value.units, pengawas: json.value.pengawas };
+                    }
+                } catch (e) {
+                    clearTimeout(timer);
+                }
+            }
+            return null;
         }
 
         // ================= DOWNLOAD EXCEL & PDF =================
@@ -1967,7 +1983,7 @@
             showActivityPopup("Download PDF Berhasil", "File Master_Data_RIC_PT_MIJ.pdf berhasil diunduh ke perangkat Anda.");
         }
 
-        // Inisialisasi: Muat data permanen terlebih dahulu lalu render
+        // Inisialisasi: Muat cache lokal dulu lalu sinkronisasi penuh dengan Cloud
         (async function initMaster() {
             await loadPermanentData();
             renderTables();
@@ -1976,7 +1992,14 @@
             }
         })();
 
-        // Tangkap refresh / reload di dalam iframe atau browser agar data tersimpan lebih dulu
+        // Auto-sync setiap 30 detik agar semua pengguna melihat data cloud terbaru
+        setInterval(() => {
+            if (!document.hidden && isCloudReady()) {
+                syncFromCloud(false);
+            }
+        }, 30000);
+
+        // Tangkap refresh / reload di dalam iframe atau browser agar cache tersimpan
         window.addEventListener("beforeunload", () => {
             try {
                 if (dbInstance) {
@@ -1987,41 +2010,25 @@
         });
 
         async function syncFromCloud(showPopup = false) {
-            await loadPermanentData();
             if (isCloudReady()) {
-                const controller = new AbortController();
-                const timer = setTimeout(() => controller.abort(), CLOUD_TIMEOUT_MS);
-                try {
-                    const res = await fetch(`${CLOUD_API_URL.trim()}?action=getMaster&_t=${Date.now()}`, {
-                        method: "GET",
-                        cache: "no-store",
-                        signal: controller.signal
-                    });
-                    clearTimeout(timer);
-                    const json = await res.json().catch(() => null);
-                    let cloudStore = null;
-
-                    if (json && Array.isArray(json.units) && Array.isArray(json.pengawas)) {
-                        cloudStore = json;
-                    } else if (json && json.value && Array.isArray(json.value.units) && Array.isArray(json.value.pengawas)) {
-                        cloudStore = json.value;
-                    }
-
-                    if (cloudStore) {
-                        masterStore = {
-                            units: mergeById(cloudStore.units, masterStore.units, (u) => `${u.lambung || ""}|${u.site || ""}`),
-                            pengawas: mergeById(cloudStore.pengawas, masterStore.pengawas, (p) => `${p.nama || ""}|${p.site || ""}|${p.jabatan || ""}`)
-                        };
-                        await persistPermanentData();
-                    }
-                } catch (e) {
-                    clearTimeout(timer);
-                    console.error(e);
+                const cloudStore = await fetchCloudStore();
+                if (cloudStore) {
+                    // Jadikan Cloud sebagai sumber data utama (Single Source of Truth)
+                    // agar penambahan, perubahan, maupun penghapusan data sama di semua perangkat
+                    masterStore = {
+                        units: cloudStore.units,
+                        pengawas: cloudStore.pengawas
+                    };
+                    await persistPermanentData();
+                } else {
+                    await loadPermanentData();
                 }
+            } else {
+                await loadPermanentData();
             }
             renderTables();
             if (showPopup) {
-                showActivityPopup("Sinkronisasi Selesai", "Seluruh data Unit dan Pengawas RIC telah diperbarui.");
+                showActivityPopup("Sinkronisasi Selesai", "Seluruh data Unit dan Pengawas RIC telah diperbarui dari Cloud.");
             }
         }
     </script>
