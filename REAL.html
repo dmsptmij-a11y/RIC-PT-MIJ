@@ -381,7 +381,6 @@
             background-color: #f0fdf4;
         }
 
-        /* Sticky Left Columns for Matrix Calendar */
         .matrix-table th.sticky-col,
         .matrix-table td.sticky-col {
             position: sticky;
@@ -731,7 +730,7 @@
         </div>
 
         <div class="header-actions">
-            <button onclick="refreshAllData()" class="btn-outline">
+            <button onclick="CLOUD_API.refresh()" class="btn-outline">
                 <i class="fa-solid fa-rotate"></i> Refresh
             </button>
             <button onclick="openVendorChoicePopup('template')" class="btn-outline">
@@ -1125,11 +1124,124 @@
 
     <script>
         // =========================================================================
-        // KONFIGURASI CLOUD (GOOGLE APPS SCRIPT BARU) & MASTER DATA CONNECTION
+        // SKEMA CLOUD_API & MASTER DATA CONNECTION (DATA.HTML)
         // =========================================================================
-        const DEFAULT_GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbz2hiHS3XWrYeBgCgEJQipv8A3ogX-XP2LAw5DsbriE09YcXMNcN0T1ZCe1kP4a0WvRKA/exec";
-        const CLOUD_TIMEOUT_MS = 12000;
-        const REAL_SYNC_DELAY_MS = 100; // Real sync 0.1 detik
+        const CLOUD_API = {
+            config: {
+                endpoint: "https://script.google.com/macros/s/AKfycbw8N9IeG6Ia1owsZdhAZ9zoAR8bcEiyV8Dr2EgG-CCZ39RrVvbp27_NydM0TEMgJhww/exec",
+                module: "realtime",
+                timeoutMs: 12000,
+                syncing: false
+            },
+            buildUrl(action, extraParams = {}) {
+                const url = new URL(this.config.endpoint);
+                url.searchParams.set("action", action);
+                url.searchParams.set("module", this.config.module);
+                url.searchParams.set("_t", String(Date.now()));
+                Object.entries(extraParams).forEach(([k, v]) => {
+                    if (v !== undefined && v !== null) {
+                        url.searchParams.set(k, String(v));
+                    }
+                });
+                return url.toString();
+            },
+            async pullRealtime() {
+                if (!this.config.endpoint || this.config.syncing) return false;
+                this.config.syncing = true;
+                const controller = new AbortController();
+                const timer = setTimeout(() => controller.abort(), this.config.timeoutMs);
+
+                try {
+                    const res = await fetch(this.buildUrl("getRealtime"), {
+                        method: "GET",
+                        cache: "no-store",
+                        signal: controller.signal
+                    });
+                    clearTimeout(timer);
+                    if (!res.ok) return false;
+                    const json = await res.json().catch(() => null);
+                    if (!json || typeof json !== "object") return false;
+
+                    const payload = json.data && typeof json.data === "object" && !Array.isArray(json.data)
+                        ? json.data
+                        : json;
+
+                    const cloudLogs = Array.isArray(payload.logs) ? payload.logs : [];
+                    const cloudRecords = Array.isArray(payload.records)
+                        ? payload.records
+                        : (Array.isArray(payload.items) ? payload.items : (Array.isArray(json.data) ? json.data : []));
+
+                    let changed = false;
+                    if (cloudLogs.length > 0) {
+                        uploadLogs = mergeById(cloudLogs, uploadLogs, (l) => l.id)
+                            .sort((a, b) => new Date(b.uploadedAt || 0) - new Date(a.uploadedAt || 0));
+                        changed = true;
+                    }
+                    if (cloudRecords.length > 0) {
+                        realtimeRecords = mergeById(cloudRecords, realtimeRecords, (r) => r.id);
+                        changed = true;
+                    }
+                    if (changed) {
+                        persistRealtimeStorage();
+                        populatePengawasFilterDropdowns();
+                    }
+                    return changed;
+                } catch (e) {
+                    clearTimeout(timer);
+                    return false;
+                } finally {
+                    this.config.syncing = false;
+                }
+            },
+            async pushEvent(payload = {}) {
+                if (!this.config.endpoint) return false;
+                const enriched = {
+                    module: this.config.module,
+                    timestamp: new Date().toISOString(),
+                    ...payload
+                };
+
+                if (window.parent && window.parent !== window) {
+                    try {
+                        window.parent.postMessage({
+                            type: "RIC_CLOUD_POST",
+                            payload: enriched,
+                            expectJson: false
+                        }, "*");
+                    } catch (e) {}
+                }
+
+                const controller = new AbortController();
+                const timer = setTimeout(() => controller.abort(), this.config.timeoutMs);
+                try {
+                    await fetch(this.config.endpoint, {
+                        method: "POST",
+                        mode: "no-cors",
+                        headers: { "Content-Type": "text/plain;charset=utf-8" },
+                        body: JSON.stringify(enriched),
+                        signal: controller.signal
+                    });
+                    clearTimeout(timer);
+                    return true;
+                } catch (err) {
+                    clearTimeout(timer);
+                    return false;
+                }
+            },
+            async refresh() {
+                await loadConnectedMasterData();
+                uploadLogs = safeParseArray(STORAGE_KEY_LOGS);
+                realtimeRecords = safeParseArray(STORAGE_KEY_RECORDS);
+                await this.pullRealtime();
+                populatePengawasFilterDropdowns();
+                renderAllViews();
+                showActivityPopup({
+                    title: "Data Di-refresh",
+                    message: `Sinkronisasi Master Data (${connectedMasterData.units.length} Unit, ${connectedMasterData.pengawas.length} Pengawas) & ${realtimeRecords.length} record selesai.`,
+                    type: "success"
+                });
+            }
+        };
 
         const MASTER_DB_NAME = "RIC_PT_MIJ_PERMANENT_DB";
         const MASTER_DB_VERSION = 1;
@@ -1158,14 +1270,6 @@
         let uploadLogs = safeParseArray(STORAGE_KEY_LOGS);
         let realtimeRecords = safeParseArray(STORAGE_KEY_RECORDS);
         let pendingVendorMode = "upload";
-        let isSyncingRealtimeCloud = false;
-        let realSyncTimer = null;
-        let realtimeSyncQueue = Promise.resolve();
-
-        function enqueueRealtimeSync(fn) {
-            realtimeSyncQueue = realtimeSyncQueue.then(fn).catch(() => {});
-            return realtimeSyncQueue;
-        }
 
         function persistRealtimeStorage() {
             try {
@@ -1173,32 +1277,6 @@
                 localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(realtimeRecords));
             } catch (e) {}
         }
-
-        // Real sync senyap 0.1s tanpa penambahan tulisan di UI
-        function scheduleSilentRealSync01(triggerName = "click") {
-            if (realSyncTimer) {
-                clearTimeout(realSyncTimer);
-            }
-            realSyncTimer = setTimeout(() => {
-                realSyncTimer = null;
-                enqueueRealtimeSync(async () => {
-                    persistRealtimeStorage();
-                    await pushToCloud({
-                        action: "realtimeSync01",
-                        trigger: triggerName,
-                        module: "realtime",
-                        logs: uploadLogs,
-                        records: realtimeRecords
-                    });
-                });
-            }, REAL_SYNC_DELAY_MS);
-        }
-
-        document.addEventListener("click", (event) => {
-            const target = event.target instanceof Element ? event.target.closest("button, a, select, input, tr, .vendor-choice-card") : null;
-            const label = target ? (target.id || target.tagName.toLowerCase()) : "click";
-            scheduleSilentRealSync01(label);
-        }, true);
 
         function mergeById(primaryList = [], secondaryList = [], idSelector = (x) => x.id) {
             const map = new Map();
@@ -1449,6 +1527,7 @@
         }
 
         function showActivityPopup({ title, message, type = "success", extraHtml = "", onConfirm = null, confirmLabel = "Ya, Lanjutkan" }) {
+            const card = document.getElementById("activityModalCard");
             const iconBox = document.getElementById("activityIconBox");
             const iconSym = document.getElementById("activityIconSymbol");
             const extraBox = document.getElementById("activityExtraHtml");
@@ -1806,13 +1885,11 @@
                     populatePengawasFilterDropdowns();
                     renderAllViews();
 
-                    await pushToCloud({
+                    await CLOUD_API.pushEvent({
                         action: "realtimeUpload",
-                        module: "realtime",
                         vendor: vendorType,
                         log: logEntry,
-                        records: acceptedRows,
-                        logs: uploadLogs
+                        records: acceptedRows
                     });
 
                     const escNote = escalatedCount > 0 ? ` ${escalatedCount} unit berstatus LOST VISIBILITY otomatis dieskalasikan ke Waiting List STATUS.HTML.` : "";
@@ -1937,12 +2014,9 @@
                     realtimeRecords = realtimeRecords.filter(r => r.logId !== logId);
                     persistRealtimeStorage();
                     renderAllViews();
-                    await pushToCloud({
+                    await CLOUD_API.pushEvent({
                         action: "deleteRealtimeLog",
-                        module: "realtime",
-                        logId: logId,
-                        logs: uploadLogs,
-                        records: realtimeRecords
+                        logId: logId
                     });
                     showActivityPopup({
                         title: "Log Dihapus",
@@ -2214,11 +2288,8 @@
                     realtimeRecords = [];
                     persistRealtimeStorage();
                     renderAllViews();
-                    await pushToCloud({
-                        action: "resetRealtimeData",
-                        module: "realtime",
-                        logs: [],
-                        records: []
+                    await CLOUD_API.pushEvent({
+                        action: "resetRealtimeData"
                     });
                     showActivityPopup({
                         title: "Semua Data Direset",
@@ -2375,136 +2446,6 @@
             });
         }
 
-        async function fetchWithTimeout(url, options, timeoutMs) {
-            const controller = new AbortController();
-            const timer = setTimeout(() => controller.abort(), timeoutMs);
-            try {
-                return await fetch(url, { ...options, signal: controller.signal });
-            } finally {
-                clearTimeout(timer);
-            }
-        }
-
-        async function pullRealtimeFromCloud() {
-            if (!DEFAULT_GAS_WEBAPP_URL || isSyncingRealtimeCloud) return false;
-            isSyncingRealtimeCloud = true;
-
-            try {
-                const url = new URL(DEFAULT_GAS_WEBAPP_URL);
-                url.searchParams.set("action", "getRealtime");
-                url.searchParams.set("module", "realtime");
-                url.searchParams.set("_t", String(Date.now()));
-
-                const res = await fetchWithTimeout(url.toString(), {
-                    method: "GET",
-                    cache: "no-store"
-                }, CLOUD_TIMEOUT_MS);
-
-                if (!res.ok) return false;
-                const json = await res.json().catch(() => null);
-                if (!json || typeof json !== "object") return false;
-
-                const cloudLogs = Array.isArray(json.logs)
-                    ? json.logs
-                    : (json.value && Array.isArray(json.value.logs) ? json.value.logs : []);
-                const cloudRecords = Array.isArray(json.records)
-                    ? json.records
-                    : (json.value && Array.isArray(json.value.records)
-                        ? json.value.records
-                        : (Array.isArray(json.items) ? json.items : (Array.isArray(json.data) ? json.data : [])));
-
-                let changed = false;
-                if (cloudLogs.length > 0) {
-                    uploadLogs = mergeById(cloudLogs, uploadLogs, (l) => l.id).sort((a, b) => new Date(b.uploadedAt || 0) - new Date(a.uploadedAt || 0));
-                    changed = true;
-                }
-                if (cloudRecords.length > 0) {
-                    realtimeRecords = mergeById(cloudRecords, realtimeRecords, (r) => r.id);
-                    changed = true;
-                }
-                if (changed) {
-                    persistRealtimeStorage();
-                    populatePengawasFilterDropdowns();
-                }
-                return changed;
-            } catch (e) {
-                return false;
-            } finally {
-                isSyncingRealtimeCloud = false;
-            }
-        }
-
-        async function pushToCloud(payload) {
-            if (!DEFAULT_GAS_WEBAPP_URL) return false;
-            const enriched = {
-                module: "realtime",
-                timestamp: new Date().toISOString(),
-                ...payload
-            };
-
-            if (window.parent && window.parent !== window) {
-                try {
-                    window.parent.postMessage({
-                        type: "RIC_CLOUD_POST",
-                        payload: enriched,
-                        expectJson: false
-                    }, "*");
-                } catch (e) {}
-            }
-
-            try {
-                await fetchWithTimeout(DEFAULT_GAS_WEBAPP_URL, {
-                    method: "POST",
-                    mode: "no-cors",
-                    headers: { "Content-Type": "text/plain;charset=utf-8" },
-                    body: JSON.stringify(enriched)
-                }, CLOUD_TIMEOUT_MS);
-
-                // Sinkronisasi snapshot ke skema store Google Apps Script baru
-                await fetchWithTimeout(DEFAULT_GAS_WEBAPP_URL, {
-                    method: "POST",
-                    mode: "no-cors",
-                    headers: { "Content-Type": "text/plain;charset=utf-8" },
-                    body: JSON.stringify({
-                        action: "setStore",
-                        key: STORAGE_KEY_LOGS,
-                        value: uploadLogs,
-                        timestamp: new Date().toISOString()
-                    })
-                }, CLOUD_TIMEOUT_MS).catch(() => {});
-
-                await fetchWithTimeout(DEFAULT_GAS_WEBAPP_URL, {
-                    method: "POST",
-                    mode: "no-cors",
-                    headers: { "Content-Type": "text/plain;charset=utf-8" },
-                    body: JSON.stringify({
-                        action: "setStore",
-                        key: STORAGE_KEY_RECORDS,
-                        value: realtimeRecords,
-                        timestamp: new Date().toISOString()
-                    })
-                }, CLOUD_TIMEOUT_MS).catch(() => {});
-
-                return true;
-            } catch (err) {
-                return false;
-            }
-        }
-
-        async function refreshAllData() {
-            await loadConnectedMasterData();
-            uploadLogs = safeParseArray(STORAGE_KEY_LOGS);
-            realtimeRecords = safeParseArray(STORAGE_KEY_RECORDS);
-            await pullRealtimeFromCloud();
-            populatePengawasFilterDropdowns();
-            renderAllViews();
-            showActivityPopup({
-                title: "Data Di-refresh",
-                message: `Sinkronisasi Master Data (${connectedMasterData.units.length} Unit, ${connectedMasterData.pengawas.length} Pengawas) & ${realtimeRecords.length} record selesai.`,
-                type: "success"
-            });
-        }
-
         function renderAllViews() {
             updateKpiSummary();
             renderLogActivity();
@@ -2512,15 +2453,11 @@
             renderArsipData();
         }
 
-        window.addEventListener("beforeunload", () => {
-            persistRealtimeStorage();
-        });
-
         window.onload = async () => {
             await loadConnectedMasterData();
             populatePengawasFilterDropdowns();
             renderAllViews();
-            const pulled = await pullRealtimeFromCloud();
+            const pulled = await CLOUD_API.pullRealtime();
             if (pulled) {
                 renderAllViews();
             }
@@ -2528,4 +2465,3 @@
     </script>
 </body>
 </html>
-```[cite: 1, 2]
