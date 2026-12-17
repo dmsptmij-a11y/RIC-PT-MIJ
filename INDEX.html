@@ -2,8 +2,17 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Master Data - RIC PT MIJ</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    
+    <!-- Judul Tab Browser -->
+    <title>RIC-PT MIJ</title>
+    
+    <!-- Logo Tab Browser & Add to Home Screen -->
+    <link rel="icon" type="image/jpeg" href="RIC.jpeg">
+    <link rel="apple-touch-icon" href="RIC.jpef">
+    <meta name="apple-mobile-web-app-title" content="Risk Inntervention Centre - PT Majau Inti Jaya">
+    <meta name="application-name" content="Risk Inntervention Centre - PT Majau Inti Jaya">
+    <meta name="theme-color" content="#065f46">
 
     <!-- Google Fonts: Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13,10 +22,9 @@
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
-    <!-- SheetJS (Excel Export & Import) & jsPDF + AutoTable (PDF Export) -->
-    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <!-- jsPDF & AutoTable untuk Download PDF History Absensi -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
 
     <style>
         :root {
@@ -31,6 +39,9 @@
             --border-color: #e2e8f0;
             --text-main: #0f172a;
             --text-muted: #64748b;
+            --sidebar-width: 270px;
+            --header-height: 72px;
+            --footer-height: 44px;
         }
 
         * {
@@ -43,367 +54,583 @@
         body {
             background-color: var(--bg-white);
             color: var(--text-main);
-            padding: 24px;
             min-height: 100vh;
-        }
-
-        /* ================= TOP BAR & SUMMARY ================= */
-        .page-header {
             display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 16px;
-            margin-bottom: 24px;
+            flex-direction: column;
+            overflow-x: hidden;
         }
 
-        .page-title h2 {
-            font-size: 20px;
+        /* ================= LOGIN SCREEN ================= */
+        .login-wrapper {
+            position: fixed;
+            inset: 0;
+            background-color: var(--bg-white);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            z-index: 3000;
+        }
+
+        .login-wrapper.hidden {
+            display: none;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 400px;
+            background: var(--bg-white);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 36px 28px;
+            box-shadow: 0 20px 50px rgba(6, 78, 59, 0.08);
+            text-align: center;
+        }
+
+        .login-logos {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+
+        .login-logos img {
+            height: 48px;
+            width: auto;
+            object-fit: contain;
+            border-radius: 10px;
+        }
+
+        .login-title {
+            font-size: 18px;
             font-weight: 800;
             background: var(--grad-primary);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             letter-spacing: -0.3px;
+            margin-bottom: 4px;
         }
 
-        .page-title p {
-            font-size: 13px;
+        .login-subtitle {
+            font-size: 12px;
+            font-weight: 600;
             color: var(--text-muted);
-            font-weight: 500;
-            margin-top: 2px;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            margin-bottom: 26px;
         }
 
-        .sync-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            margin-top: 8px;
-            padding: 4px 10px;
-            border-radius: 999px;
-            background: #ecfdf5;
-            border: 1px solid #a7f3d0;
-            color: #065f46;
-            font-size: 11.5px;
+        .login-form {
+            text-align: left;
+        }
+
+        .input-group {
+            margin-bottom: 16px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 12px;
             font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 6px;
         }
 
-        .sync-dot {
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            background: #10b981;
-        }
-
-        .header-actions {
+        .input-field-wrap {
+            position: relative;
             display: flex;
-            flex-wrap: wrap;
             align-items: center;
-            gap: 10px;
         }
 
-        .btn-grad {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 10px 18px;
+        .input-field-wrap i.field-icon {
+            position: absolute;
+            left: 14px;
+            color: #059669;
+            font-size: 14px;
+        }
+
+        .login-input {
+            width: 100%;
+            padding: 12px 40px 12px 40px;
+            border-radius: 12px;
+            border: 1.5px solid var(--border-color);
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-main);
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        .login-input:focus {
+            border-color: var(--green-mid);
+            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.1);
+        }
+
+        .toggle-pass {
+            position: absolute;
+            right: 14px;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .login-error {
+            display: none;
+            background: #fef2f2;
+            color: #dc2626;
+            border: 1px solid #fecaca;
+            padding: 10px 12px;
+            border-radius: 10px;
+            font-size: 12.5px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 13px;
             border: none;
             border-radius: 12px;
             background: var(--grad-primary);
             color: #ffffff;
-            font-size: 13px;
+            font-size: 14px;
             font-weight: 700;
             cursor: pointer;
-            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.22);
-            transition: all 0.2s ease;
+            box-shadow: 0 6px 18px rgba(16, 185, 129, 0.28);
+            transition: all 0.25s ease;
+            margin-top: 4px;
         }
 
-        .btn-grad:hover {
+        .btn-login:hover {
             background: var(--grad-hover);
             transform: translateY(-1px);
         }
 
-        .btn-grad:disabled {
-            opacity: 0.55;
-            cursor: not-allowed;
-            transform: none;
-        }
-
-        .btn-outline {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 10px 16px;
-            border: 1.5px solid #cbd5e1;
-            border-radius: 12px;
-            background: var(--bg-white);
-            color: var(--text-main);
-            font-size: 13px;
+        .login-tag {
+            margin-top: 22px;
+            font-size: 12px;
             font-weight: 700;
-            cursor: pointer;
-            transition: all 0.2s ease;
+            background: var(--grad-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
         }
 
-        .btn-outline:hover {
-            border-color: var(--green-mid);
-            color: var(--green-dark);
-            background: var(--grad-soft);
+        /* ================= APP SHELL ================= */
+        .app-shell {
+            display: none;
+            flex-direction: column;
+            min-height: 100vh;
         }
 
-        /* ================= KPI CARDS ================= */
-        .kpi-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 16px;
-            margin-bottom: 24px;
+        .app-shell.active {
+            display: flex;
         }
 
-        .kpi-card {
-            background: var(--bg-white);
-            border: 1px solid var(--border-color);
-            border-radius: 16px;
-            padding: 18px 20px;
+        /* ================= HEADER ================= */
+        .app-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: var(--header-height);
+            background-color: var(--bg-white);
+            border-bottom: 1px solid var(--border-color);
             display: flex;
             align-items: center;
             justify-content: space-between;
-            box-shadow: 0 2px 10px rgba(6, 78, 59, 0.03);
+            padding: 0 24px;
+            z-index: 1000;
+            box-shadow: 0 2px 12px rgba(6, 78, 59, 0.04);
         }
 
-        .kpi-info span {
-            font-size: 12px;
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .menu-toggle {
+            display: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            border: none;
+            background: var(--grad-primary);
+            color: #ffffff;
+            font-size: 18px;
+            cursor: pointer;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s ease;
+        }
+
+        .menu-toggle:active {
+            transform: scale(0.95);
+        }
+
+        .brand-box {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-logo {
+            height: 42px;
+            width: auto;
+            object-fit: contain;
+            border-radius: 6px;
+        }
+
+        .brand-titles h1 {
+            font-size: 16px;
+            font-weight: 800;
+            letter-spacing: -0.3px;
+            background: var(--grad-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.2;
+        }
+
+        .brand-titles span {
+            font-size: 11px;
             font-weight: 600;
             color: var(--text-muted);
-            display: block;
-            margin-bottom: 4px;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
         }
 
-        .kpi-info h3 {
-            font-size: 24px;
-            font-weight: 800;
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        /* Jam Digital */
+        .clock-pill {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            padding: 8px 14px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 700;
             color: var(--green-dark);
         }
 
-        .kpi-icon {
-            width: 44px;
-            height: 44px;
+        .clock-pill i {
+            background: var(--grad-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Tombol Absensi */
+        .btn-absensi {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 16px;
+            border: none;
             border-radius: 12px;
-            background: var(--grad-soft);
-            color: #059669;
+            background: var(--grad-primary);
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+            transition: all 0.25s ease;
+        }
+
+        .btn-absensi:hover {
+            background: var(--grad-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(6, 95, 70, 0.3);
+        }
+
+        .btn-absensi.checked-in {
+            background: #ecfdf5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+            box-shadow: none;
+        }
+
+        /* Profil Nama User */
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-left: 12px;
+            border-left: 1px solid var(--border-color);
+        }
+
+        .user-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
+            background: var(--grad-primary);
+            color: #ffffff;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 18px;
+            font-weight: 800;
+            font-size: 14px;
         }
 
-        /* ================= TABS & FILTER BAR ================= */
-        .control-bar {
+        .user-info {
             display: flex;
-            flex-wrap: wrap;
-            align-items: center;
+            flex-direction: column;
+        }
+
+        .user-name {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .user-role {
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        /* ================= SIDEBAR ================= */
+        .app-sidebar {
+            position: fixed;
+            top: var(--header-height);
+            left: 0;
+            bottom: var(--footer-height);
+            width: var(--sidebar-width);
+            background-color: var(--bg-white);
+            border-right: 1px solid var(--border-color);
+            padding: 20px 14px;
+            display: flex;
+            flex-direction: column;
             justify-content: space-between;
-            gap: 14px;
-            background: var(--bg-surface);
-            padding: 12px 16px;
-            border-radius: 16px;
-            border: 1px solid var(--border-color);
-            margin-bottom: 20px;
+            overflow-y: auto;
+            z-index: 950;
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
-        .tab-switcher {
+        .nav-group {
             display: flex;
-            gap: 8px;
-            background: #e2e8f0;
-            padding: 4px;
-            border-radius: 12px;
-        }
-
-        .tab-btn {
-            padding: 9px 18px;
-            border: none;
-            border-radius: 9px;
-            font-size: 13px;
-            font-weight: 700;
-            color: var(--text-muted);
-            background: transparent;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            transition: all 0.2s ease;
-        }
-
-        .tab-btn.active {
-            background: var(--grad-primary);
-            color: #ffffff;
-            box-shadow: 0 2px 8px rgba(6, 95, 70, 0.25);
-        }
-
-        .filter-tools {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .search-box {
-            position: relative;
-        }
-
-        .search-box i {
-            position: absolute;
-            left: 12px;
-            top: 50%;
-            transform: translateY(-50%);
-            color: var(--text-muted);
-            font-size: 13px;
-        }
-
-        .search-input, .filter-select {
-            padding: 9px 14px 9px 34px;
-            border-radius: 10px;
-            border: 1px solid var(--border-color);
-            font-size: 13px;
-            font-weight: 600;
-            background: var(--bg-white);
-            color: var(--text-main);
-            outline: none;
-        }
-
-        .filter-select {
-            padding-left: 12px;
-        }
-
-        .search-input:focus, .filter-select:focus {
-            border-color: var(--green-mid);
-        }
-
-        /* ================= DATA TABLE ================= */
-        .table-card {
-            background: var(--bg-white);
-            border: 1px solid var(--border-color);
-            border-radius: 18px;
-            overflow: hidden;
-            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.03);
-        }
-
-        .table-responsive {
-            width: 100%;
-            overflow-x: auto;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            text-align: left;
-        }
-
-        thead {
-            background: var(--grad-primary);
-            color: #ffffff;
-        }
-
-        th {
-            padding: 14px 16px;
-            font-size: 12px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            white-space: nowrap;
-        }
-
-        td {
-            padding: 13px 16px;
-            font-size: 13.5px;
-            font-weight: 600;
-            color: var(--text-main);
-            border-bottom: 1px solid var(--border-color);
-            white-space: nowrap;
-        }
-
-        tbody tr:hover {
-            background-color: #f0fdf4;
-        }
-
-        .badge {
-            display: inline-flex;
-            align-items: center;
-            padding: 4px 10px;
-            border-radius: 8px;
-            font-size: 11.5px;
-            font-weight: 700;
-        }
-
-        .badge-green {
-            background: #dcfce7;
-            color: #166534;
-        }
-
-        .badge-emerald {
-            background: #d1fae5;
-            color: #065f46;
-        }
-
-        .badge-slate {
-            background: #f1f5f9;
-            color: #334155;
-        }
-
-        .action-btns {
-            display: flex;
-            align-items: center;
+            flex-direction: column;
             gap: 6px;
         }
 
-        .btn-icon {
+        .nav-label {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #94a3b8;
+            padding: 0 12px 6px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 12px;
+            text-decoration: none;
+            color: var(--text-muted);
+            font-size: 13.5px;
+            font-weight: 600;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .nav-item-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nav-icon {
             width: 32px;
             height: 32px;
-            border-radius: 8px;
-            border: none;
-            display: inline-flex;
+            border-radius: 9px;
+            display: flex;
             align-items: center;
             justify-content: center;
-            cursor: pointer;
-            font-size: 13px;
-            transition: all 0.2s;
-        }
-
-        .btn-edit {
-            background: #ecfdf5;
+            font-size: 14px;
+            background: var(--bg-surface);
             color: #059669;
+            transition: all 0.2s ease;
         }
 
-        .btn-edit:hover {
+        .nav-item:hover {
+            background: var(--grad-soft);
+            color: var(--green-dark);
+        }
+
+        .nav-item:hover .nav-icon {
             background: var(--grad-primary);
             color: #ffffff;
         }
 
-        .btn-delete {
+        .nav-item.active {
+            background: var(--grad-primary);
+            color: #ffffff;
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.25);
+        }
+
+        .nav-item.active .nav-icon {
+            background: rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+        }
+
+        /* Submenu Activity */
+        .chevron-icon {
+            font-size: 11px;
+            transition: transform 0.25s ease;
+        }
+
+        .nav-item.open .chevron-icon {
+            transform: rotate(180deg);
+        }
+
+        .submenu {
+            display: none;
+            flex-direction: column;
+            gap: 4px;
+            padding-left: 24px;
+            margin-top: 2px;
+            margin-bottom: 4px;
+        }
+
+        .submenu.show {
+            display: flex;
+            animation: slideDown 0.25s ease forwards;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .submenu-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-muted);
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .submenu-item::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background-color: #cbd5e1;
+            transition: all 0.2s ease;
+        }
+
+        .submenu-item:hover {
+            color: var(--green-dark);
+            background: var(--grad-soft);
+        }
+
+        .submenu-item:hover::before {
+            background: var(--green-mid);
+            transform: scale(1.25);
+        }
+
+        .submenu-item.active {
+            background: var(--grad-soft);
+            color: var(--green-dark);
+            font-weight: 700;
+        }
+
+        .submenu-item.active::before {
+            background: var(--green-dark);
+            transform: scale(1.3);
+        }
+
+        /* Log Out Button */
+        .nav-bottom {
+            padding-top: 14px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .nav-logout {
+            color: #dc2626;
+        }
+
+        .nav-logout .nav-icon {
             background: #fef2f2;
             color: #dc2626;
         }
 
-        .btn-delete:hover {
+        .nav-logout:hover {
+            background: #fef2f2;
+            color: #b91c1c;
+        }
+
+        .nav-logout:hover .nav-icon {
             background: #dc2626;
             color: #ffffff;
         }
 
-        .empty-state {
-            text-align: center;
-            padding: 52px 20px;
-            color: var(--text-muted);
+        /* ================= MAIN CONTENT ================= */
+        .app-main {
+            margin-top: var(--header-height);
+            margin-left: var(--sidebar-width);
+            margin-bottom: var(--footer-height);
+            flex: 1;
+            background-color: var(--bg-white);
+            min-height: calc(100vh - var(--header-height) - var(--footer-height));
+            display: flex;
+            flex-direction: column;
+            position: relative;
         }
 
-        .empty-state i {
-            font-size: 38px;
-            color: #cbd5e1;
-            margin-bottom: 10px;
-            display: block;
+        #content-frame {
+            width: 100%;
+            flex: 1;
+            border: none;
+            background-color: var(--bg-white);
+            min-height: calc(100vh - var(--header-height) - var(--footer-height));
         }
 
-        /* ================= POP UP MODALS ================= */
+        /* ================= FOOTER ================= */
+        .app-footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: var(--footer-height);
+            background: var(--grad-primary);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+            z-index: 1000;
+        }
+
+        /* ================= MODAL ABSENSI & HISTORY PDF ================= */
         .modal-overlay {
             position: fixed;
             inset: 0;
-            background: rgba(15, 23, 42, 0.5);
+            background: rgba(15, 23, 42, 0.45);
             backdrop-filter: blur(4px);
             display: none;
             align-items: center;
@@ -418,23 +645,19 @@
 
         .modal-card {
             background: var(--bg-white);
-            border-radius: 22px;
+            border-radius: 20px;
             width: 100%;
-            max-width: 500px;
-            padding: 26px;
-            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.16);
+            max-width: 680px;
+            padding: 24px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
             border: 1px solid var(--border-color);
-            animation: popScale 0.22s ease;
-            max-height: 92vh;
+            animation: popIn 0.25s ease;
+            max-height: 90vh;
             overflow-y: auto;
         }
 
-        .modal-card.wide {
-            max-width: 600px;
-        }
-
-        @keyframes popScale {
-            from { opacity: 0; transform: scale(0.94); }
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.95); }
             to { opacity: 1; transform: scale(1); }
         }
 
@@ -442,1857 +665,1062 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding-bottom: 14px;
             margin-bottom: 18px;
+            padding-bottom: 12px;
             border-bottom: 1px solid var(--border-color);
         }
 
         .modal-header h3 {
             font-size: 17px;
             font-weight: 800;
-            background: var(--grad-primary);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        .modal-close {
-            width: 32px;
-            height: 32px;
-            border-radius: 9px;
-            border: none;
-            background: var(--bg-surface);
-            color: var(--text-muted);
-            cursor: pointer;
-            font-size: 14px;
-        }
-
-        /* Wizard Step Indicator */
-        .step-indicator {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 20px;
-            position: relative;
-        }
-
-        .step-dot {
-            flex: 1;
-            text-align: center;
-            font-size: 11px;
-            font-weight: 700;
-            color: var(--text-muted);
-            position: relative;
-        }
-
-        .step-circle {
-            width: 28px;
-            height: 28px;
-            border-radius: 50%;
-            background: #e2e8f0;
-            color: var(--text-muted);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin: 0 auto 4px;
-            font-size: 12px;
-            font-weight: 800;
-            transition: all 0.2s;
-        }
-
-        .step-dot.active .step-circle,
-        .step-dot.done .step-circle {
-            background: var(--grad-primary);
-            color: #ffffff;
-        }
-
-        .step-dot.active {
             color: var(--green-dark);
         }
 
-        .wizard-step {
-            display: none;
+        .modal-close {
+            background: var(--bg-surface);
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            cursor: pointer;
+            color: var(--text-muted);
         }
 
-        .wizard-step.active {
-            display: block;
-            animation: fadeIn 0.2s ease;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateX(6px); }
-            to { opacity: 1; transform: translateX(0); }
+        .absen-form-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 14px;
         }
 
         .form-group {
-            margin-bottom: 15px;
+            margin-bottom: 12px;
         }
 
         .form-group label {
             display: block;
-            font-size: 12.5px;
+            font-size: 11.5px;
             font-weight: 700;
             color: var(--text-main);
-            margin-bottom: 6px;
+            margin-bottom: 5px;
         }
 
         .form-control {
             width: 100%;
-            padding: 11px 14px;
-            border-radius: 11px;
-            border: 1.5px solid var(--border-color);
-            font-size: 13.5px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            font-size: 13px;
             font-weight: 600;
-            color: var(--text-main);
             outline: none;
             transition: border-color 0.2s;
+            background: #ffffff;
         }
 
         .form-control:focus {
             border-color: var(--green-mid);
         }
 
-        .wizard-footer {
+        .absen-action-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 4px;
+        }
+
+        .btn-submit {
+            padding: 11px 18px;
+            border: none;
+            border-radius: 12px;
+            background: var(--grad-primary);
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .btn-pdf-download {
+            padding: 11px 16px;
+            border: 1.5px solid #065f46;
+            border-radius: 12px;
+            background: #ecfdf5;
+            color: #065f46;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-pdf-download:hover {
+            background: var(--grad-primary);
+            color: #ffffff;
+        }
+
+        .history-section {
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .history-header {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 10px;
-            margin-top: 20px;
-        }
-
-        /* Pilihan Kategori Pendaftaran Pop-up */
-        .choice-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px;
-        }
-
-        .choice-grid.three {
-            grid-template-columns: repeat(3, 1fr);
-        }
-
-        .choice-card {
-            border: 1.5px solid var(--border-color);
-            border-radius: 16px;
-            padding: 20px 14px;
-            text-align: center;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            background: var(--bg-white);
-        }
-
-        .choice-card:hover {
-            border-color: var(--green-mid);
-            background: var(--grad-soft);
-            transform: translateY(-2px);
-        }
-
-        .choice-card i {
-            font-size: 26px;
-            background: var(--grad-primary);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
             margin-bottom: 10px;
-            display: block;
+            gap: 8px;
+            flex-wrap: wrap;
         }
 
-        .choice-card h4 {
+        .history-header h4 {
             font-size: 13.5px;
             font-weight: 800;
             color: var(--text-main);
-            margin-bottom: 4px;
         }
 
-        .choice-card span {
+        .history-badge {
             font-size: 11px;
-            color: var(--text-muted);
-            font-weight: 500;
-        }
-
-        /* ================= UPLOAD EXCEL STYLES ================= */
-        .upload-template-box {
-            background: #f0fdf4;
-            border: 1px dashed #34d399;
-            border-radius: 14px;
-            padding: 14px 16px;
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            margin-bottom: 16px;
-        }
-
-        .upload-template-box h4 {
-            font-size: 13px;
-            font-weight: 800;
-            color: var(--green-dark);
-            margin-bottom: 2px;
-        }
-
-        .upload-template-box p {
-            font-size: 11.5px;
-            color: var(--text-muted);
-            font-weight: 500;
-        }
-
-        .drop-zone {
-            border: 2px dashed #cbd5e1;
-            border-radius: 16px;
-            padding: 26px 16px;
-            text-align: center;
-            background: var(--bg-surface);
-            cursor: pointer;
-            transition: all 0.2s ease;
-            margin-bottom: 16px;
-        }
-
-        .drop-zone:hover, .drop-zone.dragover {
-            border-color: var(--green-mid);
-            background: #f0fdf4;
-        }
-
-        .drop-zone i {
-            font-size: 32px;
-            color: #10b981;
-            margin-bottom: 8px;
-            display: block;
-        }
-
-        .drop-zone p {
-            font-size: 13px;
             font-weight: 700;
-            color: var(--text-main);
-        }
-
-        .drop-zone span {
-            font-size: 11.5px;
-            color: var(--text-muted);
-            display: block;
-            margin-top: 3px;
-        }
-
-        .preview-box {
-            display: none;
-            margin-top: 12px;
-            border: 1px solid var(--border-color);
-            border-radius: 14px;
-            overflow: hidden;
-        }
-
-        .preview-box.active {
-            display: block;
-        }
-
-        .preview-summary {
-            background: var(--bg-surface);
-            padding: 10px 14px;
-            font-size: 12px;
-            font-weight: 700;
+            background: var(--grad-soft);
             color: var(--green-dark);
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            border-bottom: 1px solid var(--border-color);
+            padding: 4px 10px;
+            border-radius: 99px;
         }
 
-        .preview-table-wrap {
-            max-height: 200px;
+        .history-table-wrap {
+            max-height: 220px;
             overflow-y: auto;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
         }
 
-        .preview-table-wrap table th,
-        .preview-table-wrap table td {
-            padding: 8px 12px;
-            font-size: 11.5px;
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            text-align: left;
         }
 
-        /* Pop Up Notifikasi / Konfirmasi Aktivitas */
-        .notif-card {
-            text-align: center;
-            max-width: 380px;
-        }
-
-        .notif-icon {
-            width: 56px;
-            height: 56px;
-            border-radius: 16px;
+        .history-table thead {
             background: var(--grad-primary);
             color: #ffffff;
-            font-size: 24px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin: 0 auto 14px;
+            position: sticky;
+            top: 0;
         }
 
-        .notif-icon.danger {
-            background: linear-gradient(135deg, #ef4444 0%, #991b1b 100%);
+        .history-table th,
+        .history-table td {
+            padding: 9px 11px;
+            border-bottom: 1px solid var(--border-color);
+            white-space: nowrap;
         }
 
-        .notif-card h4 {
-            font-size: 17px;
-            font-weight: 800;
-            color: var(--text-main);
-            margin-bottom: 6px;
+        .history-table tbody tr:hover {
+            background: #f0fdf4;
         }
 
-        .notif-card p {
-            font-size: 13px;
-            color: var(--text-muted);
-            margin-bottom: 20px;
-            line-height: 1.5;
-        }
-
-        .notif-actions {
-            display: flex;
-            gap: 10px;
-            justify-content: center;
-        }
-
-        .btn-danger {
-            padding: 10px 18px;
-            border: none;
-            border-radius: 11px;
-            background: linear-gradient(135deg, #ef4444 0%, #991b1b 100%);
-            color: #ffffff;
-            font-size: 13px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        .section-view {
+        /* ================= RESPONSIVE MOBILE / TABLET ================= */
+        .sidebar-backdrop {
             display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.4);
+            z-index: 900;
         }
 
-        .section-view.active {
+        .sidebar-backdrop.active {
             display: block;
+        }
+
+        @media (max-width: 992px) {
+            .menu-toggle {
+                display: flex;
+            }
+
+            .app-sidebar {
+                transform: translateX(-100%);
+                bottom: 0;
+                height: calc(100vh - var(--header-height));
+            }
+
+            .app-sidebar.open {
+                transform: translateX(0);
+            }
+
+            .app-main {
+                margin-left: 0;
+            }
+
+            .brand-titles span,
+            .user-info {
+                display: none;
+            }
+
+            .user-profile {
+                padding-left: 0;
+                border-left: none;
+            }
         }
 
         @media (max-width: 640px) {
-            body {
-                padding: 14px;
-            }
-            .choice-grid, .choice-grid.three {
+            .absen-form-grid {
                 grid-template-columns: 1fr;
             }
-            .header-actions {
-                width: 100%;
+        }
+
+        @media (max-width: 576px) {
+            .app-header {
+                padding: 0 14px;
             }
-            .header-actions button {
-                flex: 1;
-                justify-content: center;
+
+            .brand-titles h1 {
+                font-size: 13.5px;
+            }
+
+            .brand-logo {
+                height: 34px;
+            }
+
+            .clock-pill {
+                padding: 6px 10px;
+                font-size: 11.5px;
+            }
+
+            .btn-absensi span {
+                display: none;
+            }
+
+            .btn-absensi {
+                padding: 9px 11px;
+            }
+
+            .login-card {
+                padding: 28px 20px;
             }
         }
     </style>
 </head>
 <body>
 
-    <!-- HEADER KONTEN MASTER DATA -->
-    <div class="page-header">
-        <div class="page-title">
-            <h2>MASTER DATA & REGISTRASI SISTEM</h2>
-            <p>Pusat database unit armada dan pengawas operasional Risk Intervention Centre</p>
-            <div class="sync-pill" id="syncStatusPill">
-                <span class="sync-dot"></span>
-                <span id="syncStatusText">Real Sync 0.1s Aktif • Data Terekam</span>
+    <!-- HALAMAN LOGIN AWAL -->
+    <section class="login-wrapper" id="loginScreen">
+        <div class="login-card">
+            <div class="login-logos">
+                <img src="MIJ.png" alt="PT MIJ" onerror="this.style.display='none'">
+                <img src="RIC.jpeg" alt="RIC" onerror="this.style.display='none'">
             </div>
-        </div>
-        <div class="header-actions">
-            <button class="btn-outline" type="button" onclick="openUploadExcelModal()">
-                <i class="fa-solid fa-file-arrow-up"></i> Upload Excel Unit
-            </button>
-            <button class="btn-outline" type="button" onclick="openExportModal()">
-                <i class="fa-solid fa-file-export"></i> Download Excel / PDF
-            </button>
-            <button class="btn-outline" type="button" onclick="syncFromCloud(true)">
-                <i class="fa-solid fa-rotate"></i> Refresh Data
-            </button>
-            <button class="btn-grad" type="button" onclick="openAddChoiceModal()">
-                <i class="fa-solid fa-plus"></i> ADD DATA
-            </button>
-        </div>
-    </div>
+            <h2 class="login-title">RISK INTERVENTION CENTRE</h2>
+            <p class="login-subtitle">PT Majau Inti Jaya</p>
 
-    <!-- RINGKASAN DATA -->
-    <div class="kpi-grid">
-        <div class="kpi-card">
-            <div class="kpi-info">
-                <span>Total Unit Terdaftar</span>
-                <h3 id="statTotalUnit">0</h3>
-            </div>
-            <div class="kpi-icon"><i class="fa-solid fa-truck-moving"></i></div>
-        </div>
-        <div class="kpi-card">
-            <div class="kpi-info">
-                <span>Vendor Cartrack</span>
-                <h3 id="statCartrack">0</h3>
-            </div>
-            <div class="kpi-icon"><i class="fa-solid fa-satellite"></i></div>
-        </div>
-        <div class="kpi-card">
-            <div class="kpi-info">
-                <span>Vendor Solo System</span>
-                <h3 id="statSolo">0</h3>
-            </div>
-            <div class="kpi-icon"><i class="fa-solid fa-microchip"></i></div>
-        </div>
-        <div class="kpi-card">
-            <div class="kpi-info">
-                <span>Total Pengawas RIC</span>
-                <h3 id="statTotalPengawas">0</h3>
-            </div>
-            <div class="kpi-icon"><i class="fa-solid fa-user-shield"></i></div>
-        </div>
-    </div>
+            <div class="login-error" id="loginError">Username atau Password tidak valid.</div>
 
-    <!-- TAB SWITCHER & PENCARIAN -->
-    <div class="control-bar">
-        <div class="tab-switcher">
-            <button class="tab-btn active" type="button" id="tabBtnUnit" onclick="switchTab('unit')">
-                <i class="fa-solid fa-truck-front"></i> Data Unit
-            </button>
-            <button class="tab-btn" type="button" id="tabBtnPengawas" onclick="switchTab('pengawas')">
-                <i class="fa-solid fa-users-gear"></i> Data Pengawas RIC
-            </button>
-        </div>
-
-        <div class="filter-tools">
-            <select id="filterSite" class="filter-select" onchange="onFilterOrSearchChange()">
-                <option value="">Semua Site</option>
-                <option value="BMO 1">BMO 1</option>
-                <option value="BMO 2">BMO 2</option>
-                <option value="BMO 3">BMO 3</option>
-                <option value="LMO">LMO</option>
-                <option value="GMO">GMO</option>
-                <option value="SMO">SMO</option>
-                <option value="HO">HO</option>
-            </select>
-            <div class="search-box">
-                <i class="fa-solid fa-magnifying-glass"></i>
-                <input type="text" id="searchInput" class="search-input" placeholder="Cari data..." oninput="onFilterOrSearchChange()">
-            </div>
-        </div>
-    </div>
-
-    <!-- TABEL 1: DATA UNIT -->
-    <div class="section-view active" id="viewUnit">
-        <div class="table-card">
-            <div class="table-responsive">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>No</th>
-                            <th>Jenis Unit</th>
-                            <th>No Lambung</th>
-                            <th>Site</th>
-                            <th>Vendor</th>
-                            <th>Waktu Input</th>
-                            <th>Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tbodyUnit"></tbody>
-                </table>
-            </div>
-        </div>
-    </div>
-
-    <!-- TABEL 2: DATA PENGAWAS RIC -->
-    <div class="section-view" id="viewPengawas">
-        <div class="table-card">
-            <div class="table-responsive">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>No</th>
-                            <th>Nama Pengawas</th>
-                            <th>Site</th>
-                            <th>Jabatan (Layer)</th>
-                            <th>Waktu Input</th>
-                            <th>Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tbodyPengawas"></tbody>
-                </table>
-            </div>
-        </div>
-    </div>
-
-    <!-- ================= POP UP 1: PILIH JENIS PENDAFTARAN (ADD) ================= -->
-    <div class="modal-overlay" id="modalAddChoice">
-        <div class="modal-card wide">
-            <div class="modal-header">
-                <h3>Pilih Jenis Pendaftaran</h3>
-                <button class="modal-close" type="button" onclick="closeModal('modalAddChoice')"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-            <div class="choice-grid three">
-                <div class="choice-card" onclick="openUnitModal()">
-                    <i class="fa-solid fa-truck-front"></i>
-                    <h4>Data Unit</h4>
-                    <span>Input manual satu per satu</span>
-                </div>
-                <div class="choice-card" onclick="openUploadExcelModalFromChoice()">
-                    <i class="fa-solid fa-file-excel"></i>
-                    <h4>Upload Excel Unit</h4>
-                    <span>Impor massal No Lambung</span>
-                </div>
-                <div class="choice-card" onclick="openPengawasModal()">
-                    <i class="fa-solid fa-user-shield"></i>
-                    <h4>Pengawas RIC</h4>
-                    <span>Nama, Site & Layer 1 - 4</span>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ================= POP UP 2: FORM WIZARD DATA UNIT ================= -->
-    <div class="modal-overlay" id="modalUnit">
-        <div class="modal-card">
-            <div class="modal-header">
-                <h3 id="modalUnitTitle">Pendaftaran Data Unit</h3>
-                <button class="modal-close" type="button" onclick="closeModal('modalUnit')"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-
-            <!-- Step Indicator -->
-            <div class="step-indicator">
-                <div class="step-dot active" id="uDot1"><div class="step-circle">1</div>Jenis</div>
-                <div class="step-dot" id="uDot2"><div class="step-circle">2</div>Lambung</div>
-                <div class="step-dot" id="uDot3"><div class="step-circle">3</div>Site</div>
-                <div class="step-dot" id="uDot4"><div class="step-circle">4</div>Vendor</div>
-            </div>
-
-            <form id="formUnit" onsubmit="saveUnitData(event)">
-                <input type="hidden" id="unitEditId">
-
-                <!-- Step 1: Jenis Unit -->
-                <div class="wizard-step active" id="uStep1">
-                    <div class="form-group">
-                        <label>1. Pilih Jenis Unit</label>
-                        <select id="unitJenis" class="form-control" onchange="toggleOtherUnit()">
-                            <option value="BUS">BUS</option>
-                            <option value="LV">LV</option>
-                            <option value="ELF">ELF</option>
-                            <option value="MAINHAUL">MAINHAUL</option>
-                            <option value="DUMP TRUCK">DUMP TRUCK</option>
-                            <option value="FUEL TRUCK">FUEL TRUCK</option>
-                            <option value="WATER TRUCK">WATER TRUCK</option>
-                            <option value="EXCAVATOR">EXCAVATOR</option>
-                            <option value="WHEEL LOADER">WHEEL LOADER</option>
-                            <option value="DOZER">DOZER</option>
-                            <option value="BOMAG">BOMAG</option>
-                            <option value="GRADER">GRADER</option>
-                            <option value="LAINNYA">DLL (Ketik Manual)</option>
-                        </select>
-                    </div>
-                    <div class="form-group" id="unitJenisLainWrap" style="display:none;">
-                        <label>Tulis Jenis Unit Lainnya</label>
-                        <input type="text" id="unitJenisLain" class="form-control" placeholder="Contoh: CRANE TRUCK / LOWBOY">
-                    </div>
-                    <div class="wizard-footer">
-                        <span></span>
-                        <button type="button" class="btn-grad" onclick="goUnitStep(2)">Lanjut <i class="fa-solid fa-arrow-right"></i></button>
+            <form class="login-form" onsubmit="handleLogin(event)">
+                <div class="input-group">
+                    <label for="loginUser">Username</label>
+                    <div class="input-field-wrap">
+                        <i class="fa-solid fa-user field-icon"></i>
+                        <input type="text" id="loginUser" class="login-input" placeholder="Masukkan Username" autocomplete="off" required>
                     </div>
                 </div>
 
-                <!-- Step 2: No Lambung -->
-                <div class="wizard-step" id="uStep2">
-                    <div class="form-group">
-                        <label>2. Nomor Lambung Unit</label>
-                        <input type="text" id="unitLambung" class="form-control" placeholder="Contoh: MIJ-BUS-01" style="text-transform: uppercase;">
-                    </div>
-                    <div class="wizard-footer">
-                        <button type="button" class="btn-outline" onclick="goUnitStep(1)"><i class="fa-solid fa-arrow-left"></i> Kembali</button>
-                        <button type="button" class="btn-grad" onclick="validateUnitStep2()">Lanjut <i class="fa-solid fa-arrow-right"></i></button>
-                    </div>
-                </div>
-
-                <!-- Step 3: Site -->
-                <div class="wizard-step" id="uStep3">
-                    <div class="form-group">
-                        <label>3. Lokasi Site Operasional</label>
-                        <select id="unitSite" class="form-control">
-                            <option value="BMO 1">BMO 1</option>
-                            <option value="BMO 2">BMO 2</option>
-                            <option value="BMO 3">BMO 3</option>
-                            <option value="LMO">LMO</option>
-                            <option value="GMO">GMO</option>
-                            <option value="SMO">SMO</option>
-                            <option value="HO">HO</option>
-                        </select>
-                    </div>
-                    <div class="wizard-footer">
-                        <button type="button" class="btn-outline" onclick="goUnitStep(2)"><i class="fa-solid fa-arrow-left"></i> Kembali</button>
-                        <button type="button" class="btn-grad" onclick="goUnitStep(4)">Lanjut <i class="fa-solid fa-arrow-right"></i></button>
+                <div class="input-group">
+                    <label for="loginPass">Password</label>
+                    <div class="input-field-wrap">
+                        <i class="fa-solid fa-lock field-icon"></i>
+                        <input type="password" id="loginPass" class="login-input" placeholder="Masukkan Password" required>
+                        <button type="button" class="toggle-pass" onclick="togglePasswordVisibility()" aria-label="Tampilkan Password">
+                            <i class="fa-regular fa-eye" id="eyeIcon"></i>
+                        </button>
                     </div>
                 </div>
 
-                <!-- Step 4: Vendor -->
-                <div class="wizard-step" id="uStep4">
-                    <div class="form-group">
-                        <label>4. Vendor Perangkat Monitoring</label>
-                        <select id="unitVendor" class="form-control">
-                            <option value="CARTRACK">CARTRACK</option>
-                            <option value="SOLO SYSTEM">SOLO SYSTEM</option>
-                        </select>
-                    </div>
-                    <div class="wizard-footer">
-                        <button type="button" class="btn-outline" onclick="goUnitStep(3)"><i class="fa-solid fa-arrow-left"></i> Kembali</button>
-                        <button type="submit" class="btn-grad"><i class="fa-solid fa-check"></i> Submit Data Unit</button>
-                    </div>
-                </div>
+                <button type="submit" class="btn-login">Masuk Sistem</button>
             </form>
+
+            <div class="login-tag">#SiagaSalingMenjaga</div>
         </div>
-    </div>
+    </section>
 
-    <!-- ================= POP UP 3: FORM WIZARD DATA PENGAWAS RIC ================= -->
-    <div class="modal-overlay" id="modalPengawas">
-        <div class="modal-card">
-            <div class="modal-header">
-                <h3 id="modalPengawasTitle">Pendaftaran Pengawas RIC</h3>
-                <button class="modal-close" type="button" onclick="closeModal('modalPengawas')"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-
-            <!-- Step Indicator -->
-            <div class="step-indicator">
-                <div class="step-dot active" id="pDot1"><div class="step-circle">1</div>Nama</div>
-                <div class="step-dot" id="pDot2"><div class="step-circle">2</div>Site</div>
-                <div class="step-dot" id="pDot3"><div class="step-circle">3</div>Jabatan</div>
-            </div>
-
-            <form id="formPengawas" onsubmit="savePengawasData(event)">
-                <input type="hidden" id="pengawasEditId">
-
-                <!-- Step 1: Nama -->
-                <div class="wizard-step active" id="pStep1">
-                    <div class="form-group">
-                        <label>1. Nama Lengkap Pengawas RIC</label>
-                        <input type="text" id="pengawasNama" class="form-control" placeholder="Masukkan nama lengkap pengawas" style="text-transform: uppercase;">
-                    </div>
-                    <div class="wizard-footer">
-                        <span></span>
-                        <button type="button" class="btn-grad" onclick="validatePengawasStep1()">Lanjut <i class="fa-solid fa-arrow-right"></i></button>
-                    </div>
-                </div>
-
-                <!-- Step 2: Site -->
-                <div class="wizard-step" id="pStep2">
-                    <div class="form-group">
-                        <label>2. Penempatan Site</label>
-                        <select id="pengawasSite" class="form-control">
-                            <option value="BMO 1">BMO 1</option>
-                            <option value="BMO 2">BMO 2</option>
-                            <option value="BMO 3">BMO 3</option>
-                            <option value="LMO">LMO</option>
-                            <option value="GMO">GMO</option>
-                            <option value="SMO">SMO</option>
-                            <option value="HO">HO</option>
-                        </select>
-                    </div>
-                    <div class="wizard-footer">
-                        <button type="button" class="btn-outline" onclick="goPengawasStep(1)"><i class="fa-solid fa-arrow-left"></i> Kembali</button>
-                        <button type="button" class="btn-grad" onclick="goPengawasStep(3)">Lanjut <i class="fa-solid fa-arrow-right"></i></button>
-                    </div>
-                </div>
-
-                <!-- Step 3: Jabatan (Layer 1, 2, 3, 4) -->
-                <div class="wizard-step" id="pStep3">
-                    <div class="form-group">
-                        <label>3. Jabatan (Layer Pengawasan)</label>
-                        <select id="pengawasJabatan" class="form-control">
-                            <option value="LAYER 1">LAYER 1</option>
-                            <option value="LAYER 2">LAYER 2</option>
-                            <option value="LAYER 3">LAYER 3</option>
-                            <option value="LAYER 4">LAYER 4</option>
-                        </select>
-                    </div>
-                    <div class="wizard-footer">
-                        <button type="button" class="btn-outline" onclick="goPengawasStep(2)"><i class="fa-solid fa-arrow-left"></i> Kembali</button>
-                        <button type="submit" class="btn-grad"><i class="fa-solid fa-check"></i> Submit Pengawas</button>
-                    </div>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- ================= POP UP BARU: UPLOAD EXCEL DATA UNIT ================= -->
-    <div class="modal-overlay" id="modalUploadExcel">
-        <div class="modal-card wide">
-            <div class="modal-header">
-                <h3>Upload Excel Data Unit</h3>
-                <button class="modal-close" type="button" onclick="closeModal('modalUploadExcel')"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-
-            <!-- 1. Unduh Template -->
-            <div class="upload-template-box">
-                <div>
-                    <h4><i class="fa-solid fa-file-excel"></i> 1. Download Template Excel</h4>
-                    <p>Kolom wajib: JENIS UNIT, NO LAMBUNG, SITE, VENDOR</p>
-                </div>
-                <button type="button" class="btn-outline" onclick="downloadUnitTemplate()">
-                    <i class="fa-solid fa-download"></i> Download Template
+    <!-- KERANGKA UTAMA APLIKASI -->
+    <div class="app-shell" id="appShell">
+        <!-- HEADER -->
+        <header class="app-header">
+            <div class="header-left">
+                <button class="menu-toggle" id="sidebarToggle" aria-label="Buka Menu">
+                    <i class="fa-solid fa-bars"></i>
                 </button>
-            </div>
-
-            <!-- 2. Area Upload File Excel -->
-            <div class="drop-zone" id="excelDropZone" onclick="document.getElementById('excelFileInput').click()">
-                <i class="fa-solid fa-cloud-arrow-up"></i>
-                <p id="excelFileLabel">Klik atau seret file Excel ke sini</p>
-                <span>Mendukung format .xlsx, .xls, dan .csv</span>
-                <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv" style="display:none;" onchange="handleUnitExcelFile(event)">
-            </div>
-
-            <!-- 3. Pratinjau Hasil Pembacaan -->
-            <div class="preview-box" id="excelPreviewBox">
-                <div class="preview-summary">
-                    <span id="excelPreviewCount">0 unit siap diimpor</span>
-                    <span id="excelPreviewSkip" style="color:#b45309;"></span>
+                <div class="brand-box">
+                    <img src="MIJ.png" alt="Logo PT MIJ" class="brand-logo" onerror="this.style.display='none'">
+                    <div class="brand-titles">
+                        <h1>RISK INTERVENTION CENTRE</h1>
+                        <span>PT Majau Inti Jaya</span>
+                    </div>
                 </div>
-                <div class="preview-table-wrap">
-                    <table>
+            </div>
+
+            <div class="header-right">
+                <!-- Jam Real-Time -->
+                <div class="clock-pill">
+                    <i class="fa-regular fa-clock"></i>
+                    <span id="liveClock">00:00:00</span>
+                </div>
+
+                <!-- Tombol Absensi -->
+                <button class="btn-absensi" id="btnAbsensi" onclick="openAbsensiModal()">
+                    <i class="fa-solid fa-fingerprint"></i>
+                    <span id="absensiLabel">Absensi</span>
+                </button>
+
+                <!-- Nama User -->
+                <div class="user-profile">
+                    <div class="user-avatar" id="userInitial">OP</div>
+                    <div class="user-info">
+                        <span class="user-name" id="displayUserName">User</span>
+                        <span class="user-role" id="displayUserShift">Shift Duty</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- BACKDROP MOBILE -->
+        <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+        <!-- SIDEBAR -->
+        <aside class="app-sidebar" id="appSidebar">
+            <div class="nav-group">
+                <div class="nav-label">Menu Utama</div>
+
+                <!-- a. Dashboard / Analitik -->
+                <a href="DASHBOARD.html" class="nav-item active" data-page="DASHBOARD.html" onclick="navigatePage(event, this)">
+                    <div class="nav-item-left">
+                        <div class="nav-icon"><i class="fa-solid fa-chart-pie"></i></div>
+                        <span>Dashboard / Analitik</span>
+                    </div>
+                </a>
+
+                <!-- b. Data Unit -->
+                <a href="MASTER.html" class="nav-item" data-page="MASTER.html" onclick="navigatePage(event, this)">
+                    <div class="nav-item-left">
+                        <div class="nav-icon"><i class="fa-solid fa-truck-front"></i></div>
+                        <span>Data Unit</span>
+                    </div>
+                </a>
+
+                <!-- c. Activity (Dropdown Sub Menu) -->
+                <button type="button" class="nav-item" id="btnActivity" onclick="toggleActivityMenu(this)">
+                    <div class="nav-item-left">
+                        <div class="nav-icon"><i class="fa-solid fa-satellite-dish"></i></div>
+                        <span>Activity</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-down chevron-icon"></i>
+                </button>
+                <div class="submenu" id="submenuActivity">
+                    <a href="REAL.html" class="submenu-item" data-page="REAL.html" onclick="navigatePage(event, this)">
+                        <span>Real Time</span>
+                    </a>
+                    <a href="POST.html" class="submenu-item" data-page="POST.html" onclick="navigatePage(event, this)">
+                        <span>Post Event</span>
+                    </a>
+                </div>
+
+                <!-- d. Status / Maintenance -->
+                <a href="STATUS.html" class="nav-item" data-page="STATUS.html" onclick="navigatePage(event, this)">
+                    <div class="nav-item-left">
+                        <div class="nav-icon"><i class="fa-solid fa-screwdriver-wrench"></i></div>
+                        <span>Status / Maintenance</span>
+                    </div>
+                </a>
+
+                <!-- e. Coaching / Treatment -->
+                <a href="COACHING.html" class="nav-item" data-page="COACHING.html" onclick="navigatePage(event, this)">
+                    <div class="nav-item-left">
+                        <div class="nav-icon"><i class="fa-solid fa-user-shield"></i></div>
+                        <span>Coaching / Treatment</span>
+                    </div>
+                </a>
+            </div>
+
+            <!-- f. Log Out -->
+            <div class="nav-bottom">
+                <a href="INDEX.html" class="nav-item nav-logout" onclick="handleLogout(event)">
+                    <div class="nav-item-left">
+                        <div class="nav-icon"><i class="fa-solid fa-right-from-bracket"></i></div>
+                        <span>Log Out</span>
+                    </div>
+                </a>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT (KOSONG - TERISI DARI MASING-MASING FILE HTML) -->
+        <main class="app-main">
+            <iframe id="content-frame" name="contentFrame" src="" title="Main Content"></iframe>
+        </main>
+
+        <!-- FOOTER -->
+        <footer class="app-footer">
+            #SiagaSalingMenjaga
+        </footer>
+    </div>
+
+    <!-- MODAL ABSENSI CLOUD + HISTORY ABSEN + DOWNLOAD PDF -->
+    <div class="modal-overlay" id="absensiModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Absensi Duty RIC</h3>
+                <button class="modal-close" onclick="closeAbsensiModal()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="formAbsensi" onsubmit="submitCloudAbsensi(event)">
+                <div class="absen-form-grid">
+                    <div class="form-group">
+                        <label>Nama Lengkap</label>
+                        <input type="text" id="inputNama" class="form-control" readonly required>
+                    </div>
+                    <div class="form-group">
+                        <label>Shift Kerja</label>
+                        <select id="inputShift" class="form-control" required>
+                            <option value="Shift 1 (Siang)">Shift 1 (Siang)</option>
+                            <option value="Shift 2 (Malam)">Shift 2 (Malam)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Status Kehadiran</label>
+                        <select id="inputStatus" class="form-control" required>
+                            <option value="Hadir - On Duty">Hadir - On Duty</option>
+                            <option value="Serah Terima Shift">Serah Terima Shift</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="absen-action-row">
+                    <button type="submit" class="btn-submit" id="btnSubmitAbsensi">
+                        <i class="fa-solid fa-check-circle"></i> Simpan Absensi
+                    </button>
+                    <button type="button" class="btn-pdf-download" onclick="downloadAbsensiPDF()">
+                        <i class="fa-solid fa-file-pdf"></i> Download History PDF
+                    </button>
+                </div>
+            </form>
+
+            <!-- TABEL HISTORY ABSEN -->
+            <div class="history-section">
+                <div class="history-header">
+                    <h4><i class="fa-solid fa-clock-rotate-left" style="color:#059669; margin-right:6px;"></i> History Absensi</h4>
+                    <span class="history-badge" id="absensiHistoryCount">0 Data</span>
+                </div>
+                <div class="history-table-wrap">
+                    <table class="history-table">
                         <thead>
                             <tr>
-                                <th>Jenis Unit</th>
-                                <th>No Lambung</th>
-                                <th>Site</th>
-                                <th>Vendor</th>
+                                <th>No</th>
+                                <th>Tanggal & Jam</th>
+                                <th>Nama Lengkap</th>
+                                <th>Shift</th>
+                                <th>Status</th>
                             </tr>
                         </thead>
-                        <tbody id="excelPreviewBody"></tbody>
+                        <tbody id="absensiHistoryBody">
+                            <tr>
+                                <td colspan="5" style="text-align:center; color:#64748b; padding:18px;">Belum ada data history absensi.</td>
+                            </tr>
+                        </tbody>
                     </table>
                 </div>
-            </div>
-
-            <div class="wizard-footer">
-                <button type="button" class="btn-outline" onclick="closeModal('modalUploadExcel')">Batal</button>
-                <button type="button" class="btn-grad" id="btnConfirmImportExcel" disabled onclick="confirmImportExcelUnits()">
-                    <i class="fa-solid fa-file-import"></i> Simpan Data Excel
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- ================= POP UP 4: DOWNLOAD EXCEL / PDF ================= -->
-    <div class="modal-overlay" id="modalExport">
-        <div class="modal-card">
-            <div class="modal-header">
-                <h3>Download Master Data</h3>
-                <button class="modal-close" type="button" onclick="closeModal('modalExport')"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-            <div class="form-group">
-                <label>Pilih Kategori Data yang Diunduh</label>
-                <select id="exportDataset" class="form-control">
-                    <option value="unit">Data Unit Terdaftar</option>
-                    <option value="pengawas">Data Pengawas RIC</option>
-                    <option value="all">Semua Data (Unit & Pengawas)</option>
-                </select>
-            </div>
-            <div class="choice-grid" style="margin-top: 16px;">
-                <div class="choice-card" onclick="exportToExcel()">
-                    <i class="fa-solid fa-file-excel"></i>
-                    <h4>File Excel (.xlsx)</h4>
-                    <span>Format spreadsheet siap olah</span>
-                </div>
-                <div class="choice-card" onclick="exportToPDF()">
-                    <i class="fa-solid fa-file-pdf"></i>
-                    <h4>File PDF (.pdf)</h4>
-                    <span>Laporan dokumen siap cetak</span>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ================= POP UP 5: AKTIVITAS & KONFIRMASI HAPUS ================= -->
-    <div class="modal-overlay" id="modalActivityPopup">
-        <div class="modal-card notif-card">
-            <div class="notif-icon" id="notifIconBox">
-                <i class="fa-solid fa-circle-check" id="notifIconSymbol"></i>
-            </div>
-            <h4 id="notifTitle">Berhasil</h4>
-            <p id="notifMessage">Data berhasil diproses.</p>
-            <div class="notif-actions" id="notifActions">
-                <button class="btn-grad" type="button" onclick="closeModal('modalActivityPopup')">Tutup</button>
             </div>
         </div>
     </div>
 
     <script>
-        // Konfigurasi Endpoint Cloud & Storage
-        const CLOUD_API_URL = "https://script.google.com/macros/s/AKfycbz2hiHS3XWrYeBgCgEJQipv8A3ogX-XP2LAw5DsbriE09YcXMNcN0T1ZCe1kP4a0WvRKA/exec";
+        // Konfigurasi Endpoint Cloud (Google Apps Script Web App URL)
+        const CLOUD_API_URL = "https://script.google.com/macros/s/AKfycbzd_3lDShdGs4rdK3NbW47ptnryGY3UF0PU_qOQiz-xmTmg0OVpjQpf6_iGA2d0c4L6/exec";
         const CLOUD_TIMEOUT_MS = 12000;
-        const CLOUD_MASTER_KEY = "ric_master_data_v1";
-        const LOCAL_BACKUP_KEY = "RIC_PT_MIJ_MASTER_BACKUP_V1";
-        const DB_NAME = "RIC_PT_MIJ_PERMANENT_DB";
-        const DB_VERSION = 1;
-        const STORE_NAME = "master_store";
-        const RECORD_KEY = "ric_master_singleton";
-        const REAL_SYNC_INTERVAL_MS = 100; // Real sync 0.1 detik
+        const ABSENSI_HISTORY_KEY = "ric_absensi_history_v1";
+        const SESSION_STORAGE_KEY = "ric_cloud_session_v1";
+        const ACTIVE_PAGE_KEY = "ric_active_page_v1";
 
-        let masterStore = {
-            units: [],
-            pengawas: [],
-            lastDisplayedSnapshot: {
-                activeTab: "unit",
-                filterSite: "",
-                searchQuery: "",
-                displayedUnitCount: 0,
-                displayedPengawasCount: 0,
-                recordedAt: ""
+        // Daftar Akun Resmi
+        const USERS_DB = {
+            "ODJ39": {
+                password: "ODJ39",
+                fullName: "ADIL MURSIDI GORAN",
+                role: "PIC RIC - PT MIJ"
+            },
+            "KVVLO": {
+                password: "KVVLO",
+                fullName: "SYAHARUDDIN",
+                role: "CO HSE - PT MIJ"
             }
         };
 
-        let pendingExcelUnits = [];
-        let activeTab = "unit";
-        let dbInstance = null;
-        let realSyncTimer = null;
-        let syncQueue = Promise.resolve();
-        let isPullingCloud = false;
+        // State Memori Sesi & History Absensi
+        let sessionUser = null;
+        let absensiHistory = [];
+        let isCloudSyncing = false;
 
-        function escapeHtml(value) {
-            return String(value ?? "")
-                .replace(/&/g, "&amp;")
-                .replace(/</g, "&lt;")
-                .replace(/>/g, "&gt;")
-                .replace(/"/g, "&quot;")
-                .replace(/'/g, "&#39;");
-        }
-
-        function normalizeStore(raw) {
-            const safeUnits = Array.isArray(raw?.units) ? raw.units : [];
-            const safePengawas = Array.isArray(raw?.pengawas) ? raw.pengawas : [];
-            const safeSnap = raw?.lastDisplayedSnapshot && typeof raw.lastDisplayedSnapshot === "object"
-                ? raw.lastDisplayedSnapshot
-                : masterStore.lastDisplayedSnapshot;
-
-            return {
-                units: safeUnits.map((u, idx) => ({
-                    id: String(u.id || `U-NORM-${idx}-${Date.now()}`),
-                    jenis: String(u.jenis || "UNIT").trim().toUpperCase(),
-                    lambung: String(u.lambung || "").trim().toUpperCase(),
-                    site: String(u.site || "BMO 1").trim().toUpperCase(),
-                    vendor: String(u.vendor || "CARTRACK").trim().toUpperCase(),
-                    updatedAt: String(u.updatedAt || getFormattedNow())
-                })).filter(u => u.lambung.length > 0),
-                pengawas: safePengawas.map((p, idx) => ({
-                    id: String(p.id || `P-NORM-${idx}-${Date.now()}`),
-                    nama: String(p.nama || "").trim().toUpperCase(),
-                    site: String(p.site || "BMO 1").trim().toUpperCase(),
-                    jabatan: String(p.jabatan || "LAYER 1").trim().toUpperCase(),
-                    updatedAt: String(p.updatedAt || getFormattedNow())
-                })).filter(p => p.nama.length > 0),
-                lastDisplayedSnapshot: {
-                    activeTab: safeSnap.activeTab === "pengawas" ? "pengawas" : "unit",
-                    filterSite: String(safeSnap.filterSite || ""),
-                    searchQuery: String(safeSnap.searchQuery || ""),
-                    displayedUnitCount: Number(safeSnap.displayedUnitCount || 0),
-                    displayedPengawasCount: Number(safeSnap.displayedPengawasCount || 0),
-                    recordedAt: String(safeSnap.recordedAt || "")
-                }
-            };
-        }
-
-        function isCloudReady() {
+        // ================= CLOUD TRANSPORT LAYER =================
+        function isCloudConfigured() {
             return typeof CLOUD_API_URL === "string" && CLOUD_API_URL.trim().length > 0;
         }
 
-        function mergeById(primaryArr = [], secondaryArr = [], fallbackKeyFn = null) {
-            const seen = new Set();
-            const out = [];
-            [...(Array.isArray(primaryArr) ? primaryArr : []), ...(Array.isArray(secondaryArr) ? secondaryArr : [])].forEach((item) => {
-                if (!item || typeof item !== "object") return;
-                const key = item.id || (fallbackKeyFn ? fallbackKeyFn(item) : JSON.stringify(item));
-                if (!seen.has(key)) {
-                    seen.add(key);
-                    out.push(item);
-                }
+        async function cloudGet(params = {}) {
+            if (!isCloudConfigured()) {
+                return { ok: false, offline: true, data: null };
+            }
+            const url = new URL(CLOUD_API_URL.trim());
+            Object.entries(params).forEach(([k, v]) => {
+                if (v !== undefined && v !== null) url.searchParams.set(k, String(v));
             });
-            return out;
-        }
+            url.searchParams.set("_t", String(Date.now()));
 
-        function enqueueSync(fn) {
-            syncQueue = syncQueue.then(fn).catch((err) => {
-                console.error("Sync queue error:", err);
-                updateSyncIndicator("Sync Siaga", false);
-            });
-            return syncQueue;
-        }
-
-        function updateSyncIndicator(label, isPulse = false) {
-            const textEl = document.getElementById("syncStatusText");
-            const dotEl = document.querySelector(".sync-dot");
-            if (textEl) textEl.textContent = label;
-            if (dotEl) {
-                dotEl.style.transform = isPulse ? "scale(1.35)" : "scale(1)";
-                dotEl.style.background = isPulse ? "#22c55e" : "#10b981";
-            }
-        }
-
-        // ================= PENYIMPANAN PERMANEN (IndexedDB + localStorage + Real Sync 0.1s) =================
-        function openPermanentDB() {
-            return new Promise((resolve, reject) => {
-                if (!("indexedDB" in window)) {
-                    return reject(new Error("IndexedDB tidak didukung"));
-                }
-                if (dbInstance) return resolve(dbInstance);
-                const request = indexedDB.open(DB_NAME, DB_VERSION);
-                request.onupgradeneeded = (e) => {
-                    const db = e.target.result;
-                    if (!db.objectStoreNames.contains(STORE_NAME)) {
-                        db.createObjectStore(STORE_NAME);
-                    }
-                };
-                request.onsuccess = (e) => {
-                    dbInstance = e.target.result;
-                    resolve(dbInstance);
-                };
-                request.onerror = (e) => reject(e.target.error);
-            });
-        }
-
-        function writeLocalStorageBackup(storeObj) {
-            try {
-                localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify(storeObj));
-            } catch (e) {
-                console.warn("localStorage backup gagal:", e);
-            }
-        }
-
-        function readLocalStorageBackup() {
-            try {
-                const raw = localStorage.getItem(LOCAL_BACKUP_KEY);
-                if (!raw) return null;
-                return normalizeStore(JSON.parse(raw));
-            } catch (e) {
-                return null;
-            }
-        }
-
-        async function loadPermanentData() {
-            const backupStore = readLocalStorageBackup();
-            if (backupStore) {
-                masterStore = backupStore;
-            }
-
-            try {
-                const db = await openPermanentDB();
-                await new Promise((resolve) => {
-                    const tx = db.transaction(STORE_NAME, "readonly");
-                    const store = tx.objectStore(STORE_NAME);
-                    const req = store.get(RECORD_KEY);
-                    req.onsuccess = () => {
-                        if (req.result) {
-                            masterStore = normalizeStore(req.result);
-                            writeLocalStorageBackup(masterStore);
-                        }
-                        resolve();
-                    };
-                    req.onerror = () => resolve();
-                });
-            } catch (err) {
-                // Tetap gunakan masterStore dari localStorage backup jika ada
-            }
-
-            return masterStore;
-        }
-
-        async function persistPermanentData() {
-            masterStore = normalizeStore(masterStore);
-            writeLocalStorageBackup(masterStore);
-
-            try {
-                const db = await openPermanentDB();
-                await new Promise((resolve, reject) => {
-                    const tx = db.transaction(STORE_NAME, "readwrite");
-                    const store = tx.objectStore(STORE_NAME);
-                    const req = store.put(masterStore, RECORD_KEY);
-                    req.onsuccess = () => resolve();
-                    req.onerror = () => reject(req.error);
-                });
-            } catch (err) {
-                // Sudah tersimpan di localStorage
-            }
-
-            broadcastMasterData();
-        }
-
-        function broadcastMasterData() {
-            try {
-                if (window.parent && window.parent !== window) {
-                    window.parent.RIC_MASTER_DATA = masterStore;
-                    window.parent.dispatchEvent(new CustomEvent("ricMasterUpdated", { detail: masterStore }));
-                }
-                window.RIC_MASTER_DATA = masterStore;
-            } catch (e) {
-                window.RIC_MASTER_DATA = masterStore;
-            }
-        }
-
-        // Jadwalkan real sync 0.1s (100ms) setiap kali diklik atau data tampil berubah
-        function scheduleRealSync01(triggerSource = "click") {
-            updateSyncIndicator("Real Sync 0.1s...", true);
-            if (realSyncTimer) {
-                clearTimeout(realSyncTimer);
-            }
-            realSyncTimer = setTimeout(() => {
-                realSyncTimer = null;
-                enqueueSync(async () => {
-                    masterStore.lastDisplayedSnapshot.recordedAt = getFormattedNow();
-                    await persistPermanentData();
-                    await syncCloudPayload({
-                        action: "real_sync_01",
-                        trigger: triggerSource,
-                        module: "master",
-                        store: masterStore
-                    });
-                    updateSyncIndicator(`Real Sync 0.1s • Terekam ${masterStore.lastDisplayedSnapshot.recordedAt}`, false);
-                });
-            }, REAL_SYNC_INTERVAL_MS);
-        }
-
-        // Tangkap setiap klik pada halaman agar langsung memicu real sync 0.1s
-        document.addEventListener("click", (event) => {
-            const target = event.target instanceof Element ? event.target.closest("button, a, select, input, .choice-card, .tab-btn, .btn-icon, tr") : null;
-            const sourceLabel = target ? (target.id || target.tagName.toLowerCase()) : "document_click";
-            scheduleRealSync01(`click:${sourceLabel}`);
-        }, true);
-
-        // Kontrol Modal Umum
-        function openModal(id) {
-            const el = document.getElementById(id);
-            if (el) el.classList.add("active");
-            scheduleRealSync01(`openModal:${id}`);
-        }
-
-        function closeModal(id) {
-            const el = document.getElementById(id);
-            if (el) el.classList.remove("active");
-            scheduleRealSync01(`closeModal:${id}`);
-        }
-
-        document.querySelectorAll(".modal-overlay").forEach((overlay) => {
-            overlay.addEventListener("click", (e) => {
-                if (e.target === overlay) {
-                    overlay.classList.remove("active");
-                    scheduleRealSync01(`backdropClose:${overlay.id}`);
-                }
-            });
-        });
-
-        document.addEventListener("keydown", (e) => {
-            if (e.key === "Escape") {
-                const activeModals = Array.from(document.querySelectorAll(".modal-overlay.active"));
-                if (activeModals.length > 0) {
-                    const topModal = activeModals[activeModals.length - 1];
-                    topModal.classList.remove("active");
-                    scheduleRealSync01(`escClose:${topModal.id}`);
-                }
-            }
-        });
-
-        // Pop-up Aktivitas
-        function showActivityPopup(title, message, isDanger = false, onConfirm = null) {
-            const iconBox = document.getElementById("notifIconBox");
-            const iconSym = document.getElementById("notifIconSymbol");
-            const actionsBox = document.getElementById("notifActions");
-
-            document.getElementById("notifTitle").textContent = title;
-            document.getElementById("notifMessage").textContent = message;
-
-            if (isDanger) {
-                iconBox.classList.add("danger");
-                iconSym.className = "fa-solid fa-triangle-exclamation";
-            } else {
-                iconBox.classList.remove("danger");
-                iconSym.className = "fa-solid fa-circle-check";
-            }
-
-            if (typeof onConfirm === "function") {
-                actionsBox.innerHTML = `
-                    <button class="btn-outline" type="button" onclick="closeModal('modalActivityPopup')">Batal</button>
-                    <button class="btn-danger" type="button" id="btnConfirmAction">Ya, Hapus Data</button>
-                `;
-                document.getElementById("btnConfirmAction").onclick = () => {
-                    closeModal("modalActivityPopup");
-                    onConfirm();
-                };
-            } else {
-                actionsBox.innerHTML = `<button class="btn-grad" type="button" onclick="closeModal('modalActivityPopup')">OK</button>`;
-            }
-
-            openModal("modalActivityPopup");
-        }
-
-        // Switch Tab Unit vs Pengawas
-        function switchTab(tab) {
-            activeTab = tab === "pengawas" ? "pengawas" : "unit";
-            document.getElementById("tabBtnUnit").classList.toggle("active", activeTab === "unit");
-            document.getElementById("tabBtnPengawas").classList.toggle("active", activeTab === "pengawas");
-            document.getElementById("viewUnit").classList.toggle("active", activeTab === "unit");
-            document.getElementById("viewPengawas").classList.toggle("active", activeTab === "pengawas");
-            renderTables();
-            scheduleRealSync01(`switchTab:${activeTab}`);
-        }
-
-        function onFilterOrSearchChange() {
-            renderTables();
-            scheduleRealSync01("filterOrSearch");
-        }
-
-        // Render KPI & Tabel + Rekam otomatis data yang tampil
-        function renderTables() {
-            const keyword = document.getElementById("searchInput").value.trim().toUpperCase();
-            const siteFilter = document.getElementById("filterSite").value.trim().toUpperCase();
-
-            // Update KPI
-            document.getElementById("statTotalUnit").textContent = String(masterStore.units.length);
-            document.getElementById("statCartrack").textContent = String(masterStore.units.filter(u => u.vendor === "CARTRACK").length);
-            document.getElementById("statSolo").textContent = String(masterStore.units.filter(u => u.vendor === "SOLO SYSTEM").length);
-            document.getElementById("statTotalPengawas").textContent = String(masterStore.pengawas.length);
-
-            // Filter Unit
-            const filteredUnits = masterStore.units.filter(u => {
-                const matchSite = !siteFilter || String(u.site).toUpperCase() === siteFilter;
-                const matchKey = !keyword ||
-                    String(u.jenis).toUpperCase().includes(keyword) ||
-                    String(u.lambung).toUpperCase().includes(keyword) ||
-                    String(u.site).toUpperCase().includes(keyword) ||
-                    String(u.vendor).toUpperCase().includes(keyword);
-                return matchSite && matchKey;
-            });
-
-            const tbodyUnit = document.getElementById("tbodyUnit");
-            if (filteredUnits.length === 0) {
-                tbodyUnit.innerHTML = `<tr><td colspan="7"><div class="empty-state"><i class="fa-solid fa-folder-open"></i><p>Belum ada data unit terdaftar atau sesuai filter. Klik tombol ADD DATA atau Upload Excel Unit untuk menambahkan.</p></div></td></tr>`;
-            } else {
-                tbodyUnit.innerHTML = filteredUnits.map((u, idx) => `
-                    <tr>
-                        <td>${idx + 1}</td>
-                        <td><span class="badge badge-slate">${escapeHtml(u.jenis)}</span></td>
-                        <td><strong>${escapeHtml(u.lambung)}</strong></td>
-                        <td><span class="badge badge-green">${escapeHtml(u.site)}</span></td>
-                        <td><span class="badge badge-emerald">${escapeHtml(u.vendor)}</span></td>
-                        <td style="color:#64748b; font-size:12px;">${escapeHtml(u.updatedAt)}</td>
-                        <td>
-                            <div class="action-btns">
-                                <button class="btn-icon btn-edit" type="button" title="Ubah Data" onclick="editUnit('${escapeHtml(u.id)}')"><i class="fa-solid fa-pen"></i></button>
-                                <button class="btn-icon btn-delete" type="button" title="Hapus Data" onclick="confirmDeleteUnit('${escapeHtml(u.id)}')"><i class="fa-solid fa-trash"></i></button>
-                            </div>
-                        </td>
-                    </tr>
-                `).join("");
-            }
-
-            // Filter Pengawas
-            const filteredPengawas = masterStore.pengawas.filter(p => {
-                const matchSite = !siteFilter || String(p.site).toUpperCase() === siteFilter;
-                const matchKey = !keyword ||
-                    String(p.nama).toUpperCase().includes(keyword) ||
-                    String(p.site).toUpperCase().includes(keyword) ||
-                    String(p.jabatan).toUpperCase().includes(keyword);
-                return matchSite && matchKey;
-            });
-
-            const tbodyPengawas = document.getElementById("tbodyPengawas");
-            if (filteredPengawas.length === 0) {
-                tbodyPengawas.innerHTML = `<tr><td colspan="6"><div class="empty-state"><i class="fa-solid fa-users-slash"></i><p>Belum ada data pengawas RIC terdaftar atau sesuai filter. Klik tombol ADD DATA untuk menambahkan.</p></div></td></tr>`;
-            } else {
-                tbodyPengawas.innerHTML = filteredPengawas.map((p, idx) => `
-                    <tr>
-                        <td>${idx + 1}</td>
-                        <td><strong>${escapeHtml(p.nama)}</strong></td>
-                        <td><span class="badge badge-green">${escapeHtml(p.site)}</span></td>
-                        <td><span class="badge badge-emerald">${escapeHtml(p.jabatan)}</span></td>
-                        <td style="color:#64748b; font-size:12px;">${escapeHtml(p.updatedAt)}</td>
-                        <td>
-                            <div class="action-btns">
-                                <button class="btn-icon btn-edit" type="button" title="Ubah Data" onclick="editPengawas('${escapeHtml(p.id)}')"><i class="fa-solid fa-pen"></i></button>
-                                <button class="btn-icon btn-delete" type="button" title="Hapus Data" onclick="confirmDeletePengawas('${escapeHtml(p.id)}')"><i class="fa-solid fa-trash"></i></button>
-                            </div>
-                        </td>
-                    </tr>
-                `).join("");
-            }
-
-            // Rekam otomatis snapshot data yang sedang tampil ke store lokal
-            masterStore.lastDisplayedSnapshot = {
-                activeTab,
-                filterSite: siteFilter,
-                searchQuery: keyword,
-                displayedUnitCount: filteredUnits.length,
-                displayedPengawasCount: filteredPengawas.length,
-                recordedAt: getFormattedNow()
-            };
-            writeLocalStorageBackup(masterStore);
-            broadcastMasterData();
-        }
-
-        // ================= FLOW POP UP ADD =================
-        function openAddChoiceModal() {
-            openModal("modalAddChoice");
-        }
-
-        function openUploadExcelModalFromChoice() {
-            closeModal("modalAddChoice");
-            openUploadExcelModal();
-        }
-
-        // ================= FITUR UPLOAD EXCEL DATA UNIT =================
-        function openUploadExcelModal() {
-            pendingExcelUnits = [];
-            document.getElementById("excelFileInput").value = "";
-            document.getElementById("excelFileLabel").textContent = "Klik atau seret file Excel ke sini";
-            document.getElementById("excelPreviewBox").classList.remove("active");
-            document.getElementById("excelPreviewBody").innerHTML = "";
-            document.getElementById("excelPreviewCount").textContent = "0 unit siap diimpor";
-            document.getElementById("excelPreviewSkip").textContent = "";
-            document.getElementById("btnConfirmImportExcel").disabled = true;
-            openModal("modalUploadExcel");
-        }
-
-        function downloadUnitTemplate() {
-            if (typeof XLSX === "undefined") {
-                showActivityPopup("Library Belum Siap", "Komponen Excel (SheetJS) gagal dimuat. Periksa koneksi internet lalu muat ulang.", true);
-                return;
-            }
-            const templateRows = [
-                {
-                    "JENIS UNIT": "BUS",
-                    "NO LAMBUNG": "MIJ-BUS-01",
-                    "SITE": "BMO 1",
-                    "VENDOR": "CARTRACK"
-                },
-                {
-                    "JENIS UNIT": "LV",
-                    "NO LAMBUNG": "MIJ-LV-02",
-                    "SITE": "LMO",
-                    "VENDOR": "SOLO SYSTEM"
-                }
-            ];
-            const ws = XLSX.utils.json_to_sheet(templateRows);
-            ws["!cols"] = [{ wch: 18 }, { wch: 18 }, { wch: 12 }, { wch: 16 }];
-            const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, "Template Unit");
-            XLSX.writeFile(wb, "Template_Upload_Unit_RIC.xlsx");
-        }
-
-        function handleUnitExcelFile(event) {
-            const file = event.target.files && event.target.files[0];
-            if (!file) return;
-            processExcelFile(file);
-        }
-
-        function processExcelFile(file) {
-            if (typeof XLSX === "undefined") {
-                showActivityPopup("Library Belum Siap", "Komponen Excel (SheetJS) gagal dimuat.", true);
-                return;
-            }
-            document.getElementById("excelFileLabel").textContent = file.name;
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                try {
-                    const data = new Uint8Array(e.target.result);
-                    const wb = XLSX.read(data, { type: "array" });
-                    const firstSheetName = wb.SheetNames[0];
-                    if (!firstSheetName) {
-                        throw new Error("Sheet kosong");
-                    }
-                    const firstSheet = wb.Sheets[firstSheetName];
-                    const rows = XLSX.utils.sheet_to_json(firstSheet, { defval: "" });
-
-                    const existingSet = new Set(masterStore.units.map(u => String(u.lambung || "").trim().toUpperCase()));
-                    const validItems = [];
-                    const seenInFile = new Set();
-                    let skippedCount = 0;
-
-                    rows.forEach((raw) => {
-                        const normalized = {};
-                        Object.keys(raw || {}).forEach(k => {
-                            normalized[String(k).trim().toUpperCase()] = String(raw[k] ?? "").trim();
-                        });
-
-                        const lambung = (
-                            normalized["NO LAMBUNG"] ||
-                            normalized["NO. LAMBUNG"] ||
-                            normalized["NOMOR LAMBUNG"] ||
-                            normalized["LAMBUNG"] ||
-                            ""
-                        ).toUpperCase();
-
-                        if (!lambung) return;
-
-                        if (existingSet.has(lambung) || seenInFile.has(lambung)) {
-                            skippedCount++;
-                            return;
-                        }
-                        seenInFile.add(lambung);
-
-                        const jenis = (normalized["JENIS UNIT"] || normalized["JENIS"] || "UNIT").toUpperCase();
-                        const site = (normalized["SITE"] || "BMO 1").toUpperCase();
-                        const vendorRaw = (normalized["VENDOR"] || "CARTRACK").toUpperCase();
-                        const vendor = vendorRaw.includes("SOLO") ? "SOLO SYSTEM" : "CARTRACK";
-
-                        validItems.push({ jenis, lambung, site, vendor });
-                    });
-
-                    pendingExcelUnits = validItems;
-
-                    const previewBox = document.getElementById("excelPreviewBox");
-                    const previewBody = document.getElementById("excelPreviewBody");
-                    const btnImport = document.getElementById("btnConfirmImportExcel");
-
-                    document.getElementById("excelPreviewCount").textContent = `${validItems.length} unit baru siap disimpan`;
-                    document.getElementById("excelPreviewSkip").textContent = skippedCount > 0 ? `${skippedCount} duplikat dilewati` : "";
-
-                    if (validItems.length === 0) {
-                        previewBody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#64748b; padding:18px;">Tidak ada data unit baru yang valid ditemukan. Pastikan kolom <strong>NO LAMBUNG</strong> terisi.</td></tr>`;
-                        btnImport.disabled = true;
-                    } else {
-                        previewBody.innerHTML = validItems.slice(0, 100).map(item => `
-                            <tr>
-                                <td><span class="badge badge-slate">${escapeHtml(item.jenis)}</span></td>
-                                <td><strong>${escapeHtml(item.lambung)}</strong></td>
-                                <td><span class="badge badge-green">${escapeHtml(item.site)}</span></td>
-                                <td><span class="badge badge-emerald">${escapeHtml(item.vendor)}</span></td>
-                            </tr>
-                        `).join("");
-                        btnImport.disabled = false;
-                    }
-
-                    previewBox.classList.add("active");
-                    scheduleRealSync01("excelPreviewLoaded");
-                } catch (err) {
-                    console.error(err);
-                    showActivityPopup("Gagal Membaca File", "Pastikan file yang diunggah berformat Excel (.xlsx/.xls) atau CSV sesuai template.", true);
-                }
-            };
-            reader.onerror = () => {
-                showActivityPopup("Gagal Membaca File", "Terjadi kesalahan saat membaca file dari perangkat.", true);
-            };
-            reader.readAsArrayBuffer(file);
-        }
-
-        async function confirmImportExcelUnits() {
-            if (!pendingExcelUnits.length) return;
-
-            const itemsToImport = [...pendingExcelUnits];
-            pendingExcelUnits = [];
-
-            await enqueueSync(async () => {
-                const updatedAt = getFormattedNow();
-                const nowTs = Date.now();
-                const newUnits = itemsToImport.map((item, idx) => ({
-                    id: `U-${nowTs}-${idx}`,
-                    jenis: item.jenis,
-                    lambung: item.lambung,
-                    site: item.site,
-                    vendor: item.vendor,
-                    updatedAt
-                }));
-
-                masterStore.units = [...newUnits, ...masterStore.units];
-                await persistPermanentData();
-                closeModal("modalUploadExcel");
-                switchTab("unit");
-
-                await syncCloudPayload({ action: "import_units", module: "master", items: newUnits, store: masterStore });
-                showActivityPopup("Impor Excel Berhasil", `Sebanyak ${newUnits.length} unit baru berhasil didaftarkan secara permanen ke Master Data.`);
-            });
-        }
-
-        // Drag & Drop support pada zona upload Excel
-        const dropZone = document.getElementById("excelDropZone");
-        ["dragenter", "dragover"].forEach(evtName => {
-            dropZone.addEventListener(evtName, (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                dropZone.classList.add("dragover");
-            });
-        });
-        ["dragleave", "drop"].forEach(evtName => {
-            dropZone.addEventListener(evtName, (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                dropZone.classList.remove("dragover");
-            });
-        });
-        dropZone.addEventListener("drop", (e) => {
-            const files = e.dataTransfer && e.dataTransfer.files;
-            if (files && files.length > 0) {
-                processExcelFile(files[0]);
-            }
-        });
-
-        // --- WIZARD UNIT ---
-        function openUnitModal(editObj = null) {
-            closeModal("modalAddChoice");
-            document.getElementById("formUnit").reset();
-            document.getElementById("unitJenisLainWrap").style.display = "none";
-
-            if (editObj) {
-                document.getElementById("modalUnitTitle").textContent = "Ubah Data Unit";
-                document.getElementById("unitEditId").value = editObj.id;
-                const standardOptions = Array.from(document.getElementById("unitJenis").options).map(o => o.value);
-                if (standardOptions.includes(editObj.jenis)) {
-                    document.getElementById("unitJenis").value = editObj.jenis;
-                } else {
-                    document.getElementById("unitJenis").value = "LAINNYA";
-                    document.getElementById("unitJenisLainWrap").style.display = "block";
-                    document.getElementById("unitJenisLain").value = editObj.jenis;
-                }
-                document.getElementById("unitLambung").value = editObj.lambung;
-                document.getElementById("unitSite").value = editObj.site;
-                document.getElementById("unitVendor").value = editObj.vendor;
-            } else {
-                document.getElementById("modalUnitTitle").textContent = "Pendaftaran Data Unit";
-                document.getElementById("unitEditId").value = "";
-            }
-
-            goUnitStep(1);
-            openModal("modalUnit");
-        }
-
-        function toggleOtherUnit() {
-            const val = document.getElementById("unitJenis").value;
-            document.getElementById("unitJenisLainWrap").style.display = val === "LAINNYA" ? "block" : "none";
-        }
-
-        function goUnitStep(step) {
-            for (let i = 1; i <= 4; i++) {
-                document.getElementById(`uStep${i}`).classList.toggle("active", i === step);
-                const dot = document.getElementById(`uDot${i}`);
-                dot.classList.toggle("active", i === step);
-                dot.classList.toggle("done", i < step);
-            }
-        }
-
-        function validateUnitStep2() {
-            const lambung = document.getElementById("unitLambung").value.trim();
-            if (!lambung) {
-                showActivityPopup("Input Belum Lengkap", "Silakan isi Nomor Lambung Unit terlebih dahulu.", true);
-                return;
-            }
-            goUnitStep(3);
-        }
-
-        function getFormattedNow() {
-            const now = new Date();
-            const pad = n => String(n).padStart(2, "0");
-            return `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
-        }
-
-        async function saveUnitData(event) {
-            event.preventDefault();
-            const editId = document.getElementById("unitEditId").value.trim();
-            let jenis = document.getElementById("unitJenis").value;
-            if (jenis === "LAINNYA") {
-                jenis = document.getElementById("unitJenisLain").value.trim().toUpperCase() || "UNIT LAINNYA";
-            }
-            const lambung = document.getElementById("unitLambung").value.trim().toUpperCase();
-            const site = document.getElementById("unitSite").value;
-            const vendor = document.getElementById("unitVendor").value;
-            const updatedAt = getFormattedNow();
-
-            if (!lambung) {
-                goUnitStep(2);
-                showActivityPopup("Input Belum Lengkap", "Nomor Lambung Unit wajib diisi.", true);
-                return;
-            }
-
-            await enqueueSync(async () => {
-                if (editId) {
-                    const idx = masterStore.units.findIndex(u => u.id === editId);
-                    const updatedItem = { id: editId, jenis, lambung, site, vendor, updatedAt };
-                    if (idx !== -1) {
-                        masterStore.units[idx] = updatedItem;
-                    } else {
-                        masterStore.units.unshift(updatedItem);
-                    }
-                    await persistPermanentData();
-                    closeModal("modalUnit");
-                    switchTab("unit");
-                    await syncCloudPayload({ action: "update_unit", module: "master", data: updatedItem, store: masterStore });
-                    showActivityPopup("Data Unit Diperbarui", `Unit ${lambung} (${jenis} - ${site}) telah disimpan permanen dan siap digunakan di seluruh sistem.`);
-                } else {
-                    const newItem = {
-                        id: "U-" + Date.now(),
-                        jenis,
-                        lambung,
-                        site,
-                        vendor,
-                        updatedAt
-                    };
-                    masterStore.units.unshift(newItem);
-                    await persistPermanentData();
-                    closeModal("modalUnit");
-                    switchTab("unit");
-                    await syncCloudPayload({ action: "add_unit", module: "master", data: newItem, store: masterStore });
-                    showActivityPopup("Unit Berhasil Didaftarkan", `Unit ${lambung} (${jenis} - ${vendor}) telah tersimpan permanen di Master Data.`);
-                }
-            });
-        }
-
-        function editUnit(id) {
-            const item = masterStore.units.find(u => u.id === id);
-            if (item) openUnitModal(item);
-        }
-
-        function confirmDeleteUnit(id) {
-            const item = masterStore.units.find(u => u.id === id);
-            if (!item) return;
-            showActivityPopup(
-                "Hapus Data Unit?",
-                `Apakah Anda yakin ingin menghapus unit ${item.lambung} (${item.jenis}) secara permanen?`,
-                true,
-                () => {
-                    enqueueSync(async () => {
-                        masterStore.units = masterStore.units.filter(u => u.id !== id);
-                        await persistPermanentData();
-                        renderTables();
-                        await syncCloudPayload({ action: "delete_unit", module: "master", id, store: masterStore });
-                        showActivityPopup("Data Terhapus", `Unit ${item.lambung} telah dihapus dari sistem.`);
-                    });
-                }
-            );
-        }
-
-        // --- WIZARD PENGAWAS RIC ---
-        function openPengawasModal(editObj = null) {
-            closeModal("modalAddChoice");
-            document.getElementById("formPengawas").reset();
-
-            if (editObj) {
-                document.getElementById("modalPengawasTitle").textContent = "Ubah Data Pengawas RIC";
-                document.getElementById("pengawasEditId").value = editObj.id;
-                document.getElementById("pengawasNama").value = editObj.nama;
-                document.getElementById("pengawasSite").value = editObj.site;
-                document.getElementById("pengawasJabatan").value = editObj.jabatan;
-            } else {
-                document.getElementById("modalPengawasTitle").textContent = "Pendaftaran Pengawas RIC";
-                document.getElementById("pengawasEditId").value = "";
-            }
-
-            goPengawasStep(1);
-            openModal("modalPengawas");
-        }
-
-        function goPengawasStep(step) {
-            for (let i = 1; i <= 3; i++) {
-                document.getElementById(`pStep${i}`).classList.toggle("active", i === step);
-                const dot = document.getElementById(`pDot${i}`);
-                dot.classList.toggle("active", i === step);
-                dot.classList.toggle("done", i < step);
-            }
-        }
-
-        function validatePengawasStep1() {
-            const nama = document.getElementById("pengawasNama").value.trim();
-            if (!nama) {
-                showActivityPopup("Input Belum Lengkap", "Silakan masukkan Nama Pengawas terlebih dahulu.", true);
-                return;
-            }
-            goPengawasStep(2);
-        }
-
-        async function savePengawasData(event) {
-            event.preventDefault();
-            const editId = document.getElementById("pengawasEditId").value.trim();
-            const nama = document.getElementById("pengawasNama").value.trim().toUpperCase();
-            const site = document.getElementById("pengawasSite").value;
-            const jabatan = document.getElementById("pengawasJabatan").value;
-            const updatedAt = getFormattedNow();
-
-            if (!nama) {
-                goPengawasStep(1);
-                showActivityPopup("Input Belum Lengkap", "Nama Pengawas wajib diisi.", true);
-                return;
-            }
-
-            await enqueueSync(async () => {
-                if (editId) {
-                    const idx = masterStore.pengawas.findIndex(p => p.id === editId);
-                    const updatedItem = { id: editId, nama, site, jabatan, updatedAt };
-                    if (idx !== -1) {
-                        masterStore.pengawas[idx] = updatedItem;
-                    } else {
-                        masterStore.pengawas.unshift(updatedItem);
-                    }
-                    await persistPermanentData();
-                    closeModal("modalPengawas");
-                    switchTab("pengawas");
-                    await syncCloudPayload({ action: "update_pengawas", module: "master", data: updatedItem, store: masterStore });
-                    showActivityPopup("Data Pengawas Diperbarui", `Data ${nama} (${jabatan} - ${site}) telah disimpan permanen.`);
-                } else {
-                    const newItem = {
-                        id: "P-" + Date.now(),
-                        nama,
-                        site,
-                        jabatan,
-                        updatedAt
-                    };
-                    masterStore.pengawas.unshift(newItem);
-                    await persistPermanentData();
-                    closeModal("modalPengawas");
-                    switchTab("pengawas");
-                    await syncCloudPayload({ action: "add_pengawas", module: "master", data: newItem, store: masterStore });
-                    showActivityPopup("Pengawas Berhasil Didaftarkan", `${nama} (${jabatan} - ${site}) telah tersimpan permanen di Master Data.`);
-                }
-            });
-        }
-
-        function editPengawas(id) {
-            const item = masterStore.pengawas.find(p => p.id === id);
-            if (item) openPengawasModal(item);
-        }
-
-        function confirmDeletePengawas(id) {
-            const item = masterStore.pengawas.find(p => p.id === id);
-            if (!item) return;
-            showActivityPopup(
-                "Hapus Data Pengawas?",
-                `Apakah Anda yakin ingin menghapus ${item.nama} (${item.jabatan}) secara permanen?`,
-                true,
-                () => {
-                    enqueueSync(async () => {
-                        masterStore.pengawas = masterStore.pengawas.filter(p => p.id !== id);
-                        await persistPermanentData();
-                        renderTables();
-                        await syncCloudPayload({ action: "delete_pengawas", module: "master", id, store: masterStore });
-                        showActivityPopup("Data Terhapus", `Pengawas ${item.nama} telah dihapus dari sistem.`);
-                    });
-                }
-            );
-        }
-
-        // ================= SINKRONISASI CLOUD =================
-        function postToParentBridge(msgObj) {
-            try {
-                if (window.parent && window.parent !== window) {
-                    window.parent.postMessage(msgObj, "*");
-                    return true;
-                }
-            } catch (e) {}
-            return false;
-        }
-
-        async function fetchWithTimeout(url, options, timeoutMs) {
             const controller = new AbortController();
-            const timer = setTimeout(() => controller.abort(), timeoutMs);
+            const timer = setTimeout(() => controller.abort(), CLOUD_TIMEOUT_MS);
+
             try {
-                return await fetch(url, { ...options, signal: controller.signal });
-            } finally {
+                const res = await fetch(url.toString(), {
+                    method: "GET",
+                    cache: "no-store",
+                    signal: controller.signal
+                });
                 clearTimeout(timer);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const json = await res.json();
+                return { ok: true, data: json };
+            } catch (err) {
+                clearTimeout(timer);
+                console.warn("Cloud GET fallback:", err);
+                return { ok: false, error: err, data: null };
             }
         }
 
-        async function syncCloudPayload(payload) {
-            if (!isCloudReady()) return;
-            const enriched = {
-                ...payload,
-                timestamp: new Date().toISOString()
-            };
-
-            postToParentBridge({ type: "RIC_CLOUD_POST", payload: enriched });
+        async function cloudPost(payload = {}, expectJson = false) {
+            if (!isCloudConfigured()) {
+                return { ok: false, offline: true, data: null };
+            }
+            const endpoint = CLOUD_API_URL.trim();
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), CLOUD_TIMEOUT_MS);
 
             try {
-                await fetchWithTimeout(CLOUD_API_URL.trim(), {
-                    method: "POST",
-                    mode: "no-cors",
-                    headers: { "Content-Type": "text/plain;charset=utf-8" },
-                    body: JSON.stringify(enriched)
-                }, CLOUD_TIMEOUT_MS);
-
-                if (payload && payload.store) {
-                    await fetchWithTimeout(CLOUD_API_URL.trim(), {
+                if (expectJson) {
+                    const res = await fetch(endpoint, {
+                        method: "POST",
+                        headers: { "Content-Type": "text/plain;charset=utf-8" },
+                        body: JSON.stringify(payload),
+                        signal: controller.signal
+                    });
+                    clearTimeout(timer);
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    const data = await res.json().catch(() => ({}));
+                    return { ok: true, data };
+                } else {
+                    await fetch(endpoint, {
                         method: "POST",
                         mode: "no-cors",
                         headers: { "Content-Type": "text/plain;charset=utf-8" },
-                        body: JSON.stringify({
-                            action: "setStore",
-                            key: CLOUD_MASTER_KEY,
-                            value: payload.store,
-                            timestamp: new Date().toISOString()
-                        })
-                    }, CLOUD_TIMEOUT_MS).catch(() => {});
+                        body: JSON.stringify(payload),
+                        signal: controller.signal
+                    });
+                    clearTimeout(timer);
+                    return { ok: true, opaque: true };
                 }
-            } catch (e) {
-                console.error(e);
+            } catch (err) {
+                clearTimeout(timer);
+                console.warn("Cloud POST fallback:", err);
+                return { ok: false, error: err };
             }
         }
 
-        // ================= DOWNLOAD EXCEL & PDF =================
-        function openExportModal() {
-            document.getElementById("exportDataset").value = activeTab;
-            openModal("modalExport");
-        }
+        function mergeAbsensiRecords(primaryList = [], secondaryList = []) {
+            const seen = new Set();
+            const merged = [];
+            const combined = [...(Array.isArray(primaryList) ? primaryList : []), ...(Array.isArray(secondaryList) ? secondaryList : [])];
 
-        function exportToExcel() {
-            if (typeof XLSX === "undefined") {
-                showActivityPopup("Library Belum Siap", "Komponen Excel (SheetJS) gagal dimuat.", true);
-                return;
-            }
-            const choice = document.getElementById("exportDataset").value;
-            const wb = XLSX.utils.book_new();
-
-            if (choice === "unit" || choice === "all") {
-                const unitRows = masterStore.units.length
-                    ? masterStore.units.map((u, i) => ({
-                        "No": i + 1,
-                        "Jenis Unit": u.jenis,
-                        "No Lambung": u.lambung,
-                        "Site": u.site,
-                        "Vendor": u.vendor,
-                        "Waktu Input": u.updatedAt
-                    }))
-                    : [{ "No": "-", "Jenis Unit": "-", "No Lambung": "Belum ada data", "Site": "-", "Vendor": "-", "Waktu Input": "-" }];
-                const wsUnit = XLSX.utils.json_to_sheet(unitRows);
-                XLSX.utils.book_append_sheet(wb, wsUnit, "Data Unit");
-            }
-
-            if (choice === "pengawas" || choice === "all") {
-                const pengawasRows = masterStore.pengawas.length
-                    ? masterStore.pengawas.map((p, i) => ({
-                        "No": i + 1,
-                        "Nama Pengawas": p.nama,
-                        "Site": p.site,
-                        "Jabatan (Layer)": p.jabatan,
-                        "Waktu Input": p.updatedAt
-                    }))
-                    : [{ "No": "-", "Nama Pengawas": "Belum ada data", "Site": "-", "Jabatan (Layer)": "-", "Waktu Input": "-" }];
-                const wsPengawas = XLSX.utils.json_to_sheet(pengawasRows);
-                XLSX.utils.book_append_sheet(wb, wsPengawas, "Data Pengawas RIC");
-            }
-
-            XLSX.writeFile(wb, "Master_Data_RIC_PT_MIJ.xlsx");
-            closeModal("modalExport");
-            showActivityPopup("Download Excel Berhasil", "File Master_Data_RIC_PT_MIJ.xlsx berhasil diunduh ke perangkat Anda.");
-        }
-
-        function exportToPDF() {
-            if (!window.jspdf || !window.jspdf.jsPDF) {
-                showActivityPopup("Library Belum Siap", "Komponen PDF (jsPDF) gagal dimuat.", true);
-                return;
-            }
-            const choice = document.getElementById("exportDataset").value;
-            const { jsPDF } = window.jspdf;
-            const doc = new jsPDF();
-
-            doc.setFontSize(14);
-            doc.setTextColor(6, 95, 70);
-            doc.text("RISK INTERVENTION CENTRE - PT MAJAU INTI JAYA", 14, 16);
-            doc.setFontSize(10);
-            doc.setTextColor(100, 116, 139);
-            doc.text(`Laporan Master Data | Dicetak: ${getFormattedNow()}`, 14, 22);
-
-            let currentY = 28;
-
-            if (choice === "unit" || choice === "all") {
-                doc.setFontSize(11);
-                doc.setTextColor(15, 23, 42);
-                doc.text("1. DAFTAR DATA UNIT OPERASIONAL", 14, currentY);
-                const unitBody = masterStore.units.length
-                    ? masterStore.units.map((u, i) => [i + 1, u.jenis, u.lambung, u.site, u.vendor, u.updatedAt])
-                    : [["-", "-", "Belum ada data unit terdaftar", "-", "-", "-"]];
-                doc.autoTable({
-                    startY: currentY + 4,
-                    head: [["No", "Jenis Unit", "No Lambung", "Site", "Vendor", "Waktu Input"]],
-                    body: unitBody,
-                    headStyles: { fillColor: [6, 95, 70] },
-                    styles: { fontSize: 9 }
-                });
-                currentY = (doc.lastAutoTable && doc.lastAutoTable.finalY ? doc.lastAutoTable.finalY : currentY + 20) + 12;
-            }
-
-            if (choice === "pengawas" || choice === "all") {
-                doc.setFontSize(11);
-                doc.setTextColor(15, 23, 42);
-                doc.text(choice === "all" ? "2. DAFTAR PENGAWAS RIC" : "1. DAFTAR PENGAWAS RIC", 14, currentY);
-                const pengawasBody = masterStore.pengawas.length
-                    ? masterStore.pengawas.map((p, i) => [i + 1, p.nama, p.site, p.jabatan, p.updatedAt])
-                    : [["-", "Belum ada data pengawas terdaftar", "-", "-", "-"]];
-                doc.autoTable({
-                    startY: currentY + 4,
-                    head: [["No", "Nama Pengawas", "Site", "Jabatan (Layer)", "Waktu Input"]],
-                    body: pengawasBody,
-                    headStyles: { fillColor: [6, 95, 70] },
-                    styles: { fontSize: 9 }
-                });
-            }
-
-            doc.save("Master_Data_RIC_PT_MIJ.pdf");
-            closeModal("modalExport");
-            showActivityPopup("Download PDF Berhasil", "File Master_Data_RIC_PT_MIJ.pdf berhasil diunduh ke perangkat Anda.");
-        }
-
-        // Inisialisasi: Muat data permanen terlebih dahulu lalu render & sinkron
-        (async function initMaster() {
-            await loadPermanentData();
-            activeTab = masterStore.lastDisplayedSnapshot?.activeTab === "pengawas" ? "pengawas" : "unit";
-            document.getElementById("filterSite").value = masterStore.lastDisplayedSnapshot?.filterSite || "";
-            document.getElementById("searchInput").value = masterStore.lastDisplayedSnapshot?.searchQuery || "";
-            document.getElementById("tabBtnUnit").classList.toggle("active", activeTab === "unit");
-            document.getElementById("tabBtnPengawas").classList.toggle("active", activeTab === "pengawas");
-            document.getElementById("viewUnit").classList.toggle("active", activeTab === "unit");
-            document.getElementById("viewPengawas").classList.toggle("active", activeTab === "pengawas");
-
-            renderTables();
-            if (isCloudReady()) {
-                await syncFromCloud(false);
-            }
-        })();
-
-        // Tangkap refresh / reload di dalam iframe atau browser agar data tersimpan lebih dulu
-        window.addEventListener("beforeunload", () => {
-            masterStore.lastDisplayedSnapshot.recordedAt = getFormattedNow();
-            writeLocalStorageBackup(masterStore);
-            try {
-                if (dbInstance) {
-                    const tx = dbInstance.transaction(STORE_NAME, "readwrite");
-                    tx.objectStore(STORE_NAME).put(masterStore, RECORD_KEY);
+            combined.forEach((item) => {
+                if (!item || typeof item !== "object") return;
+                const recordId = item.id || `${item.timestamp || ""}|${item.username || item.nama || ""}|${item.shift || ""}|${item.status || ""}`;
+                if (!seen.has(recordId)) {
+                    seen.add(recordId);
+                    merged.push({
+                        id: item.id || recordId,
+                        timestamp: item.timestamp || new Date().toISOString(),
+                        username: item.username || "",
+                        nama: item.nama || "-",
+                        shift: item.shift || "-",
+                        status: item.status || "-",
+                        synced: item.synced !== undefined ? item.synced : true
+                    });
                 }
-            } catch (e) {}
-        });
+            });
 
-        async function syncFromCloud(showPopup = false) {
-            if (isPullingCloud) return;
-            isPullingCloud = true;
+            merged.sort((a, b) => {
+                const ta = new Date(a.timestamp).getTime() || 0;
+                const tb = new Date(b.timestamp).getTime() || 0;
+                return tb - ta;
+            });
+
+            return merged;
+        }
+
+        async function syncAbsensiFromCloud() {
+            if (!isCloudConfigured() || isCloudSyncing) return;
+            isCloudSyncing = true;
             try {
-                await loadPermanentData();
-                if (isCloudReady()) {
-                    try {
-                        const res = await fetchWithTimeout(`${CLOUD_API_URL.trim()}?action=getMaster&_t=${Date.now()}`, {
-                            method: "GET",
-                            cache: "no-store"
-                        }, CLOUD_TIMEOUT_MS);
-                        const json = await res.json().catch(() => null);
-                        let cloudStore = null;
-
-                        if (json && Array.isArray(json.units) && Array.isArray(json.pengawas)) {
-                            cloudStore = json;
-                        } else if (json && json.value && Array.isArray(json.value.units) && Array.isArray(json.value.pengawas)) {
-                            cloudStore = json.value;
-                        }
-
-                        if (cloudStore) {
-                            const normalizedCloud = normalizeStore(cloudStore);
-                            masterStore = normalizeStore({
-                                ...masterStore,
-                                units: mergeById(masterStore.units, normalizedCloud.units, (u) => `${u.lambung || ""}|${u.site || ""}`),
-                                pengawas: mergeById(masterStore.pengawas, normalizedCloud.pengawas, (p) => `${p.nama || ""}|${p.site || ""}|${p.jabatan || ""}`)
-                            });
-                            await persistPermanentData();
-                        }
-                    } catch (e) {
-                        console.error(e);
+                const res = await cloudGet({ action: "getAbsensi" });
+                if (res.ok && res.data) {
+                    const cloudItems = Array.isArray(res.data)
+                        ? res.data
+                        : (Array.isArray(res.data.records) ? res.data.records : (Array.isArray(res.data.data) ? res.data.data : []));
+                    if (cloudItems.length > 0) {
+                        absensiHistory = mergeAbsensiRecords(cloudItems, absensiHistory);
+                        saveAbsensiHistory();
+                        renderAbsensiHistoryTable();
+                        refreshHeaderAbsensiState();
                     }
                 }
-                renderTables();
-                if (showPopup) {
-                    showActivityPopup("Sinkronisasi Selesai", "Seluruh data Unit dan Pengawas RIC telah diperbarui dan terekam.");
-                }
             } finally {
-                isPullingCloud = false;
+                isCloudSyncing = false;
             }
         }
+
+        function refreshHeaderAbsensiState() {
+            if (!sessionUser) return;
+            const todayStr = new Date().toISOString().slice(0, 10);
+            const latestToday = absensiHistory.find((item) => {
+                const sameUser = (item.username && item.username === sessionUser.username) || (item.nama && item.nama === sessionUser.nama);
+                const itemDate = item.timestamp ? new Date(item.timestamp).toISOString().slice(0, 10) : "";
+                return sameUser && itemDate === todayStr;
+            });
+
+            const btnAbsen = document.getElementById('btnAbsensi');
+            const labelAbsen = document.getElementById('absensiLabel');
+            if (latestToday) {
+                sessionUser.absen = true;
+                sessionUser.shift = latestToday.shift || sessionUser.shift;
+                document.getElementById('displayUserShift').textContent = sessionUser.shift;
+                if (btnAbsen) btnAbsen.classList.add('checked-in');
+                if (labelAbsen) labelAbsen.textContent = "Hadir";
+            }
+        }
+
+        function persistSession(userObj) {
+            try {
+                if (userObj) {
+                    sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(userObj));
+                } else {
+                    sessionStorage.removeItem(SESSION_STORAGE_KEY);
+                }
+            } catch (e) {}
+        }
+
+        function loadPersistedSession() {
+            try {
+                const raw = sessionStorage.getItem(SESSION_STORAGE_KEY);
+                if (!raw) return null;
+                const parsed = JSON.parse(raw);
+                if (parsed && parsed.username && parsed.nama) return parsed;
+            } catch (e) {}
+            return null;
+        }
+
+        function saveActivePage(page) {
+            try {
+                if (page) sessionStorage.setItem(ACTIVE_PAGE_KEY, page);
+                else sessionStorage.removeItem(ACTIVE_PAGE_KEY);
+            } catch (e) {}
+        }
+
+        function getSavedActivePage() {
+            try {
+                return sessionStorage.getItem(ACTIVE_PAGE_KEY) || "D.html";
+            } catch (e) {
+                return "DASHBOARD.html";
+            }
+        }
+
+        function loadAbsensiHistory() {
+            try {
+                const raw = localStorage.getItem(ABSENSI_HISTORY_KEY);
+                absensiHistory = raw ? JSON.parse(raw) : [];
+                if (!Array.isArray(absensiHistory)) absensiHistory = [];
+            } catch (e) {
+                absensiHistory = [];
+            }
+            renderAbsensiHistoryTable();
+        }
+
+        function saveAbsensiHistory() {
+            try {
+                localStorage.setItem(ABSENSI_HISTORY_KEY, JSON.stringify(absensiHistory));
+            } catch (e) {}
+        }
+
+        function formatAbsenDateTime(isoStr) {
+            const d = isoStr ? new Date(isoStr) : new Date();
+            if (isNaN(d.getTime())) return isoStr || "-";
+            const pad = (n) => String(n).padStart(2, '0');
+            return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+        }
+
+        function renderAbsensiHistoryTable() {
+            const tbody = document.getElementById('absensiHistoryBody');
+            const badge = document.getElementById('absensiHistoryCount');
+            if (!tbody) return;
+
+            if (badge) badge.textContent = `${absensiHistory.length} Data`;
+
+            if (absensiHistory.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#64748b; padding:18px;">Belum ada data history absensi.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = absensiHistory.map((item, idx) => `
+                <tr>
+                    <td>${idx + 1}</td>
+                    <td>${formatAbsenDateTime(item.timestamp)}</td>
+                    <td><strong>${item.nama || "-"}</strong></td>
+                    <td>${item.shift || "-"}</td>
+                    <td>${item.status || "-"}</td>
+                </tr>
+            `).join("");
+        }
+
+        function downloadAbsensiPDF() {
+            if (!absensiHistory || absensiHistory.length === 0) {
+                alert("Belum ada data history absensi untuk diunduh ke PDF.");
+                return;
+            }
+
+            const jspdfLib = window.jspdf && window.jspdf.jsPDF ? window.jspdf.jsPDF : null;
+            if (!jspdfLib) {
+                alert("Pustaka PDF sedang dimuat, silakan coba beberapa saat lagi.");
+                return;
+            }
+
+            const doc = new jspdfLib({ orientation: "portrait", unit: "mm", format: "a4" });
+            const now = new Date();
+            const pad = (n) => String(n).padStart(2, '0');
+            const dateStamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(14);
+            doc.setTextColor(6, 78, 59);
+            doc.text("HISTORY ABSENSI DUTY - RISK INTERVENTION CENTRE", 14, 16);
+
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(10);
+            doc.setTextColor(71, 85, 105);
+            doc.text("PT Majau Inti Jaya | #SiagaSalingMenjaga", 14, 22);
+            doc.text(`Dicetak pada: ${formatAbsenDateTime(now.toISOString())}`, 14, 27);
+
+            const tableRows = absensiHistory.map((item, index) => [
+                index + 1,
+                formatAbsenDateTime(item.timestamp),
+                item.nama || "-",
+                item.username || "-",
+                item.shift || "-",
+                item.status || "-"
+            ]);
+
+            if (typeof doc.autoTable === "function") {
+                doc.autoTable({
+                    startY: 32,
+                    head: [["No", "Tanggal & Jam", "Nama Lengkap", "ID User", "Shift Kerja", "Status Kehadiran"]],
+                    body: tableRows,
+                    theme: "grid",
+                    headStyles: { fillColor: [6, 95, 70], textColor: [255, 255, 255], fontStyle: "bold" },
+                    styles: { fontSize: 9, cellPadding: 2.5 }
+                });
+            } else {
+                let yPos = 35;
+                tableRows.forEach((r) => {
+                    doc.text(`${r[0]}. ${r[1]} | ${r[2]} | ${r[4]} | ${r[5]}`, 14, yPos);
+                    yPos += 6;
+                });
+            }
+
+            doc.save(`History_Absensi_RIC_PT_MIJ_${dateStamp}.pdf`);
+        }
+
+        function activateAppSession(userObj, targetPage = "DASHBOARD.html") {
+            sessionUser = { ...userObj };
+            persistSession(sessionUser);
+
+            document.getElementById('displayUserName').textContent = sessionUser.nama;
+            document.getElementById('displayUserShift').textContent = sessionUser.role;
+            const initials = sessionUser.nama.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
+            document.getElementById('userInitial').textContent = initials;
+
+            const btnAbsen = document.getElementById('btnAbsensi');
+            btnAbsen.classList.remove('checked-in');
+            document.getElementById('absensiLabel').textContent = "Absensi";
+
+            loadAbsensiHistory();
+            refreshHeaderAbsensiState();
+
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('appShell').classList.add('active');
+
+            const pageToLoad = targetPage || "DASHBOARD.html";
+            saveActivePage(pageToLoad);
+            highlightNavForPage(pageToLoad);
+            document.getElementById('content-frame').src = pageToLoad;
+
+            if (isCloudConfigured()) {
+                syncAbsensiFromCloud();
+            }
+        }
+
+        function highlightNavForPage(targetUrl) {
+            document.querySelectorAll('.nav-item, .submenu-item').forEach(item => {
+                if (item.id !== 'btnActivity') {
+                    item.classList.remove('active');
+                }
+            });
+            const matched = document.querySelector(`[data-page="${targetUrl}"]`);
+            if (matched) {
+                matched.classList.add('active');
+                if (matched.classList.contains('submenu-item')) {
+                    document.getElementById('btnActivity').classList.add('open');
+                    document.getElementById('submenuActivity').classList.add('show');
+                }
+            }
+        }
+
+        // 0. Autentikasi Login (Lokal + Opsional Cloud Auth)
+        function togglePasswordVisibility() {
+            const passInput = document.getElementById('loginPass');
+            const eyeIcon = document.getElementById('eyeIcon');
+            if (passInput.type === 'password') {
+                passInput.type = 'text';
+                eyeIcon.classList.replace('fa-eye', 'fa-eye-slash');
+            } else {
+                passInput.type = 'password';
+                eyeIcon.classList.replace('fa-eye-slash', 'fa-eye');
+            }
+        }
+
+        async function handleLogin(event) {
+            event.preventDefault();
+            const username = document.getElementById('loginUser').value.trim().toUpperCase();
+            const password = document.getElementById('loginPass').value.trim();
+            const errorBox = document.getElementById('loginError');
+
+            let userRecord = USERS_DB[username];
+            let authenticated = Boolean(userRecord && userRecord.password === password);
+
+            if (!authenticated && isCloudConfigured()) {
+                const cloudAuth = await cloudGet({ action: "auth", username, password });
+                if (cloudAuth.ok && cloudAuth.data && cloudAuth.data.authenticated) {
+                    authenticated = true;
+                    userRecord = {
+                        password,
+                        fullName: cloudAuth.data.fullName || username,
+                        role: cloudAuth.data.role || "PIC RIC - PT MIJ"
+                    };
+                }
+            }
+
+            if (authenticated && userRecord) {
+                errorBox.style.display = 'none';
+                const activeUser = {
+                    username: username,
+                    nama: userRecord.fullName,
+                    role: userRecord.role,
+                    shift: "Shift Duty",
+                    absen: false,
+                    loginAt: new Date().toISOString()
+                };
+
+                if (isCloudConfigured()) {
+                    cloudPost({
+                        action: "login",
+                        timestamp: activeUser.loginAt,
+                        username: activeUser.username,
+                        nama: activeUser.nama,
+                        role: activeUser.role
+                    });
+                }
+
+                activateAppSession(activeUser, "DASHBOARD.html");
+            } else {
+                errorBox.style.display = 'block';
+            }
+        }
+
+        // 1. Live Clock
+        function updateClock() {
+            const now = new Date();
+            const pad = (n) => String(n).padStart(2, '0');
+            const timeStr = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+            document.getElementById('liveClock').textContent = timeStr;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // 2. Toggle Sidebar Mobile
+        const sidebar = document.getElementById('appSidebar');
+        const backdrop = document.getElementById('sidebarBackdrop');
+        const toggleBtn = document.getElementById('sidebarToggle');
+
+        function closeMobileSidebar() {
+            sidebar.classList.remove('open');
+            backdrop.classList.remove('active');
+        }
+
+        toggleBtn.addEventListener('click', () => {
+            sidebar.classList.toggle('open');
+            backdrop.classList.toggle('active');
+        });
+
+        backdrop.addEventListener('click', closeMobileSidebar);
+
+        // 3. Toggle Submenu Activity
+        function toggleActivityMenu(btn) {
+            btn.classList.toggle('open');
+            const submenu = document.getElementById('submenuActivity');
+            submenu.classList.toggle('show');
+        }
+
+        // 4. Navigasi Halaman Dinamis ke Main Content
+        function navigatePage(event, el) {
+            event.preventDefault();
+            const targetUrl = el.getAttribute('data-page');
+
+            highlightNavForPage(targetUrl);
+            saveActivePage(targetUrl);
+            document.getElementById('content-frame').src = targetUrl;
+            closeMobileSidebar();
+        }
+
+        // 5. Log Out kembali ke halaman login awal (INDEX.html)
+        function handleLogout(event) {
+            event.preventDefault();
+            const prevUser = sessionUser;
+            sessionUser = null;
+            persistSession(null);
+            saveActivePage("DASHBOARD.html");
+
+            if (isCloudConfigured() && prevUser) {
+                cloudPost({
+                    action: "logout",
+                    timestamp: new Date().toISOString(),
+                    username: prevUser.username,
+                    nama: prevUser.nama
+                });
+            }
+
+            document.getElementById('loginUser').value = "";
+            document.getElementById('loginPass').value = "";
+            document.getElementById('content-frame').src = "";
+            closeMobileSidebar();
+
+            document.querySelectorAll('.nav-item, .submenu-item').forEach(item => {
+                item.classList.remove('active', 'open');
+            });
+            document.getElementById('submenuActivity').classList.remove('show');
+            document.querySelector('[data-page="DASHBOARD.html"]').classList.add('active');
+
+            document.getElementById('appShell').classList.remove('active');
+            document.getElementById('loginScreen').classList.remove('hidden');
+        }
+
+        // 6. Modal & Fungsi Absensi Berbasis Cloud + History + PDF
+        function openAbsensiModal() {
+            if (!sessionUser) return;
+            document.getElementById('inputNama').value = sessionUser.nama;
+            loadAbsensiHistory();
+            document.getElementById('absensiModal').classList.add('active');
+            if (isCloudConfigured()) {
+                syncAbsensiFromCloud();
+            }
+        }
+
+        function closeAbsensiModal() {
+            document.getElementById('absensiModal').classList.remove('active');
+        }
+
+        async function submitCloudAbsensi(event) {
+            event.preventDefault();
+            if (!sessionUser) return;
+
+            const btn = document.getElementById('btnSubmitAbsensi');
+            const nama = sessionUser.nama;
+            const shift = document.getElementById('inputShift').value;
+            const status = document.getElementById('inputStatus').value;
+            const nowIso = new Date().toISOString();
+
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Memproses...`;
+
+            const payload = {
+                id: `${nowIso}_${sessionUser.username}`,
+                action: "absensi",
+                timestamp: nowIso,
+                username: sessionUser.username,
+                nama: nama,
+                shift: shift,
+                status: status,
+                synced: false
+            };
+
+            try {
+                if (isCloudConfigured()) {
+                    const cloudRes = await cloudPost(payload, false);
+                    payload.synced = Boolean(cloudRes && cloudRes.ok);
+                }
+
+                absensiHistory = mergeAbsensiRecords([payload], absensiHistory);
+                saveAbsensiHistory();
+                renderAbsensiHistoryTable();
+
+                sessionUser.shift = shift;
+                sessionUser.absen = true;
+                persistSession(sessionUser);
+                document.getElementById('displayUserShift').textContent = shift;
+
+                const btnAbsen = document.getElementById('btnAbsensi');
+                btnAbsen.classList.add('checked-in');
+                document.getElementById('absensiLabel').textContent = "Hadir";
+            } catch (err) {
+                console.error(err);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fa-solid fa-check-circle"></i> Simpan Absensi`;
+            }
+        }
+
+        // Bridge komunikasi Cloud untuk halaman di dalam iframe
+        window.addEventListener("message", async (event) => {
+            const msg = event.data;
+            const frameWin = document.getElementById("content-frame")?.contentWindow;
+            if (!msg || typeof msg !== "object" || !frameWin || event.source !== frameWin) return;
+
+            if (msg.type === "RIC_CLOUD_POST" && msg.payload) {
+                const res = await cloudPost(msg.payload, Boolean(msg.expectJson));
+                frameWin.postMessage({ type: "RIC_CLOUD_POST_RESULT", requestId: msg.requestId || null, result: res }, "*");
+            } else if (msg.type === "RIC_CLOUD_GET") {
+                const res = await cloudGet(msg.params || {});
+                frameWin.postMessage({ type: "RIC_CLOUD_GET_RESULT", requestId: msg.requestId || null, result: res }, "*");
+            } else if (msg.type === "RIC_GET_SESSION") {
+                frameWin.postMessage({ type: "RIC_SESSION_DATA", user: sessionUser, cloudConfigured: isCloudConfigured() }, "*");
+            }
+        });
+
+        // Inisialisasi saat halaman dimuat
+        (function initCloudShell() {
+            loadAbsensiHistory();
+            const existingSession = loadPersistedSession();
+            if (existingSession) {
+                activateAppSession(existingSession, getSavedActivePage());
+            } else if (isCloudConfigured()) {
+                syncAbsensiFromCloud();
+            }
+        })();
     </script>
 </body>
 </html>
