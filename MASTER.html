@@ -1183,7 +1183,6 @@
         // Konfigurasi Cloud API (Google Apps Script Web App URL)
         const CLOUD_API_URL = "https://script.google.com/macros/s/AKfycbzjlwbS9GtKqD_AK0k3JDTodxStYmDS2Dw9pbMjDflj3OCTHHnJ7vd2NeKocRXVbyLo/exec";
         const CLOUD_TIMEOUT_MS = 15000;
-        const CLOUD_POLL_INTERVAL_MS = 20000;
         const CLOUD_MASTER_KEY = "ric_master_data_v1";
 
         let masterStore = {
@@ -1196,7 +1195,6 @@
         let pendingExcelUnits = [];
         let activeTab = "unit";
         let isMutating = false;
-        let pollTimer = null;
 
         function isCloudReady() {
             return typeof CLOUD_API_URL === "string" && CLOUD_API_URL.trim().length > 0;
@@ -1206,6 +1204,7 @@
             try {
                 const payload = JSON.stringify(store);
                 localStorage.setItem(CLOUD_MASTER_KEY, payload);
+                localStorage.setItem("RIC_MASTER_DATA", payload);
             } catch (e) {
                 console.warn("Gagal menyimpan cache lokal:", e);
             }
@@ -1213,7 +1212,7 @@
 
         function loadLocalCache() {
             try {
-                const raw = localStorage.getItem(CLOUD_MASTER_KEY);
+                const raw = localStorage.getItem(CLOUD_MASTER_KEY) || localStorage.getItem("RIC_MASTER_DATA");
                 if (!raw) return null;
                 const parsed = JSON.parse(raw);
                 return normalizeStore(parsed);
@@ -1301,7 +1300,7 @@
             }
         }
 
-        function applyLocalMutationFallback(payload) {
+        function applyLocalMutation(payload) {
             const nextUnits = [...masterStore.units];
             const nextPengawas = [...masterStore.pengawas];
 
@@ -1343,25 +1342,26 @@
         async function commitCloudMutation(payload) {
             isMutating = true;
             try {
-                // Simpan langsung ke state lokal agar tidak hilang saat proses jaringan
-                applyLocalMutationFallback(payload);
+                // 1. Update lokal langsung agar tampilan & file lain langsung terkoneksi
+                applyLocalMutation(payload);
                 saveLocalCache(masterStore);
                 renderTables();
 
+                // 2. Kirim ke Cloud dengan proteksi agar data lokal tidak tertimpa respon kosong
                 const res = await cloudRequest("POST", payload);
                 if (res && res.ok === false) {
                     throw new Error(res.error || "Gagal menyimpan ke Cloud.");
                 }
                 if (res && (res.store || res.data || res.value || res.result)) {
                     const cloudNormalized = normalizeStore(res);
-                    const hasCloudData = cloudNormalized.units.length > 0 || cloudNormalized.pengawas.length > 0;
+                    const cloudHasData = cloudNormalized.units.length > 0 || cloudNormalized.pengawas.length > 0;
                     const isDelete = payload.action === "delete_unit" || payload.action === "delete_pengawas";
-                    if (hasCloudData || isDelete) {
+                    if (cloudHasData || isDelete) {
                         masterStore = cloudNormalized;
+                        saveLocalCache(masterStore);
+                        renderTables();
                     }
                 }
-                saveLocalCache(masterStore);
-                renderTables();
                 return res;
             } finally {
                 isMutating = false;
@@ -1628,10 +1628,13 @@
                 });
                 closeModal("modalUploadExcel");
                 switchTab("unit");
-                showActivityPopup("Impor Excel Berhasil", `Sebanyak ${newUnits.length} unit baru berhasil tersimpan ke Cloud.`);
+                showActivityPopup("Impor Excel Berhasil", `Sebanyak ${newUnits.length} unit baru berhasil tersimpan.`);
                 pendingExcelUnits = [];
             } catch (err) {
-                showActivityPopup("Gagal Sinkronisasi Cloud", err.message || "Periksa koneksi internet atau deployment Google Apps Script.", true);
+                closeModal("modalUploadExcel");
+                switchTab("unit");
+                showActivityPopup("Tersimpan di Lokal", `Data berhasil disimpan di lokal. Sinkronisasi Cloud gagal: ${err.message || "Periksa koneksi/GAS."}`, true);
+                pendingExcelUnits = [];
             }
         }
 
@@ -1736,16 +1739,18 @@
                     await commitCloudMutation({ action: "update_unit", module: "master", data: unitObj });
                     closeModal("modalUnit");
                     switchTab("unit");
-                    showActivityPopup("Data Unit Diperbarui", `Unit ${lambung} (${jenis} - ${site}) telah tersimpan di Cloud.`);
+                    showActivityPopup("Data Unit Diperbarui", `Unit ${lambung} (${jenis} - ${site}) telah tersimpan.`);
                 } else {
                     const newItem = { id: "U-" + Date.now(), jenis, lambung, site, vendor, updatedAt };
                     await commitCloudMutation({ action: "add_unit", module: "master", data: newItem });
                     closeModal("modalUnit");
                     switchTab("unit");
-                    showActivityPopup("Unit Berhasil Didaftarkan", `Unit ${lambung} (${jenis} - ${vendor}) telah tersimpan di Cloud.`);
+                    showActivityPopup("Unit Berhasil Didaftarkan", `Unit ${lambung} (${jenis} - ${vendor}) telah tersimpan.`);
                 }
             } catch (err) {
-                showActivityPopup("Gagal Sinkronisasi Cloud", err.message || "Periksa koneksi internet atau deployment Google Apps Script.", true);
+                closeModal("modalUnit");
+                switchTab("unit");
+                showActivityPopup("Tersimpan di Lokal", `Data tersimpan lokal, tetapi sinkronisasi Cloud gagal: ${err.message || "Periksa koneksi/GAS."}`, true);
             }
         }
 
@@ -1759,14 +1764,14 @@
             if (!item) return;
             showActivityPopup(
                 "Hapus Data Unit?",
-                `Apakah Anda yakin ingin menghapus unit ${item.lambung} (${item.jenis}) dari Cloud?`,
+                `Apakah Anda yakin ingin menghapus unit ${item.lambung} (${item.jenis})?`,
                 true,
                 async () => {
                     try {
                         await commitCloudMutation({ action: "delete_unit", module: "master", id });
-                        showActivityPopup("Data Terhapus", `Unit ${item.lambung} telah dihapus dari Cloud.`);
+                        showActivityPopup("Data Terhapus", `Unit ${item.lambung} telah dihapus.`);
                     } catch (err) {
-                        showActivityPopup("Gagal Menghapus Data", err.message || "Terjadi kendala saat menghapus di Cloud.", true);
+                        showActivityPopup("Gagal Menghapus di Cloud", err.message || "Terjadi kendala saat menghapus di Cloud.", true);
                     }
                 }
             );
@@ -1829,16 +1834,18 @@
                     await commitCloudMutation({ action: "update_pengawas", module: "master", data: pObj });
                     closeModal("modalPengawas");
                     switchTab("pengawas");
-                    showActivityPopup("Data Pengawas Diperbarui", `Data ${nama} (${jabatan} - ${site}) telah tersimpan di Cloud.`);
+                    showActivityPopup("Data Pengawas Diperbarui", `Data ${nama} (${jabatan} - ${site}) telah tersimpan.`);
                 } else {
                     const newItem = { id: "P-" + Date.now(), nama, site, jabatan, updatedAt };
                     await commitCloudMutation({ action: "add_pengawas", module: "master", data: newItem });
                     closeModal("modalPengawas");
                     switchTab("pengawas");
-                    showActivityPopup("Pengawas Berhasil Didaftarkan", `${nama} (${jabatan} - ${site}) telah tersimpan di Cloud.`);
+                    showActivityPopup("Pengawas Berhasil Didaftarkan", `${nama} (${jabatan} - ${site}) telah tersimpan.`);
                 }
             } catch (err) {
-                showActivityPopup("Gagal Sinkronisasi Cloud", err.message || "Periksa koneksi internet atau deployment Google Apps Script.", true);
+                closeModal("modalPengawas");
+                switchTab("pengawas");
+                showActivityPopup("Tersimpan di Lokal", `Data tersimpan lokal, tetapi sinkronisasi Cloud gagal: ${err.message || "Periksa koneksi/GAS."}`, true);
             }
         }
 
@@ -1852,14 +1859,14 @@
             if (!item) return;
             showActivityPopup(
                 "Hapus Data Pengawas?",
-                `Apakah Anda yakin ingin menghapus ${item.nama} (${item.jabatan}) dari Cloud?`,
+                `Apakah Anda yakin ingin menghapus ${item.nama} (${item.jabatan})?`,
                 true,
                 async () => {
                     try {
                         await commitCloudMutation({ action: "delete_pengawas", module: "master", id });
-                        showActivityPopup("Data Terhapus", `Pengawas ${item.nama} telah dihapus dari Cloud.`);
+                        showActivityPopup("Data Terhapus", `Pengawas ${item.nama} telah dihapus.`);
                     } catch (err) {
-                        showActivityPopup("Gagal Menghapus Data", err.message || "Terjadi kendala saat menghapus di Cloud.", true);
+                        showActivityPopup("Gagal Menghapus di Cloud", err.message || "Terjadi kendala saat menghapus di Cloud.", true);
                     }
                 }
             );
@@ -1960,7 +1967,7 @@
                     const cloudHasData = normalized.units.length > 0 || normalized.pengawas.length > 0;
                     const localHasData = masterStore.units.length > 0 || masterStore.pengawas.length > 0;
 
-                    // Jangan timpa data lokal yang sudah ada jika respon cloud kosong
+                    // Proteksi ketat: jangan pernah menimpa data lokal dengan respon kosong dari Cloud
                     if (cloudHasData || !localHasData) {
                         masterStore = normalized;
                         saveLocalCache(masterStore);
@@ -1980,26 +1987,11 @@
             }
         }
 
-        function startCloudPolling() {
-            if (pollTimer) clearInterval(pollTimer);
-            pollTimer = setInterval(() => {
-                if (!document.hidden) {
-                    syncFromCloud(false, true);
-                }
-            }, CLOUD_POLL_INTERVAL_MS);
-        }
-
-        document.addEventListener("visibilitychange", () => {
-            if (!document.hidden) {
-                syncFromCloud(false, true);
-            }
-        });
-
-        // Sinkronisasi otomatis antar tab / iframe yang sama
+        // Sinkronisasi antar tab / iframe yang sama tanpa menimpa dengan data kosong
         window.addEventListener("storage", (e) => {
-            if (e.key === CLOUD_MASTER_KEY && e.newValue) {
+            if ((e.key === CLOUD_MASTER_KEY || e.key === "RIC_MASTER_DATA") && e.newValue) {
                 const updated = loadLocalCache();
-                if (updated) {
+                if (updated && (updated.units.length > 0 || updated.pengawas.length > 0)) {
                     masterStore = updated;
                     renderTables();
                 }
@@ -2012,8 +2004,8 @@
                 masterStore = cached;
             }
             renderTables();
+            // Ambil data Cloud sekali saat halaman dibuka (polling otomatis dimatikan agar tidak bentrok / berkedip)
             await syncFromCloud(false, false);
-            startCloudPolling();
         })();
     </script>
 </body>
