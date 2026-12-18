@@ -3,20 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Master Data - RIC PT MIJ</title>
+    <title>REAL TIME DMS PT MIJ | RIC</title>
 
     <!-- Google Fonts: Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     
-    <!-- FontAwesome Icons -->
+    <!-- FontAwesome & Lucide Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
 
-    <!-- SheetJS (Excel Export & Import) & jsPDF + AutoTable (PDF Export) -->
+    <!-- Chart.js & SheetJS (Excel) -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 
     <style>
         :root {
@@ -47,14 +47,14 @@
             min-height: 100vh;
         }
 
-        /* ================= TOP BAR & SUMMARY ================= */
+        /* ================= PAGE HEADER ================= */
         .page-header {
             display: flex;
             flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
             gap: 16px;
-            margin-bottom: 24px;
+            margin-bottom: 20px;
         }
 
         .page-title h2 {
@@ -101,12 +101,6 @@
             transform: translateY(-1px);
         }
 
-        .btn-grad:disabled {
-            opacity: 0.55;
-            cursor: not-allowed;
-            transform: none;
-        }
-
         .btn-outline {
             display: inline-flex;
             align-items: center;
@@ -128,19 +122,86 @@
             background: var(--grad-soft);
         }
 
+        .btn-danger-outline {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            border: 1.5px solid #fecaca;
+            border-radius: 12px;
+            background: #fef2f2;
+            color: #dc2626;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-danger-outline:hover {
+            background: #dc2626;
+            color: #ffffff;
+            border-color: #dc2626;
+        }
+
+        /* ================= SUB MENU TABS ================= */
+        .sub-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            padding: 8px;
+            border-radius: 16px;
+            margin-bottom: 22px;
+        }
+
+        .sub-tab {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
+            border-radius: 11px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .sub-tab:hover {
+            color: var(--green-dark);
+            background: rgba(16, 185, 129, 0.08);
+        }
+
+        .sub-tab.active {
+            background: var(--grad-primary);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.22);
+        }
+
+        .tab-panel {
+            display: none;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
         /* ================= KPI CARDS ================= */
         .kpi-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 16px;
-            margin-bottom: 24px;
+            grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+            gap: 14px;
+            margin-bottom: 22px;
         }
 
         .kpi-card {
             background: var(--bg-white);
             border: 1px solid var(--border-color);
             border-radius: 16px;
-            padding: 18px 20px;
+            padding: 16px 18px;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -148,114 +209,132 @@
         }
 
         .kpi-info span {
-            font-size: 12px;
-            font-weight: 600;
+            font-size: 11px;
+            font-weight: 700;
             color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
             display: block;
             margin-bottom: 4px;
         }
 
         .kpi-info h3 {
-            font-size: 24px;
+            font-size: 22px;
             font-weight: 800;
             color: var(--green-dark);
         }
 
         .kpi-icon {
-            width: 44px;
-            height: 44px;
+            width: 42px;
+            height: 42px;
             border-radius: 12px;
             background: var(--grad-soft);
             color: #059669;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 18px;
+            font-size: 17px;
+            flex-shrink: 0;
         }
 
-        /* ================= TABS & FILTER BAR ================= */
+        .kpi-icon.red { background: #fef2f2; color: #dc2626; }
+        .kpi-icon.blue { background: #eff6ff; color: #2563eb; }
+        .kpi-icon.amber { background: #fffbeb; color: #d97706; }
+        .kpi-icon.slate { background: #f1f5f9; color: #475569; }
+
+        /* ================= CONTROL & FILTER BAR ================= */
         .control-bar {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 14px;
             background: var(--bg-surface);
-            padding: 12px 16px;
-            border-radius: 16px;
             border: 1px solid var(--border-color);
-            margin-bottom: 20px;
-        }
-
-        .tab-switcher {
-            display: flex;
-            gap: 8px;
-            background: #e2e8f0;
-            padding: 4px;
-            border-radius: 12px;
-        }
-
-        .tab-btn {
-            padding: 9px 18px;
-            border: none;
-            border-radius: 9px;
-            font-size: 13px;
-            font-weight: 700;
-            color: var(--text-muted);
-            background: transparent;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            transition: all 0.2s ease;
-        }
-
-        .tab-btn.active {
-            background: var(--grad-primary);
-            color: #ffffff;
-            box-shadow: 0 2px 8px rgba(6, 95, 70, 0.25);
-        }
-
-        .filter-tools {
+            border-radius: 16px;
+            padding: 14px 16px;
+            margin-bottom: 18px;
             display: flex;
             flex-wrap: wrap;
             align-items: center;
             gap: 10px;
         }
 
-        .search-box {
-            position: relative;
+        .filter-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg-white);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 7px 12px;
         }
 
-        .search-box i {
-            position: absolute;
-            left: 12px;
-            top: 50%;
-            transform: translateY(-50%);
-            color: var(--text-muted);
-            font-size: 13px;
+        .filter-input {
+            border: none;
+            outline: none;
+            background: transparent;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--text-main);
         }
 
-        .search-input, .filter-select {
-            padding: 9px 14px 9px 34px;
+        .filter-select-box {
+            padding: 8px 12px;
             border-radius: 10px;
             border: 1px solid var(--border-color);
-            font-size: 13px;
-            font-weight: 600;
             background: var(--bg-white);
+            font-size: 12.5px;
+            font-weight: 600;
             color: var(--text-main);
             outline: none;
         }
 
-        .filter-select {
-            padding-left: 12px;
-        }
-
-        .search-input:focus, .filter-select:focus {
+        .filter-select-box:focus, .filter-group:focus-within {
             border-color: var(--green-mid);
         }
 
-        /* ================= DATA TABLE ================= */
+        .btn-tool {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-white);
+            color: var(--text-main);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-tool:hover {
+            border-color: var(--green-mid);
+            background: var(--grad-soft);
+            color: var(--green-dark);
+        }
+
+        .counter-box {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--bg-white);
+            border: 1px solid var(--border-color);
+            padding: 6px 14px;
+            border-radius: 10px;
+        }
+
+        .counter-box span {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .counter-box strong {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--green-dark);
+        }
+
+        /* ================= TABLES ================= */
         .table-card {
             background: var(--bg-white);
             border: 1px solid var(--border-color);
@@ -281,17 +360,17 @@
         }
 
         th {
-            padding: 14px 16px;
-            font-size: 12px;
+            padding: 13px 14px;
+            font-size: 11px;
             font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.4px;
             white-space: nowrap;
         }
 
         td {
-            padding: 13px 16px;
-            font-size: 13.5px;
+            padding: 12px 14px;
+            font-size: 12.5px;
             font-weight: 600;
             color: var(--text-main);
             border-bottom: 1px solid var(--border-color);
@@ -302,119 +381,239 @@
             background-color: #f0fdf4;
         }
 
+        /* Sticky Left Columns for Matrix Calendar */
+        .matrix-table th.sticky-col,
+        .matrix-table td.sticky-col {
+            position: sticky;
+            left: 0;
+            z-index: 5;
+        }
+
+        .matrix-table thead th.sticky-col {
+            background: #065f46;
+            z-index: 7;
+        }
+
+        .matrix-table tbody td.sticky-col {
+            background: #ffffff;
+            border-right: 1px solid #e2e8f0;
+        }
+
+        .matrix-table th.sticky-col-2,
+        .matrix-table td.sticky-col-2 {
+            position: sticky;
+            left: 210px;
+            z-index: 5;
+        }
+
+        .matrix-table thead th.sticky-col-2 {
+            background: #991b1b;
+            z-index: 7;
+        }
+
+        .matrix-table tbody td.sticky-col-2 {
+            background: #fffafa;
+            border-right: 2px solid #fecaca;
+        }
+
+        .matrix-table tbody tr:hover td.sticky-col,
+        .matrix-table tbody tr:hover td.sticky-col-2 {
+            background: #f0fdf4;
+        }
+
+        .matrix-cell {
+            min-width: 155px;
+            vertical-align: top;
+            border-right: 1px solid #f1f5f9;
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 9px;
+            border-radius: 8px;
+            font-size: 10.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.2px;
+        }
+
+        .st-driving { background: #dcfce7; color: #166534; }
+        .st-stationary { background: #dbeafe; color: #1d4ed8; }
+        .st-standby { background: #fef3c7; color: #b45309; }
+        .st-ignition-off { background: #f1f5f9; color: #334155; }
+        .st-lost { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
+        .st-other { background: #fef3c7; color: #b45309; }
+
         .badge {
             display: inline-flex;
             align-items: center;
-            padding: 4px 10px;
+            gap: 4px;
+            padding: 4px 9px;
             border-radius: 8px;
-            font-size: 11.5px;
+            font-size: 11px;
             font-weight: 700;
         }
 
-        .badge-green {
-            background: #dcfce7;
-            color: #166534;
-        }
+        .badge-green { background: #dcfce7; color: #166534; }
+        .badge-red { background: #fee2e2; color: #b91c1c; }
+        .badge-blue { background: #dbeafe; color: #1d4ed8; }
+        .badge-amber { background: #fef3c7; color: #b45309; }
+        .badge-slate { background: #f1f5f9; color: #334155; }
 
-        .badge-emerald {
-            background: #d1fae5;
-            color: #065f46;
-        }
-
-        .badge-slate {
-            background: #f1f5f9;
-            color: #334155;
-        }
-
-        .action-btns {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .btn-icon {
-            width: 32px;
-            height: 32px;
+        .btn-icon-del {
+            width: 30px;
+            height: 30px;
             border-radius: 8px;
             border: none;
+            background: #fef2f2;
+            color: #dc2626;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            font-size: 13px;
             transition: all 0.2s;
         }
 
-        .btn-edit {
-            background: #ecfdf5;
-            color: #059669;
-        }
-
-        .btn-edit:hover {
-            background: var(--grad-primary);
-            color: #ffffff;
-        }
-
-        .btn-delete {
-            background: #fef2f2;
-            color: #dc2626;
-        }
-
-        .btn-delete:hover {
+        .btn-icon-del:hover {
             background: #dc2626;
             color: #ffffff;
         }
 
-        .empty-state {
-            text-align: center;
-            padding: 52px 20px;
-            color: var(--text-muted);
-        }
-
-        .empty-state i {
-            font-size: 38px;
-            color: #cbd5e1;
-            margin-bottom: 10px;
-            display: block;
-        }
-
-        /* ================= POP UP MODALS ================= */
+        /* ================= MODALS & ACTIVITY POPUPS ================= */
         .modal-overlay {
             position: fixed;
             inset: 0;
-            background: rgba(15, 23, 42, 0.5);
+            background: rgba(15, 23, 42, 0.52);
             backdrop-filter: blur(4px);
-            display: none;
+            display: flex;
             align-items: center;
             justify-content: center;
             z-index: 2000;
             padding: 16px;
         }
 
-        .modal-overlay.active {
-            display: flex;
+        .modal-overlay.hidden {
+            display: none;
         }
 
         .modal-card {
             background: var(--bg-white);
             border-radius: 22px;
             width: 100%;
-            max-width: 500px;
+            max-width: 580px;
             padding: 26px;
-            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.16);
+            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.18);
             border: 1px solid var(--border-color);
-            animation: popScale 0.22s ease;
             max-height: 92vh;
             overflow-y: auto;
+            position: relative;
         }
 
         .modal-card.wide {
-            max-width: 600px;
+            max-width: 780px;
         }
 
-        @keyframes popScale {
-            from { opacity: 0; transform: scale(0.94); }
-            to { opacity: 1; transform: scale(1); }
+        .vendor-choice-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .vendor-choice-card {
+            border: 1.5px solid var(--border-color);
+            border-radius: 16px;
+            padding: 20px 16px;
+            text-align: center;
+            background: var(--bg-white);
+            transition: all 0.2s ease;
+        }
+
+        .vendor-choice-card:hover {
+            border-color: var(--green-mid);
+            background: var(--grad-soft);
+        }
+
+        .vendor-choice-card i {
+            font-size: 28px;
+            background: var(--grad-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .vendor-choice-card h4 {
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 4px;
+        }
+
+        .vendor-choice-card p {
+            font-size: 11.5px;
+            color: var(--text-muted);
+            margin-bottom: 14px;
+            line-height: 1.4;
+        }
+
+        .vendor-choice-actions {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .activity-modal-card {
+            text-align: center;
+            max-width: 440px;
+        }
+
+        .activity-icon-box {
+            width: 58px;
+            height: 58px;
+            border-radius: 18px;
+            background: var(--grad-primary);
+            color: #ffffff;
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 14px;
+            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.25);
+        }
+
+        .activity-icon-box.danger {
+            background: linear-gradient(135deg, #ef4444 0%, #991b1b 100%);
+            box-shadow: 0 8px 20px rgba(239, 68, 68, 0.25);
+        }
+
+        .activity-icon-box.warning {
+            background: linear-gradient(135deg, #f59e0b 0%, #b45309 100%);
+            box-shadow: 0 8px 20px rgba(245, 158, 11, 0.25);
+        }
+
+        .activity-modal-card h4 {
+            font-size: 17px;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 6px;
+        }
+
+        .activity-modal-card p {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 18px;
+            line-height: 1.55;
+            font-weight: 500;
+        }
+
+        .activity-modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
         }
 
         .modal-header {
@@ -427,7 +626,7 @@
         }
 
         .modal-header h3 {
-            font-size: 17px;
+            font-size: 18px;
             font-weight: 800;
             background: var(--grad-primary);
             -webkit-background-clip: text;
@@ -435,82 +634,36 @@
         }
 
         .modal-close {
-            width: 32px;
-            height: 32px;
-            border-radius: 9px;
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
             border: none;
             background: var(--bg-surface);
             color: var(--text-muted);
             cursor: pointer;
-            font-size: 14px;
-        }
-
-        /* Wizard Step Indicator */
-        .step-indicator {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 20px;
-            position: relative;
-        }
-
-        .step-dot {
-            flex: 1;
-            text-align: center;
-            font-size: 11px;
-            font-weight: 700;
-            color: var(--text-muted);
-            position: relative;
-        }
-
-        .step-circle {
-            width: 28px;
-            height: 28px;
-            border-radius: 50%;
-            background: #e2e8f0;
-            color: var(--text-muted);
-            display: flex;
+            font-size: 15px;
+            display: inline-flex;
             align-items: center;
             justify-content: center;
-            margin: 0 auto 4px;
-            font-size: 12px;
-            font-weight: 800;
-            transition: all 0.2s;
         }
 
-        .step-dot.active .step-circle,
-        .step-dot.done .step-circle {
-            background: var(--grad-primary);
-            color: #ffffff;
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
         }
 
-        .step-dot.active {
-            color: var(--green-dark);
-        }
-
-        .wizard-step {
-            display: none;
-        }
-
-        .wizard-step.active {
-            display: block;
-            animation: fadeIn 0.2s ease;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateX(6px); }
-            to { opacity: 1; transform: translateX(0); }
-        }
-
-        .form-group {
-            margin-bottom: 15px;
+        .form-group.full {
+            grid-column: span 2;
         }
 
         .form-group label {
             display: block;
-            font-size: 12.5px;
+            font-size: 11.5px;
             font-weight: 700;
-            color: var(--text-main);
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
             margin-bottom: 6px;
         }
 
@@ -519,9 +672,10 @@
             padding: 11px 14px;
             border-radius: 11px;
             border: 1.5px solid var(--border-color);
-            font-size: 13.5px;
+            font-size: 13px;
             font-weight: 600;
             color: var(--text-main);
+            background: var(--bg-white);
             outline: none;
             transition: border-color 0.2s;
         }
@@ -530,1391 +684,1834 @@
             border-color: var(--green-mid);
         }
 
-        .wizard-footer {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            margin-top: 20px;
-        }
-
-        /* Pilihan Kategori Pendaftaran Pop-up */
-        .choice-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px;
-        }
-
-        .choice-grid.three {
-            grid-template-columns: repeat(3, 1fr);
-        }
-
-        .choice-card {
-            border: 1.5px solid var(--border-color);
-            border-radius: 16px;
-            padding: 20px 14px;
-            text-align: center;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            background: var(--bg-white);
-        }
-
-        .choice-card:hover {
-            border-color: var(--green-mid);
-            background: var(--grad-soft);
-            transform: translateY(-2px);
-        }
-
-        .choice-card i {
-            font-size: 26px;
-            background: var(--grad-primary);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            margin-bottom: 10px;
-            display: block;
-        }
-
-        .choice-card h4 {
-            font-size: 13.5px;
-            font-weight: 800;
-            color: var(--text-main);
-            margin-bottom: 4px;
-        }
-
-        .choice-card span {
-            font-size: 11px;
-            color: var(--text-muted);
-            font-weight: 500;
-        }
-
-        /* ================= UPLOAD EXCEL STYLES ================= */
-        .upload-template-box {
-            background: #f0fdf4;
-            border: 1px dashed #34d399;
+        .upload-dropzone {
+            border: 2px dashed #94a3b8;
             border-radius: 14px;
-            padding: 14px 16px;
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            margin-bottom: 16px;
-        }
-
-        .upload-template-box h4 {
-            font-size: 13px;
-            font-weight: 800;
-            color: var(--green-dark);
-            margin-bottom: 2px;
-        }
-
-        .upload-template-box p {
-            font-size: 11.5px;
-            color: var(--text-muted);
-            font-weight: 500;
-        }
-
-        .drop-zone {
-            border: 2px dashed #cbd5e1;
-            border-radius: 16px;
-            padding: 26px 16px;
+            padding: 20px;
             text-align: center;
             background: var(--bg-surface);
             cursor: pointer;
-            transition: all 0.2s ease;
-            margin-bottom: 16px;
+            transition: all 0.2s;
         }
 
-        .drop-zone:hover, .drop-zone.dragover {
+        .upload-dropzone:hover {
             border-color: var(--green-mid);
             background: #f0fdf4;
         }
 
-        .drop-zone i {
-            font-size: 32px;
-            color: #10b981;
-            margin-bottom: 8px;
-            display: block;
-        }
-
-        .drop-zone p {
-            font-size: 13px;
-            font-weight: 700;
-            color: var(--text-main);
-        }
-
-        .drop-zone span {
-            font-size: 11.5px;
-            color: var(--text-muted);
-            display: block;
-            margin-top: 3px;
-        }
-
-        .preview-box {
-            display: none;
-            margin-top: 12px;
-            border: 1px solid var(--border-color);
-            border-radius: 14px;
-            overflow: hidden;
-        }
-
-        .preview-box.active {
-            display: block;
-        }
-
-        .preview-summary {
-            background: var(--bg-surface);
-            padding: 10px 14px;
-            font-size: 12px;
-            font-weight: 700;
-            color: var(--green-dark);
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            border-bottom: 1px solid var(--border-color);
-        }
-
-        .preview-table-wrap {
-            max-height: 200px;
+        .rejected-list-box {
+            max-height: 150px;
             overflow-y: auto;
-        }
-
-        .preview-table-wrap table th,
-        .preview-table-wrap table td {
-            padding: 8px 12px;
-            font-size: 11.5px;
-        }
-
-        /* Pop Up Notifikasi / Konfirmasi Aktivitas */
-        .notif-card {
-            text-align: center;
-            max-width: 380px;
-        }
-
-        .notif-icon {
-            width: 56px;
-            height: 56px;
-            border-radius: 16px;
-            background: var(--grad-primary);
-            color: #ffffff;
-            font-size: 24px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin: 0 auto 14px;
-        }
-
-        .notif-icon.danger {
-            background: linear-gradient(135deg, #ef4444 0%, #991b1b 100%);
-        }
-
-        .notif-card h4 {
-            font-size: 17px;
-            font-weight: 800;
-            color: var(--text-main);
-            margin-bottom: 6px;
-        }
-
-        .notif-card p {
-            font-size: 13px;
-            color: var(--text-muted);
-            margin-bottom: 20px;
-            line-height: 1.5;
-        }
-
-        .notif-actions {
-            display: flex;
-            gap: 10px;
-            justify-content: center;
-        }
-
-        .btn-danger {
-            padding: 10px 18px;
-            border: none;
-            border-radius: 11px;
-            background: linear-gradient(135deg, #ef4444 0%, #991b1b 100%);
-            color: #ffffff;
-            font-size: 13px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        .section-view {
-            display: none;
-        }
-
-        .section-view.active {
-            display: block;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            border-radius: 12px;
+            padding: 10px 14px;
+            margin-bottom: 16px;
+            text-align: left;
+            font-size: 12px;
+            color: #991b1b;
         }
 
         @media (max-width: 640px) {
-            body {
-                padding: 14px;
-            }
-            .choice-grid, .choice-grid.three {
-                grid-template-columns: 1fr;
-            }
-            .header-actions {
-                width: 100%;
-            }
-            .header-actions button {
-                flex: 1;
-                justify-content: center;
-            }
+            body { padding: 14px; }
+            .vendor-choice-grid { grid-template-columns: 1fr; }
+            .form-grid { grid-template-columns: 1fr; }
+            .form-group.full { grid-column: span 1; }
+            .counter-box { margin-left: 0; width: 100%; justify-content: space-between; }
         }
     </style>
 </head>
 <body>
 
-    <!-- HEADER KONTEN MASTER DATA -->
+    <!-- HEADER HALAMAN -->
     <div class="page-header">
         <div class="page-title">
-            <h2>MASTER DATA & REGISTRASI SISTEM</h2>
-            <p>Pusat database unit armada dan pengawas operasional Risk Intervention Centre</p>
+            <h2>REAL TIME DMS PT MAJAU INTI JAYA</h2>
+            <p>Log Activity Upload Excel, Monitoring Unit Kalender Harian & Arsip Data — Terhubung Master Data RIC</p>
         </div>
+
         <div class="header-actions">
-            <button class="btn-outline" onclick="openUploadExcelModal()">
-                <i class="fa-solid fa-file-arrow-up"></i> Upload Excel Unit
+            <button onclick="refreshAllData()" class="btn-outline">
+                <i class="fa-solid fa-rotate"></i> Refresh
             </button>
-            <button class="btn-outline" onclick="openExportModal()">
-                <i class="fa-solid fa-file-export"></i> Download Excel / PDF
+            <button onclick="openVendorChoicePopup('template')" class="btn-outline">
+                <i class="fa-solid fa-file-arrow-down"></i> Template Excel
             </button>
-            <button class="btn-outline" onclick="syncFromCloud(true)">
-                <i class="fa-solid fa-rotate"></i> Refresh Data
-            </button>
-            <button class="btn-grad" onclick="openAddChoiceModal()">
-                <i class="fa-solid fa-plus"></i> ADD DATA
+            <button onclick="openVendorChoicePopup('upload')" class="btn-grad">
+                <i class="fa-solid fa-file-excel"></i> Input / Upload Log Activity
             </button>
         </div>
     </div>
 
-    <!-- RINGKASAN DATA -->
+    <!-- KPI RINGKASAN STATUS UNIT TERKINI -->
     <div class="kpi-grid">
         <div class="kpi-card">
             <div class="kpi-info">
-                <span>Total Unit Terdaftar</span>
-                <h3 id="statTotalUnit">0</h3>
+                <span>Total Unit Master</span>
+                <h3 id="kpiTotalUnit">0</h3>
             </div>
-            <div class="kpi-icon"><i class="fa-solid fa-truck-moving"></i></div>
+            <div class="kpi-icon"><i class="fa-solid fa-truck-monster"></i></div>
         </div>
         <div class="kpi-card">
             <div class="kpi-info">
-                <span>Vendor Cartrack</span>
-                <h3 id="statCartrack">0</h3>
+                <span>Driving</span>
+                <h3 id="kpiDriving" style="color:#16a34a;">0</h3>
             </div>
-            <div class="kpi-icon"><i class="fa-solid fa-satellite"></i></div>
+            <div class="kpi-icon"><i class="fa-solid fa-gauge-high"></i></div>
         </div>
         <div class="kpi-card">
             <div class="kpi-info">
-                <span>Vendor Solo System</span>
-                <h3 id="statSolo">0</h3>
+                <span>Stationary / Standby</span>
+                <h3 id="kpiStationary" style="color:#2563eb;">0</h3>
             </div>
-            <div class="kpi-icon"><i class="fa-solid fa-microchip"></i></div>
+            <div class="kpi-icon blue"><i class="fa-solid fa-pause-circle"></i></div>
         </div>
         <div class="kpi-card">
             <div class="kpi-info">
-                <span>Total Pengawas RIC</span>
-                <h3 id="statTotalPengawas">0</h3>
+                <span>Ignition Off</span>
+                <h3 id="kpiIgnitionOff" style="color:#475569;">0</h3>
             </div>
-            <div class="kpi-icon"><i class="fa-solid fa-user-shield"></i></div>
+            <div class="kpi-icon slate"><i class="fa-solid fa-power-off"></i></div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-info">
+                <span>Lost Visibility</span>
+                <h3 id="kpiLost" style="color:#dc2626;">0</h3>
+            </div>
+            <div class="kpi-icon red"><i class="fa-solid fa-satellite-dish"></i></div>
         </div>
     </div>
 
-    <!-- TAB SWITCHER & PENCARIAN -->
-    <div class="control-bar">
-        <div class="tab-switcher">
-            <button class="tab-btn active" id="tabBtnUnit" onclick="switchTab('unit')">
-                <i class="fa-solid fa-truck-front"></i> Data Unit
+    <!-- NAVIGASI 3 SUB MENU -->
+    <div class="sub-nav">
+        <button class="sub-tab active" id="tabBtn-log" onclick="switchSubMenu('log')">
+            <i class="fa-solid fa-clock-rotate-left"></i> Sub Menu 1 : Log Activity
+        </button>
+        <button class="sub-tab" id="tabBtn-monitoring" onclick="switchSubMenu('monitoring')">
+            <i class="fa-solid fa-calendar-check"></i> Sub Menu 2 : Monitoring Unit
+        </button>
+        <button class="sub-tab" id="tabBtn-arsip" onclick="switchSubMenu('arsip')">
+            <i class="fa-solid fa-box-archive"></i> Sub Menu 3 : Arsip Data
+        </button>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- SUB MENU 1 : LOG ACTIVITY                                             -->
+    <!-- ===================================================================== -->
+    <div id="panel-log" class="tab-panel active">
+        <div class="control-bar">
+            <div class="filter-group">
+                <i class="fa-solid fa-magnifying-glass" style="color:#64748b; font-size:12px;"></i>
+                <input type="text" id="logSearchInput" oninput="renderLogActivity()" placeholder="Cari Pengawas / File..." class="filter-input" style="width:165px;">
+            </div>
+            <div class="filter-group">
+                <i class="fa-solid fa-calendar-days" style="color:#64748b; font-size:12px;"></i>
+                <span style="font-size:11px; font-weight:700; color:#64748b;">Tanggal:</span>
+                <input type="date" id="logFilterDate" onchange="renderLogActivity()" class="filter-input">
+            </div>
+            <select id="logFilterPengawas" onchange="renderLogActivity()" class="filter-select-box">
+                <option value="all">Semua Pengawas</option>
+            </select>
+            <button onclick="resetLogFilter()" class="btn-tool">
+                <i class="fa-solid fa-filter-circle-xmark"></i> Reset Filter
             </button>
-            <button class="tab-btn" id="tabBtnPengawas" onclick="switchTab('pengawas')">
-                <i class="fa-solid fa-users-gear"></i> Data Pengawas RIC
+            <button onclick="openVendorChoicePopup('upload')" class="btn-grad" style="padding:8px 14px; font-size:12px;">
+                <i class="fa-solid fa-plus"></i> Pop-up Upload Excel
             </button>
+            <div class="counter-box">
+                <span>Total Log Upload</span>
+                <strong id="logTotalCounter">0</strong>
+            </div>
         </div>
 
-        <div class="filter-tools">
-            <select id="filterSite" class="filter-select" onchange="renderTables()">
-                <option value="">Semua Site</option>
+        <div class="table-card">
+            <div class="table-responsive">
+                <table style="min-width:960px;">
+                    <thead>
+                        <tr>
+                            <th>Waktu Upload (Last Update)</th>
+                            <th>Tanggal Input</th>
+                            <th>Nama Pengawas RIC</th>
+                            <th>Nama File Excel</th>
+                            <th style="text-align:center;">Valid (Master Data)</th>
+                            <th style="text-align:center;">Ditolak (Non-Master)</th>
+                            <th style="text-align:right;">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="logActivityTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- SUB MENU 2 : MONITORING UNIT (KALENDER TANGGAL & STATUS PERINGATAN)   -->
+    <!-- ===================================================================== -->
+    <div id="panel-monitoring" class="tab-panel">
+        <div class="control-bar">
+            <div class="filter-group">
+                <i class="fa-solid fa-magnifying-glass" style="color:#64748b; font-size:12px;"></i>
+                <input type="text" id="monFilterUnit" oninput="renderMonitoringUnit()" placeholder="No. Lambung..." class="filter-input" style="width:125px;">
+            </div>
+            <div class="filter-group">
+                <i class="fa-solid fa-calendar-range" style="color:#64748b; font-size:12px;"></i>
+                <span style="font-size:11px; font-weight:700; color:#64748b;">Dari:</span>
+                <input type="date" id="monStartDate" onchange="renderMonitoringUnit()" class="filter-input">
+                <span style="font-size:11px; font-weight:700; color:#64748b;">Ke:</span>
+                <input type="date" id="monEndDate" onchange="renderMonitoringUnit()" class="filter-input">
+            </div>
+            <select id="monFilterSite" onchange="renderMonitoringUnit()" class="filter-select-box">
+                <option value="all">Semua Site</option>
                 <option value="BMO 1">BMO 1</option>
                 <option value="BMO 2">BMO 2</option>
                 <option value="BMO 3">BMO 3</option>
+                <option value="SMO">SMO</option>
                 <option value="LMO">LMO</option>
                 <option value="GMO">GMO</option>
-                <option value="SMO">SMO</option>
                 <option value="HO">HO</option>
             </select>
-            <div class="search-box">
-                <i class="fa-solid fa-magnifying-glass"></i>
-                <input type="text" id="searchInput" class="search-input" placeholder="Cari data..." onkeyup="renderTables()">
+            <select id="monFilterStatus" onchange="renderMonitoringUnit()" class="filter-select-box">
+                <option value="all">Semua Status Terkini</option>
+                <option value="DRIVING">DRIVING</option>
+                <option value="STATIONARY">STATIONARY</option>
+                <option value="STANDBY">STANDBY</option>
+                <option value="IGNITION OFF">IGNITION OFF</option>
+                <option value="LOST VISIBILITY">LOST VISIBILITY</option>
+            </select>
+            <button onclick="resetMonitoringFilter()" class="btn-tool">
+                <i class="fa-solid fa-filter-circle-xmark"></i> Reset Filter
+            </button>
+            <button onclick="exportMonitoringExcel()" class="btn-tool">
+                <i class="fa-solid fa-file-excel" style="color:#059669;"></i> Export Matrix Excel
+            </button>
+            <div class="counter-box">
+                <span>Unit Aktif</span>
+                <strong id="monUnitCounter">0</strong>
             </div>
         </div>
-    </div>
 
-    <!-- TABEL 1: DATA UNIT -->
-    <div class="section-view active" id="viewUnit">
         <div class="table-card">
             <div class="table-responsive">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>No</th>
-                            <th>Jenis Unit</th>
-                            <th>No Lambung</th>
-                            <th>Site</th>
-                            <th>Vendor</th>
-                            <th>Waktu Input</th>
-                            <th>Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tbodyUnit"></tbody>
+                <table class="matrix-table" id="monitoringMatrixTable">
+                    <thead id="monitoringMatrixHead"></thead>
+                    <tbody id="monitoringMatrixBody"></tbody>
                 </table>
             </div>
         </div>
     </div>
 
-    <!-- TABEL 2: DATA PENGAWAS RIC -->
-    <div class="section-view" id="viewPengawas">
+    <!-- ===================================================================== -->
+    <!-- SUB MENU 3 : ARSIP DATA                                               -->
+    <!-- ===================================================================== -->
+    <div id="panel-arsip" class="tab-panel">
+        <div class="control-bar">
+            <div class="filter-group">
+                <i class="fa-solid fa-magnifying-glass" style="color:#64748b; font-size:12px;"></i>
+                <input type="text" id="arsipSearch" oninput="renderArsipData()" placeholder="No. Lambung / Lokasi..." class="filter-input" style="width:155px;">
+            </div>
+            <div class="filter-group">
+                <i class="fa-solid fa-calendar-days" style="color:#64748b; font-size:12px;"></i>
+                <span style="font-size:11px; font-weight:700; color:#64748b;">Dari:</span>
+                <input type="date" id="arsipStartDate" onchange="renderArsipData()" class="filter-input">
+                <span style="font-size:11px; font-weight:700; color:#64748b;">Ke:</span>
+                <input type="date" id="arsipEndDate" onchange="renderArsipData()" class="filter-input">
+            </div>
+            <select id="arsipFilterSite" onchange="renderArsipData()" class="filter-select-box">
+                <option value="all">Semua Site</option>
+                <option value="BMO 1">BMO 1</option>
+                <option value="BMO 2">BMO 2</option>
+                <option value="BMO 3">BMO 3</option>
+                <option value="SMO">SMO</option>
+                <option value="LMO">LMO</option>
+                <option value="GMO">GMO</option>
+                <option value="HO">HO</option>
+            </select>
+            <select id="arsipFilterStatus" onchange="renderArsipData()" class="filter-select-box">
+                <option value="all">Semua Status</option>
+                <option value="DRIVING">DRIVING</option>
+                <option value="STATIONARY">STATIONARY</option>
+                <option value="STANDBY">STANDBY</option>
+                <option value="IGNITION OFF">IGNITION OFF</option>
+                <option value="LOST VISIBILITY">LOST VISIBILITY</option>
+            </select>
+            <select id="arsipFilterPengawas" onchange="renderArsipData()" class="filter-select-box">
+                <option value="all">Semua Pengawas</option>
+            </select>
+            <button onclick="resetArsipFilter()" class="btn-tool">
+                <i class="fa-solid fa-filter-circle-xmark"></i> Reset Filter
+            </button>
+            <button onclick="exportArsipExcel()" class="btn-tool">
+                <i class="fa-solid fa-file-excel" style="color:#059669;"></i> Download Arsip Excel
+            </button>
+            <button onclick="confirmResetAllRealData()" class="btn-danger-outline" style="padding:8px 12px; font-size:12px;">
+                <i class="fa-solid fa-trash-can"></i> Reset Semua Data
+            </button>
+            <div class="counter-box">
+                <span>Total Record Arsip</span>
+                <strong id="arsipTotalCounter">0</strong>
+            </div>
+        </div>
+
         <div class="table-card">
             <div class="table-responsive">
-                <table>
+                <table style="min-width:1040px;">
                     <thead>
                         <tr>
-                            <th>No</th>
-                            <th>Nama Pengawas</th>
-                            <th>Site</th>
-                            <th>Jabatan (Layer)</th>
-                            <th>Waktu Input</th>
-                            <th>Aksi</th>
+                            <th>Tanggal Input</th>
+                            <th>Waktu Upload</th>
+                            <th>Vehicle Name (No. Lambung)</th>
+                            <th>Site / Vendor</th>
+                            <th style="text-align:center;">Status</th>
+                            <th style="text-align:center;">Speed</th>
+                            <th>Location</th>
+                            <th>Pengawas RIC</th>
+                            <th style="text-align:center;">Keterangan Last Update</th>
                         </tr>
                     </thead>
-                    <tbody id="tbodyPengawas"></tbody>
+                    <tbody id="arsipTableBody"></tbody>
                 </table>
             </div>
         </div>
     </div>
 
-    <!-- ================= POP UP 1: PILIH JENIS PENDAFTARAN (ADD) ================= -->
-    <div class="modal-overlay" id="modalAddChoice">
-        <div class="modal-card wide">
-            <div class="modal-header">
-                <h3>Pilih Jenis Pendaftaran</h3>
-                <button class="modal-close" onclick="closeModal('modalAddChoice')"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-            <div class="choice-grid three">
-                <div class="choice-card" onclick="openUnitModal()">
-                    <i class="fa-solid fa-truck-front"></i>
-                    <h4>Data Unit</h4>
-                    <span>Input manual satu per satu</span>
-                </div>
-                <div class="choice-card" onclick="openUploadExcelModalFromChoice()">
-                    <i class="fa-solid fa-file-excel"></i>
-                    <h4>Upload Excel Unit</h4>
-                    <span>Impor massal No Lambung</span>
-                </div>
-                <div class="choice-card" onclick="openPengawasModal()">
-                    <i class="fa-solid fa-user-shield"></i>
-                    <h4>Pengawas RIC</h4>
-                    <span>Nama, Site & Layer 1 - 4</span>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ================= POP UP 2: FORM WIZARD DATA UNIT ================= -->
-    <div class="modal-overlay" id="modalUnit">
+    <!-- ===================================================================== -->
+    <!-- POP-UP PILIHAN VENDOR (SATU POP UP DENGAN PILIHAN DI DALAMNYA)        -->
+    <!-- ===================================================================== -->
+    <div id="vendorChoiceModal" class="modal-overlay hidden">
         <div class="modal-card">
             <div class="modal-header">
-                <h3 id="modalUnitTitle">Pendaftaran Data Unit</h3>
-                <button class="modal-close" onclick="closeModal('modalUnit')"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-
-            <div class="step-indicator">
-                <div class="step-dot active" id="uDot1"><div class="step-circle">1</div>Jenis</div>
-                <div class="step-dot" id="uDot2"><div class="step-circle">2</div>Lambung</div>
-                <div class="step-dot" id="uDot3"><div class="step-circle">3</div>Site</div>
-                <div class="step-dot" id="uDot4"><div class="step-circle">4</div>Vendor</div>
-            </div>
-
-            <form id="formUnit" onsubmit="saveUnitData(event)">
-                <input type="hidden" id="unitEditId">
-
-                <div class="wizard-step active" id="uStep1">
-                    <div class="form-group">
-                        <label>1. Pilih Jenis Unit</label>
-                        <select id="unitJenis" class="form-control" onchange="toggleOtherUnit()">
-                            <option value="BUS">BUS</option>
-                            <option value="LV">LV</option>
-                            <option value="ELF">ELF</option>
-                            <option value="MAINHAUL">MAINHAUL</option>
-                            <option value="DUMP TRUCK">DUMP TRUCK</option>
-                            <option value="FUEL TRUCK">FUEL TRUCK</option>
-                            <option value="WATER TRUCK">WATER TRUCK</option>
-                            <option value="EXCAVATOR">EXCAVATOR</option>
-                            <option value="WHEEL LOADER">WHEEL LOADER</option>
-                            <option value="DOZER">DOZER</option>
-                            <option value="BOMAG">BOMAG</option>
-                            <option value="GRADER">GRADER</option>
-                            <option value="LAINNYA">DLL (Ketik Manual)</option>
-                        </select>
-                    </div>
-                    <div class="form-group" id="unitJenisLainWrap" style="display:none;">
-                        <label>Tulis Jenis Unit Lainnya</label>
-                        <input type="text" id="unitJenisLain" class="form-control" placeholder="Contoh: CRANE TRUCK / LOWBOY">
-                    </div>
-                    <div class="wizard-footer">
-                        <span></span>
-                        <button type="button" class="btn-grad" onclick="goUnitStep(2)">Lanjut <i class="fa-solid fa-arrow-right"></i></button>
-                    </div>
-                </div>
-
-                <div class="wizard-step" id="uStep2">
-                    <div class="form-group">
-                        <label>2. Nomor Lambung Unit</label>
-                        <input type="text" id="unitLambung" class="form-control" placeholder="Contoh: MIJ-BUS-01" style="text-transform: uppercase;">
-                    </div>
-                    <div class="wizard-footer">
-                        <button type="button" class="btn-outline" onclick="goUnitStep(1)"><i class="fa-solid fa-arrow-left"></i> Kembali</button>
-                        <button type="button" class="btn-grad" onclick="validateUnitStep2()">Lanjut <i class="fa-solid fa-arrow-right"></i></button>
-                    </div>
-                </div>
-
-                <div class="wizard-step" id="uStep3">
-                    <div class="form-group">
-                        <label>3. Lokasi Site Operasional</label>
-                        <select id="unitSite" class="form-control">
-                            <option value="BMO 1">BMO 1</option>
-                            <option value="BMO 2">BMO 2</option>
-                            <option value="BMO 3">BMO 3</option>
-                            <option value="LMO">LMO</option>
-                            <option value="GMO">GMO</option>
-                            <option value="SMO">SMO</option>
-                            <option value="HO">HO</option>
-                        </select>
-                    </div>
-                    <div class="wizard-footer">
-                        <button type="button" class="btn-outline" onclick="goUnitStep(2)"><i class="fa-solid fa-arrow-left"></i> Kembali</button>
-                        <button type="button" class="btn-grad" onclick="goUnitStep(4)">Lanjut <i class="fa-solid fa-arrow-right"></i></button>
-                    </div>
-                </div>
-
-                <div class="wizard-step" id="uStep4">
-                    <div class="form-group">
-                        <label>4. Vendor Perangkat Monitoring</label>
-                        <select id="unitVendor" class="form-control">
-                            <option value="CARTRACK">CARTRACK</option>
-                            <option value="SOLO SYSTEM">SOLO SYSTEM</option>
-                        </select>
-                    </div>
-                    <div class="wizard-footer">
-                        <button type="button" class="btn-outline" onclick="goUnitStep(3)"><i class="fa-solid fa-arrow-left"></i> Kembali</button>
-                        <button type="submit" class="btn-grad"><i class="fa-solid fa-check"></i> Submit Data Unit</button>
-                    </div>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- ================= POP UP 3: FORM WIZARD DATA PENGAWAS RIC ================= -->
-    <div class="modal-overlay" id="modalPengawas">
-        <div class="modal-card">
-            <div class="modal-header">
-                <h3 id="modalPengawasTitle">Pendaftaran Pengawas RIC</h3>
-                <button class="modal-close" onclick="closeModal('modalPengawas')"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-
-            <div class="step-indicator">
-                <div class="step-dot active" id="pDot1"><div class="step-circle">1</div>Nama</div>
-                <div class="step-dot" id="pDot2"><div class="step-circle">2</div>Site</div>
-                <div class="step-dot" id="pDot3"><div class="step-circle">3</div>Jabatan</div>
-            </div>
-
-            <form id="formPengawas" onsubmit="savePengawasData(event)">
-                <input type="hidden" id="pengawasEditId">
-
-                <div class="wizard-step active" id="pStep1">
-                    <div class="form-group">
-                        <label>1. Nama Lengkap Pengawas RIC</label>
-                        <input type="text" id="pengawasNama" class="form-control" placeholder="Masukkan nama lengkap pengawas" style="text-transform: uppercase;">
-                    </div>
-                    <div class="wizard-footer">
-                        <span></span>
-                        <button type="button" class="btn-grad" onclick="validatePengawasStep1()">Lanjut <i class="fa-solid fa-arrow-right"></i></button>
-                    </div>
-                </div>
-
-                <div class="wizard-step" id="pStep2">
-                    <div class="form-group">
-                        <label>2. Penempatan Site</label>
-                        <select id="pengawasSite" class="form-control">
-                            <option value="BMO 1">BMO 1</option>
-                            <option value="BMO 2">BMO 2</option>
-                            <option value="BMO 3">BMO 3</option>
-                            <option value="LMO">LMO</option>
-                            <option value="GMO">GMO</option>
-                            <option value="SMO">SMO</option>
-                            <option value="HO">HO</option>
-                        </select>
-                    </div>
-                    <div class="wizard-footer">
-                        <button type="button" class="btn-outline" onclick="goPengawasStep(1)"><i class="fa-solid fa-arrow-left"></i> Kembali</button>
-                        <button type="button" class="btn-grad" onclick="goPengawasStep(3)">Lanjut <i class="fa-solid fa-arrow-right"></i></button>
-                    </div>
-                </div>
-
-                <div class="wizard-step" id="pStep3">
-                    <div class="form-group">
-                        <label>3. Jabatan (Layer Pengawasan)</label>
-                        <select id="pengawasJabatan" class="form-control">
-                            <option value="LAYER 1">LAYER 1</option>
-                            <option value="LAYER 2">LAYER 2</option>
-                            <option value="LAYER 3">LAYER 3</option>
-                            <option value="LAYER 4">LAYER 4</option>
-                        </select>
-                    </div>
-                    <div class="wizard-footer">
-                        <button type="button" class="btn-outline" onclick="goPengawasStep(2)"><i class="fa-solid fa-arrow-left"></i> Kembali</button>
-                        <button type="submit" class="btn-grad"><i class="fa-solid fa-check"></i> Submit Pengawas</button>
-                    </div>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- ================= POP UP BARU: UPLOAD EXCEL DATA UNIT ================= -->
-    <div class="modal-overlay" id="modalUploadExcel">
-        <div class="modal-card wide">
-            <div class="modal-header">
-                <h3>Upload Excel Data Unit</h3>
-                <button class="modal-close" onclick="closeModal('modalUploadExcel')"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-
-            <div class="upload-template-box">
                 <div>
-                    <h4><i class="fa-solid fa-file-excel"></i> 1. Download Template Excel</h4>
-                    <p>Kolom wajib: JENIS UNIT, NO LAMBUNG, SITE, VENDOR</p>
+                    <h3 id="vendorChoiceTitle">PILIH VENDOR EXCEL DMS</h3>
+                    <p id="vendorChoiceSub" style="font-size:12px; color:#64748b; font-weight:600; margin-top:2px;">Pilih vendor CARTRACK atau SOLO SYSTEM di dalam pop-up ini</p>
                 </div>
-                <button type="button" class="btn-outline" onclick="downloadUnitTemplate()">
-                    <i class="fa-solid fa-download"></i> Download Template
-                </button>
+                <button type="button" class="modal-close" onclick="toggleModal('vendorChoiceModal', false)"><i class="fa-solid fa-xmark"></i></button>
             </div>
 
-            <div class="drop-zone" id="excelDropZone" onclick="document.getElementById('excelFileInput').click()">
-                <i class="fa-solid fa-cloud-arrow-up"></i>
-                <p id="excelFileLabel">Klik atau seret file Excel ke sini</p>
-                <span>Mendukung format .xlsx, .xls, dan .csv</span>
-                <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv" style="display:none;" onchange="handleUnitExcelFile(event)">
+            <div class="vendor-choice-grid">
+                <div class="vendor-choice-card">
+                    <i class="fa-solid fa-satellite"></i>
+                    <h4>CARTRACK</h4>
+                    <p>Baca Kolom A (Vehicle Name), D (Status), H (Speed), J (Location)</p>
+                    <div class="vendor-choice-actions">
+                        <button type="button" onclick="selectVendorAction('CARTRACK', 'upload')" class="btn-grad" style="padding:9px 14px; font-size:12px;">
+                            <i class="fa-solid fa-file-arrow-up"></i> Upload Excel
+                        </button>
+                        <button type="button" onclick="selectVendorAction('CARTRACK', 'template')" class="btn-outline" style="padding:9px 12px; font-size:12px;">
+                            <i class="fa-solid fa-download"></i> Template
+                        </button>
+                    </div>
+                </div>
+
+                <div class="vendor-choice-card">
+                    <i class="fa-solid fa-microchip"></i>
+                    <h4>SOLO SYSTEM</h4>
+                    <p>Baca Kolom B (Alias), C (GPS Time), I (Engine Running)</p>
+                    <div class="vendor-choice-actions">
+                        <button type="button" onclick="selectVendorAction('SOLO SYSTEM', 'upload')" class="btn-grad" style="padding:9px 14px; font-size:12px;">
+                            <i class="fa-solid fa-file-arrow-up"></i> Upload Excel
+                        </button>
+                        <button type="button" onclick="selectVendorAction('SOLO SYSTEM', 'template')" class="btn-outline" style="padding:9px 12px; font-size:12px;">
+                            <i class="fa-solid fa-download"></i> Template
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- POP-UP INPUT LOG ACTIVITY (TANGGAL INPUT > NAMA PENGAWAS > UPLOAD)    -->
+    <!-- ===================================================================== -->
+    <div id="uploadLogModal" class="modal-overlay hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div>
+                    <h3 id="uploadModalTitle">INPUT LOG ACTIVITY REAL TIME DMS (CARTRACK)</h3>
+                    <p style="font-size:12px; color:#64748b; font-weight:600; margin-top:2px;">Validasi otomatis terhadap Master Data Unit & Pengawas RIC</p>
+                </div>
+                <button type="button" class="modal-close" onclick="toggleModal('uploadLogModal', false)"><i class="fa-solid fa-xmark"></i></button>
             </div>
 
-            <div class="preview-box" id="excelPreviewBox">
-                <div class="preview-summary">
-                    <span id="excelPreviewCount">0 unit siap diimpor</span>
-                    <span id="excelPreviewSkip" style="color:#b45309;"></span>
+            <form id="uploadLogForm" onsubmit="processExcelUpload(event)" class="form-grid">
+                <div class="form-group">
+                    <label>Vendor DMS</label>
+                    <select id="inVendorType" onchange="updateUploadVendorHelper()" class="form-control">
+                        <option value="CARTRACK">CARTRACK</option>
+                        <option value="SOLO SYSTEM">SOLO SYSTEM</option>
+                    </select>
                 </div>
-                <div class="preview-table-wrap">
-                    <table>
+                <div class="form-group">
+                    <label>1. Tanggal Input</label>
+                    <input type="date" id="inTanggalInput" required class="form-control">
+                </div>
+                <div class="form-group full">
+                    <label>2. Nama Pengawas (Wajib Master Data)</label>
+                    <input type="text" id="inNamaPengawas" list="masterPengawasList" required placeholder="Pilih / ketik Nama Pengawas..." class="form-control">
+                    <datalist id="masterPengawasList"></datalist>
+                </div>
+                <div class="form-group full">
+                    <label>3. Upload File Excel (.xlsx / .xls)</label>
+                    <div class="upload-dropzone" onclick="document.getElementById('realExcelInput').click()">
+                        <i class="fa-solid fa-file-excel" style="font-size:32px; color:#10b981; margin-bottom:8px; display:block;"></i>
+                        <strong id="selectedExcelLabel" style="font-size:13px; color:#0f172a; display:block;">Klik untuk memilih file Excel DMS</strong>
+                        <span id="uploadColumnHint" style="font-size:11.5px; color:#64748b; display:block; margin-top:4px;">
+                            Wajib membaca: <b>Kolom A</b> (VEHICLE NAME), <b>Kolom D</b> (STATUS), <b>Kolom H</b> (SPEED), <b>Kolom J</b> (LOCATION)
+                        </span>
+                        <input type="file" id="realExcelInput" accept=".xlsx,.xls" required onchange="onExcelFileSelected(event)" style="display:none;">
+                    </div>
+                </div>
+                <div class="form-group full" style="display:flex; gap:10px; margin-top:6px;">
+                    <button type="submit" class="btn-grad" style="flex:1; justify-content:center; padding:13px;">
+                        <i class="fa-solid fa-cloud-arrow-up"></i> Validasi & Submit Data
+                    </button>
+                    <button type="button" onclick="toggleModal('uploadLogModal', false)" class="btn-outline" style="flex:1; justify-content:center; padding:13px;">
+                        Batal
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- POP-UP DETAIL LOG & SELURUH AKTIVITAS / PERINGATAN MASTER DATA        -->
+    <!-- ===================================================================== -->
+    <div id="activityModal" class="modal-overlay hidden">
+        <div class="modal-card activity-modal-card" id="activityModalCard">
+            <div class="activity-icon-box" id="activityIconBox">
+                <i class="fa-solid fa-circle-check" id="activityIconSymbol"></i>
+            </div>
+            <h4 id="activityTitle">Aktivitas Berhasil</h4>
+            <p id="activityMessage">Perubahan data telah diproses.</p>
+            <div id="activityExtraHtml"></div>
+            <div class="activity-modal-actions" id="activityActions">
+                <button type="button" onclick="toggleModal('activityModal', false)" class="btn-grad">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DETAIL ISI LOG UPLOAD -->
+    <div id="logDetailModal" class="modal-overlay hidden">
+        <div class="modal-card wide">
+            <div class="modal-header">
+                <div>
+                    <h3 id="logDetailTitle">Detail Upload Log Activity</h3>
+                    <p id="logDetailSub" style="font-size:12px; color:#64748b; font-weight:600; margin-top:2px;">-</p>
+                </div>
+                <button type="button" class="modal-close" onclick="toggleModal('logDetailModal', false)"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="logDetailRejectedSection"></div>
+            <div class="table-card" style="box-shadow:none;">
+                <div class="table-responsive">
+                    <table style="min-width:100%;">
                         <thead>
                             <tr>
-                                <th>Jenis Unit</th>
-                                <th>No Lambung</th>
+                                <th>Vehicle Name</th>
                                 <th>Site</th>
-                                <th>Vendor</th>
+                                <th style="text-align:center;">Status</th>
+                                <th style="text-align:center;">Speed</th>
+                                <th>Location</th>
+                                <th>Last Update Status</th>
                             </tr>
                         </thead>
-                        <tbody id="excelPreviewBody"></tbody>
+                        <tbody id="logDetailTableBody"></tbody>
                     </table>
                 </div>
             </div>
-
-            <div class="wizard-footer">
-                <button type="button" class="btn-outline" onclick="closeModal('modalUploadExcel')">Batal</button>
-                <button type="button" class="btn-grad" id="btnConfirmImportExcel" disabled onclick="confirmImportExcelUnits()">
-                    <i class="fa-solid fa-file-import"></i> Simpan Data Excel
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- ================= POP UP 4: DOWNLOAD EXCEL / PDF ================= -->
-    <div class="modal-overlay" id="modalExport">
-        <div class="modal-card">
-            <div class="modal-header">
-                <h3>Download Master Data</h3>
-                <button class="modal-close" onclick="closeModal('modalExport')"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-            <div class="form-group">
-                <label>Pilih Kategori Data yang Diunduh</label>
-                <select id="exportDataset" class="form-control">
-                    <option value="unit">Data Unit Terdaftar</option>
-                    <option value="pengawas">Data Pengawas RIC</option>
-                    <option value="all">Semua Data (Unit & Pengawas)</option>
-                </select>
-            </div>
-            <div class="choice-grid" style="margin-top: 16px;">
-                <div class="choice-card" onclick="exportToExcel()">
-                    <i class="fa-solid fa-file-excel"></i>
-                    <h4>File Excel (.xlsx)</h4>
-                    <span>Format spreadsheet siap olah</span>
-                </div>
-                <div class="choice-card" onclick="exportToPDF()">
-                    <i class="fa-solid fa-file-pdf"></i>
-                    <h4>File PDF (.pdf)</h4>
-                    <span>Laporan dokumen siap cetak</span>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ================= POP UP 5: AKTIVITAS & KONFIRMASI HAPUS ================= -->
-    <div class="modal-overlay" id="modalActivityPopup">
-        <div class="modal-card notif-card">
-            <div class="notif-icon" id="notifIconBox">
-                <i class="fa-solid fa-circle-check" id="notifIconSymbol"></i>
-            </div>
-            <h4 id="notifTitle">Berhasil</h4>
-            <p id="notifMessage">Data berhasil diproses.</p>
-            <div class="notif-actions" id="notifActions">
-                <button class="btn-grad" onclick="closeModal('modalActivityPopup')">Tutup</button>
+            <div style="margin-top:16px; display:flex; justify-content:flex-end;">
+                <button type="button" onclick="toggleModal('logDetailModal', false)" class="btn-grad">Tutup Detail</button>
             </div>
         </div>
     </div>
 
     <script>
-        // Konfigurasi Cloud API (Google Apps Script Web App URL)
+        // =========================================================================
+        // KONFIGURASI CLOUD & MASTER DATA CONNECTION (DISERAGAMKAN DARI MASTER.HTML)
+        // =========================================================================
         const CLOUD_API_URL = "https://script.google.com/macros/s/AKfycbzEGcj0944VUuoVabQNKgIURnAJKUipvkiUJrW5_4gnjj7ldx4FlSueZvZM8dYoFd0vaA/exec";
-        const CLOUD_TIMEOUT_MS = 15000;
-        const CLOUD_POLL_INTERVAL_MS = 20000;
+        const CLOUD_TIMEOUT_MS = 12000;
         const CLOUD_MASTER_KEY = "ric_master_data_v1";
+        const CLOUD_REALTIME_KEY = "ric_realtime_dms_v1";
 
-        // Sumber kebenaran utama ada di Cloud (memori sesi dipakai saat render/offline fallback)
-        let masterStore = {
+        const MASTER_DB_NAME = "RIC_PT_MIJ_PERMANENT_DB";
+        const MASTER_DB_VERSION = 1;
+        const MASTER_STORE_NAME = "master_store";
+        const MASTER_RECORD_KEY = "ric_master_singleton";
+
+        const STORAGE_KEY_LOGS = "ric_realtime_dms_logs_v1";
+        const STORAGE_KEY_RECORDS = "ric_realtime_dms_records_v1";
+        const STORAGE_KEY_MAINTENANCE = "ric_maintenance_records_v1";
+
+        let connectedMasterData = {
             units: [],
-            pengawas: [],
-            version: 0,
-            updatedAt: ""
+            pengawas: []
         };
-
-        let pendingExcelUnits = [];
-        let activeTab = "unit";
-        let isMutating = false;
-        let pollTimer = null;
 
         function isCloudReady() {
             return typeof CLOUD_API_URL === "string" && CLOUD_API_URL.trim().length > 0;
         }
 
-        function normalizeStore(raw) {
-            const src = raw && raw.value && typeof raw.value === "object" ? raw.value : raw;
-            const units = Array.isArray(src && src.units) ? src.units : [];
-            const pengawas = Array.isArray(src && src.pengawas) ? src.pengawas : [];
+        function postToParentBridge(msgObj) {
+            try {
+                if (window.parent && window.parent !== window) {
+                    window.parent.postMessage(msgObj, "*");
+                    return true;
+                }
+            } catch (e) {}
+            return false;
+        }
+
+        function safeParseArray(key) {
+            try {
+                const raw = localStorage.getItem(key);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        let uploadLogs = safeParseArray(STORAGE_KEY_LOGS);
+        let realtimeRecords = safeParseArray(STORAGE_KEY_RECORDS);
+        let pendingVendorMode = "upload";
+        let isSyncingRealtimeCloud = false;
+
+        function getRealtimeStoreSnapshot() {
             return {
-                units,
-                pengawas,
-                version: Number((src && src.version) || (raw && raw.version) || 0),
-                updatedAt: String((src && src.updatedAt) || (raw && raw.updatedAt) || "")
+                logs: uploadLogs,
+                records: realtimeRecords
             };
         }
 
-        function broadcastMasterData() {
+        function persistRealtimeStorage() {
             try {
+                localStorage.setItem(STORAGE_KEY_LOGS, JSON.stringify(uploadLogs));
+                localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(realtimeRecords));
+            } catch (e) {}
+            try {
+                window.RIC_REALTIME_DATA = getRealtimeStoreSnapshot();
                 if (window.parent && window.parent !== window) {
-                    window.parent.RIC_MASTER_DATA = masterStore;
-                    window.parent.dispatchEvent(new CustomEvent("ricMasterUpdated", { detail: masterStore }));
-                    window.parent.postMessage({ type: "RIC_MASTER_SYNCED", payload: masterStore }, "*");
+                    window.parent.RIC_REALTIME_DATA = window.RIC_REALTIME_DATA;
+                    window.parent.dispatchEvent(new CustomEvent("ricRealtimeUpdated", { detail: window.RIC_REALTIME_DATA }));
                 }
-                window.RIC_MASTER_DATA = masterStore;
-            } catch (e) {
-                window.RIC_MASTER_DATA = masterStore;
-            }
+            } catch (e) {}
         }
 
-        async function cloudRequest(method, paramsOrPayload) {
-            if (!isCloudReady()) {
-                throw new Error("CLOUD_API_URL belum dikonfigurasi.");
+        function mergeById(primaryList = [], secondaryList = [], idSelector = (x) => x && x.id) {
+            const map = new Map();
+            const combined = [...(Array.isArray(secondaryList) ? secondaryList : []), ...(Array.isArray(primaryList) ? primaryList : [])];
+            combined.forEach((item) => {
+                if (!item || typeof item !== "object") return;
+                const key = String(idSelector(item) || "");
+                if (!key) return;
+                const prev = map.get(key);
+                map.set(key, prev ? { ...prev, ...item } : { ...item });
+            });
+            return Array.from(map.values());
+        }
+
+        function escalateLostVisibilityToWaitingList(recordsList) {
+            if (!Array.isArray(recordsList) || recordsList.length === 0) return 0;
+            const lostRecords = recordsList.filter(r => r.status === "LOST VISIBILITY");
+            if (lostRecords.length === 0) return 0;
+
+            const maintenanceList = safeParseArray(STORAGE_KEY_MAINTENANCE);
+            let addedCount = 0;
+
+            lostRecords.forEach((rec, idx) => {
+                const uNorm = normalizeCode(rec.noLambung);
+                const alreadyActive = maintenanceList.some(m =>
+                    normalizeCode(m.noLambung) === uNorm &&
+                    (m.stage === "WAITING" || m.stage === "PROGRESS")
+                );
+                if (alreadyActive) return;
+
+                const masterUnit = findMasterUnit(rec.noLambung);
+                maintenanceList.unshift({
+                    id: "MNT-LV-" + Date.now() + "-" + idx,
+                    noLambung: rec.noLambung,
+                    site: rec.site || (masterUnit && masterUnit.site) || "-",
+                    vendor: rec.vendor || (masterUnit && masterUnit.vendor) || "-",
+                    jenisUnit: (masterUnit && masterUnit.jenis) || "Unit",
+                    type: "IMMEDIATE",
+                    description: `Eskalasi otomatis dari Real Time DMS: Status LOST VISIBILITY (${rec.location || "-"}) oleh ${rec.pengawas || "-"}`,
+                    securityStatus: "NEED TO BE REPAIRED",
+                    startImmediate: true,
+                    startDate: rec.tanggalInput || getTodayStr(),
+                    endUnknown: true,
+                    endDate: "UNKNOWN",
+                    stage: "WAITING",
+                    createdAt: new Date().toISOString()
+                });
+                addedCount++;
+            });
+
+            if (addedCount > 0) {
+                try {
+                    localStorage.setItem(STORAGE_KEY_MAINTENANCE, JSON.stringify(maintenanceList));
+                } catch (e) {}
             }
-            const controller = new AbortController();
-            const timer = setTimeout(() => controller.abort(), CLOUD_TIMEOUT_MS);
-            try {
-                let response;
-                if (method === "GET") {
-                    const query = new URLSearchParams({
-                        ...(paramsOrPayload || {}),
-                        _t: String(Date.now())
-                    });
-                    response = await fetch(`${CLOUD_API_URL.trim()}?${query.toString()}`, {
-                        method: "GET",
-                        cache: "no-store",
-                        redirect: "follow",
-                        signal: controller.signal
-                    });
-                } else {
-                    response = await fetch(CLOUD_API_URL.trim(), {
-                        method: "POST",
-                        cache: "no-store",
-                        redirect: "follow",
-                        headers: { "Content-Type": "text/plain;charset=utf-8" },
-                        body: JSON.stringify({
-                            ...(paramsOrPayload || {}),
-                            key: CLOUD_MASTER_KEY,
-                            timestamp: new Date().toISOString()
-                        }),
-                        signal: controller.signal
-                    });
+            return addedCount;
+        }
+
+        function normalizeCode(val) {
+            return (val || "").toString().trim().toUpperCase().replace(/[\s\-_]/g, "");
+        }
+
+        function normalizeStatus(rawStatus) {
+            const s = (rawStatus || "").toString().trim().toUpperCase();
+            if (s.includes("LOST")) return "LOST VISIBILITY";
+            if (s.includes("DRIV")) return "DRIVING";
+            if (s.includes("STAT")) return "STATIONARY";
+            if (s.includes("STANDBY")) return "STANDBY";
+            if (s.includes("IGNITION") || s.includes("OFF")) return "IGNITION OFF";
+            return s || "UNKNOWN";
+        }
+
+        function parseExcelDateTime(val) {
+            if (val === undefined || val === null || val === "") return null;
+            if (val instanceof Date && !isNaN(val.getTime())) return val;
+            if (typeof val === "number") {
+                const parsed = XLSX.SSF.parse_date_code(val);
+                if (parsed) {
+                    return new Date(parsed.y, (parsed.m || 1) - 1, parsed.d || 1, parsed.H || 0, parsed.M || 0, parsed.S || 0);
                 }
-                clearTimeout(timer);
-                const text = await response.text();
-                if (!text) return null;
-                return JSON.parse(text);
-            } catch (err) {
-                clearTimeout(timer);
-                throw err;
             }
-        }
-
-        async function commitCloudMutation(payload) {
-            isMutating = true;
-            try {
-                const res = await cloudRequest("POST", payload);
-                if (res && res.ok === false) {
-                    throw new Error(res.error || "Gagal menyimpan ke Cloud.");
-                }
-                if (res && res.store) {
-                    masterStore = normalizeStore(res.store);
-                } else {
-                    await syncFromCloud(false, true);
-                }
-                renderTables();
-                return res;
-            } finally {
-                isMutating = false;
+            const str = String(val).trim();
+            const direct = new Date(str);
+            if (!isNaN(direct.getTime())) return direct;
+            const m = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})(?:\s+(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?/);
+            if (m) {
+                return new Date(
+                    parseInt(m[3], 10),
+                    parseInt(m[2], 10) - 1,
+                    parseInt(m[1], 10),
+                    parseInt(m[4] || "0", 10),
+                    parseInt(m[5] || "0", 10),
+                    parseInt(m[6] || "0", 10)
+                );
             }
+            return null;
         }
 
-        function openModal(id) {
-            document.getElementById(id).classList.add("active");
+        function evaluateSoloSystemStatus(colC_GpsTime, colI_EngineRunning, referenceDateStr) {
+            const refDate = referenceDateStr ? new Date(referenceDateStr + "T23:59:59") : new Date();
+            const gpsDate = parseExcelDateTime(colC_GpsTime);
+
+            if (gpsDate) {
+                const diffDaysGps = (refDate.getTime() - gpsDate.getTime()) / (1000 * 60 * 60 * 24);
+                if (diffDaysGps > 7) {
+                    return "LOST VISIBILITY";
+                }
+            }
+
+            const engRaw = (colI_EngineRunning !== undefined && colI_EngineRunning !== null ? colI_EngineRunning : "").toString().trim();
+            const engUpper = engRaw.toUpperCase();
+
+            const dayMatch = engUpper.match(/(\d+(?:[.,]\d+)?)\s*(HARI|DAY|D)/);
+            if (dayMatch) {
+                const days = parseFloat(dayMatch[1].replace(",", "."));
+                if (days >= 2 && days < 7) return "STANDBY";
+                if (days < 1) return "IGNITION OFF";
+            }
+
+            const numVal = parseFloat(engUpper.replace(",", "."));
+            if (!isNaN(numVal) && /^-?\d+(?:[.,]\d+)?$/.test(engUpper)) {
+                if (engUpper.includes("STOP") || engUpper.includes("OFF")) {
+                    if (numVal >= 2 && numVal < 7) return "STANDBY";
+                    if (numVal < 1) return "IGNITION OFF";
+                }
+            }
+
+            if (engUpper.includes("STANDBY")) return "STANDBY";
+            if (engUpper.includes("OFF") || engUpper.includes("MATI") || engUpper === "0" || engUpper === "FALSE" || engUpper === "NO") {
+                return "IGNITION OFF";
+            }
+            if (engUpper.includes("RUNNING") || engUpper.includes("ON") || engUpper.includes("HIDUP") || engUpper === "1" || engUpper === "TRUE" || engUpper === "YES") {
+                return "DRIVING";
+            }
+
+            return normalizeStatus(engRaw);
         }
 
-        function closeModal(id) {
-            document.getElementById(id).classList.remove("active");
+        function formatDateTimeDisplay(isoOrStr) {
+            if (!isoOrStr) return "-";
+            const d = new Date(isoOrStr);
+            if (isNaN(d.getTime())) return isoOrStr;
+            const yyyy = d.getFullYear();
+            const mm = String(d.getMonth() + 1).padStart(2, "0");
+            const dd = String(d.getDate()).padStart(2, "0");
+            const hh = String(d.getHours()).padStart(2, "0");
+            const min = String(d.getMinutes()).padStart(2, "0");
+            return `${yyyy}-${mm}-${dd} ${hh}:${min}`;
         }
 
-        function showActivityPopup(title, message, isDanger = false, onConfirm = null) {
-            const iconBox = document.getElementById("notifIconBox");
-            const iconSym = document.getElementById("notifIconSymbol");
-            const actionsBox = document.getElementById("notifActions");
+        function getTodayStr() {
+            const d = new Date();
+            const yyyy = d.getFullYear();
+            const mm = String(d.getMonth() + 1).padStart(2, "0");
+            const dd = String(d.getDate()).padStart(2, "0");
+            return `${yyyy}-${mm}-${dd}`;
+        }
 
-            document.getElementById("notifTitle").textContent = title;
-            document.getElementById("notifMessage").textContent = message;
+        function applyMasterData(dataObj) {
+            if (!dataObj || typeof dataObj !== "object") return;
+            connectedMasterData = {
+                units: Array.isArray(dataObj.units) ? dataObj.units : [],
+                pengawas: Array.isArray(dataObj.pengawas) ? dataObj.pengawas : []
+            };
 
-            if (isDanger) {
+            const pengawasDatalist = document.getElementById("masterPengawasList");
+            if (pengawasDatalist) {
+                pengawasDatalist.innerHTML = connectedMasterData.pengawas.map(p =>
+                    `<option value="${p.nama}">${p.jabatan || "Pengawas"} - ${p.site || "-"}</option>`
+                ).join("");
+            }
+
+            populatePengawasFilterDropdowns();
+        }
+
+        function loadConnectedMasterData() {
+            return new Promise((resolve) => {
+                try {
+                    if (window.parent && window.parent.RIC_MASTER_DATA) {
+                        applyMasterData(window.parent.RIC_MASTER_DATA);
+                    } else if (window.RIC_MASTER_DATA) {
+                        applyMasterData(window.RIC_MASTER_DATA);
+                    }
+                } catch (e) {}
+
+                try {
+                    const req = indexedDB.open(MASTER_DB_NAME, MASTER_DB_VERSION);
+                    req.onupgradeneeded = (e) => {
+                        const db = e.target.result;
+                        if (!db.objectStoreNames.contains(MASTER_STORE_NAME)) {
+                            db.createObjectStore(MASTER_STORE_NAME);
+                        }
+                    };
+                    req.onsuccess = (e) => {
+                        const db = e.target.result;
+                        const tx = db.transaction(MASTER_STORE_NAME, "readonly");
+                        const store = tx.objectStore(MASTER_STORE_NAME);
+                        const getReq = store.get(MASTER_RECORD_KEY);
+                        getReq.onsuccess = () => {
+                            if (getReq.result) {
+                                applyMasterData(getReq.result);
+                            }
+                            resolve(connectedMasterData);
+                        };
+                        getReq.onerror = () => resolve(connectedMasterData);
+                    };
+                    req.onerror = () => resolve(connectedMasterData);
+                } catch (err) {
+                    resolve(connectedMasterData);
+                }
+            });
+        }
+
+        try {
+            if (window.parent && window.parent !== window) {
+                window.parent.addEventListener("ricMasterUpdated", (e) => {
+                    if (e.detail) {
+                        applyMasterData(e.detail);
+                        renderAllViews();
+                    }
+                });
+            }
+        } catch (e) {}
+
+        function findMasterUnit(vehicleName) {
+            const targetNorm = normalizeCode(vehicleName);
+            if (!targetNorm) return null;
+            return connectedMasterData.units.find(u => {
+                const uNorm = normalizeCode(u.lambung);
+                return uNorm && (uNorm === targetNorm || targetNorm.includes(uNorm) || uNorm.includes(targetNorm));
+            }) || null;
+        }
+
+        function findMasterPengawas(namaInput) {
+            const clean = (namaInput || "").toString().trim().toUpperCase();
+            if (!clean) return null;
+            return connectedMasterData.pengawas.find(p =>
+                (p.nama || "").toString().trim().toUpperCase() === clean
+            ) || null;
+        }
+
+        // =========================================================================
+        // POP-UP NOTIFIKASI & KONFIRMASI SEMUA AKTIVITAS
+        // =========================================================================
+        function toggleModal(id, show) {
+            const el = document.getElementById(id);
+            if (el) el.classList.toggle("hidden", !show);
+        }
+
+        function showActivityPopup({ title, message, type = "success", extraHtml = "", onConfirm = null, confirmLabel = "Ya, Lanjutkan" }) {
+            const iconBox = document.getElementById("activityIconBox");
+            const iconSym = document.getElementById("activityIconSymbol");
+            const extraBox = document.getElementById("activityExtraHtml");
+            const actionsBox = document.getElementById("activityActions");
+
+            document.getElementById("activityTitle").innerText = title;
+            document.getElementById("activityMessage").innerText = message;
+            extraBox.innerHTML = extraHtml || "";
+
+            iconBox.classList.remove("danger", "warning");
+            if (type === "danger") {
                 iconBox.classList.add("danger");
+                iconSym.className = "fa-solid fa-circle-xmark";
+            } else if (type === "warning") {
+                iconBox.classList.add("warning");
                 iconSym.className = "fa-solid fa-triangle-exclamation";
             } else {
-                iconBox.classList.remove("danger");
                 iconSym.className = "fa-solid fa-circle-check";
             }
 
-            if (onConfirm) {
+            if (typeof onConfirm === "function") {
                 actionsBox.innerHTML = `
-                    <button class="btn-outline" onclick="closeModal('modalActivityPopup')">Batal</button>
-                    <button class="btn-danger" id="btnConfirmAction">Ya, Hapus Data</button>
+                    <button type="button" onclick="toggleModal('activityModal', false)" class="btn-outline">Batal</button>
+                    <button type="button" id="btnConfirmPopup" class="btn-danger-outline" style="background:#dc2626; color:#ffffff; border-color:#dc2626;">${confirmLabel}</button>
                 `;
-                document.getElementById("btnConfirmAction").onclick = () => {
-                    closeModal("modalActivityPopup");
-                    onConfirm();
+                document.getElementById("btnConfirmPopup").onclick = async () => {
+                    toggleModal("activityModal", false);
+                    await onConfirm();
                 };
             } else {
-                actionsBox.innerHTML = `<button class="btn-grad" onclick="closeModal('modalActivityPopup')">OK</button>`;
+                actionsBox.innerHTML = `<button type="button" onclick="toggleModal('activityModal', false)" class="btn-grad">OK, Mengerti</button>`;
             }
 
-            openModal("modalActivityPopup");
+            toggleModal("activityModal", true);
         }
 
-        function switchTab(tab) {
-            activeTab = tab;
-            document.getElementById("tabBtnUnit").classList.toggle("active", tab === "unit");
-            document.getElementById("tabBtnPengawas").classList.toggle("active", tab === "pengawas");
-            document.getElementById("viewUnit").classList.toggle("active", tab === "unit");
-            document.getElementById("viewPengawas").classList.toggle("active", tab === "pengawas");
-            renderTables();
+        // =========================================================================
+        // NAVIGASI SUB MENU
+        // =========================================================================
+        function switchSubMenu(tabKey) {
+            document.querySelectorAll(".sub-tab").forEach(btn => btn.classList.remove("active"));
+            document.querySelectorAll(".tab-panel").forEach(panel => panel.classList.remove("active"));
+
+            document.getElementById(`tabBtn-${tabKey}`).classList.add("active");
+            document.getElementById(`panel-${tabKey}`).classList.add("active");
+
+            renderAllViews();
         }
 
-        function renderTables() {
-            const keyword = document.getElementById("searchInput").value.trim().toUpperCase();
-            const siteFilter = document.getElementById("filterSite").value;
-
-            document.getElementById("statTotalUnit").textContent = masterStore.units.length;
-            document.getElementById("statCartrack").textContent = masterStore.units.filter(u => u.vendor === "CARTRACK").length;
-            document.getElementById("statSolo").textContent = masterStore.units.filter(u => u.vendor === "SOLO SYSTEM").length;
-            document.getElementById("statTotalPengawas").textContent = masterStore.pengawas.length;
-
-            const filteredUnits = masterStore.units.filter(u => {
-                const matchSite = !siteFilter || u.site === siteFilter;
-                const matchKey = !keyword ||
-                    String(u.jenis || "").toUpperCase().includes(keyword) ||
-                    String(u.lambung || "").toUpperCase().includes(keyword) ||
-                    String(u.site || "").toUpperCase().includes(keyword) ||
-                    String(u.vendor || "").toUpperCase().includes(keyword);
-                return matchSite && matchKey;
-            });
-
-            const tbodyUnit = document.getElementById("tbodyUnit");
-            if (filteredUnits.length === 0) {
-                tbodyUnit.innerHTML = `<tr><td colspan="7"><div class="empty-state"><i class="fa-solid fa-folder-open"></i><p>Belum ada data unit terdaftar. Klik tombol ADD DATA atau Upload Excel Unit untuk menambahkan.</p></div></td></tr>`;
+        // =========================================================================
+        // POP-UP PILIHAN VENDOR & INPUT LOG ACTIVITY
+        // =========================================================================
+        function openVendorChoicePopup(mode = "upload") {
+            pendingVendorMode = mode;
+            if (mode === "template") {
+                document.getElementById("vendorChoiceTitle").innerText = "DOWNLOAD TEMPLATE EXCEL";
+                document.getElementById("vendorChoiceSub").innerText = "Pilih format template Excel untuk vendor CARTRACK atau SOLO SYSTEM";
             } else {
-                tbodyUnit.innerHTML = filteredUnits.map((u, idx) => `
-                    <tr>
-                        <td>${idx + 1}</td>
-                        <td><span class="badge badge-slate">${u.jenis}</span></td>
-                        <td><strong>${u.lambung}</strong></td>
-                        <td><span class="badge badge-green">${u.site}</span></td>
-                        <td><span class="badge badge-emerald">${u.vendor}</span></td>
-                        <td style="color:#64748b; font-size:12px;">${u.updatedAt || ""}</td>
-                        <td>
-                            <div class="action-btns">
-                                <button class="btn-icon btn-edit" title="Ubah Data" onclick="editUnit('${u.id}')"><i class="fa-solid fa-pen"></i></button>
-                                <button class="btn-icon btn-delete" title="Hapus Data" onclick="confirmDeleteUnit('${u.id}')"><i class="fa-solid fa-trash"></i></button>
-                            </div>
-                        </td>
-                    </tr>
-                `).join("");
+                document.getElementById("vendorChoiceTitle").innerText = "PILIH VENDOR UPLOAD EXCEL";
+                document.getElementById("vendorChoiceSub").innerText = "Pilih vendor CARTRACK atau SOLO SYSTEM untuk mengunggah file log";
             }
+            toggleModal("vendorChoiceModal", true);
+        }
 
-            const filteredPengawas = masterStore.pengawas.filter(p => {
-                const matchSite = !siteFilter || p.site === siteFilter;
-                const matchKey = !keyword ||
-                    String(p.nama || "").toUpperCase().includes(keyword) ||
-                    String(p.site || "").toUpperCase().includes(keyword) ||
-                    String(p.jabatan || "").toUpperCase().includes(keyword);
-                return matchSite && matchKey;
-            });
+        async function selectVendorAction(vendorName, mode) {
+            toggleModal("vendorChoiceModal", false);
+            if (mode === "template") {
+                if (vendorName === "SOLO SYSTEM") {
+                    downloadTemplateSoloExcel();
+                } else {
+                    downloadTemplateRealExcel();
+                }
+                return;
+            }
+            await openUploadPopup(vendorName);
+        }
 
-            const tbodyPengawas = document.getElementById("tbodyPengawas");
-            if (filteredPengawas.length === 0) {
-                tbodyPengawas.innerHTML = `<tr><td colspan="6"><div class="empty-state"><i class="fa-solid fa-users-slash"></i><p>Belum ada data pengawas RIC terdaftar. Klik tombol ADD DATA untuk menambahkan.</p></div></td></tr>`;
+        function updateUploadVendorHelper() {
+            const vendor = document.getElementById("inVendorType").value;
+            document.getElementById("uploadModalTitle").innerText = `INPUT LOG ACTIVITY REAL TIME DMS (${vendor})`;
+            const hint = document.getElementById("uploadColumnHint");
+            if (vendor === "SOLO SYSTEM") {
+                hint.innerHTML = `Wajib membaca: <b>Kolom B</b> (ALIAS / No Lambung), <b>Kolom C</b> (GPS TIME), <b>Kolom I</b> (ENGINE RUNNING)`;
             } else {
-                tbodyPengawas.innerHTML = filteredPengawas.map((p, idx) => `
-                    <tr>
-                        <td>${idx + 1}</td>
-                        <td><strong>${p.nama}</strong></td>
-                        <td><span class="badge badge-green">${p.site}</span></td>
-                        <td><span class="badge badge-emerald">${p.jabatan}</span></td>
-                        <td style="color:#64748b; font-size:12px;">${p.updatedAt || ""}</td>
-                        <td>
-                            <div class="action-btns">
-                                <button class="btn-icon btn-edit" title="Ubah Data" onclick="editPengawas('${p.id}')"><i class="fa-solid fa-pen"></i></button>
-                                <button class="btn-icon btn-delete" title="Hapus Data" onclick="confirmDeletePengawas('${p.id}')"><i class="fa-solid fa-trash"></i></button>
-                            </div>
-                        </td>
-                    </tr>
-                `).join("");
+                hint.innerHTML = `Wajib membaca: <b>Kolom A</b> (VEHICLE NAME), <b>Kolom D</b> (STATUS), <b>Kolom H</b> (SPEED), <b>Kolom J</b> (LOCATION)`;
+            }
+        }
+
+        async function openUploadPopup(defaultVendor = "CARTRACK") {
+            await loadConnectedMasterData();
+            document.getElementById("uploadLogForm").reset();
+            document.getElementById("inVendorType").value = defaultVendor;
+            updateUploadVendorHelper();
+            document.getElementById("inTanggalInput").value = getTodayStr();
+            const savedUser = localStorage.getItem("dms_pv_user_name");
+            if (savedUser && findMasterPengawas(savedUser)) {
+                document.getElementById("inNamaPengawas").value = findMasterPengawas(savedUser).nama;
+            }
+            document.getElementById("selectedExcelLabel").innerText = `Klik untuk memilih file Excel ${defaultVendor}`;
+            toggleModal("uploadLogModal", true);
+        }
+
+        function onExcelFileSelected(e) {
+            const file = e.target.files[0];
+            const vendor = document.getElementById("inVendorType").value;
+            document.getElementById("selectedExcelLabel").innerText = file ? `File dipilih: ${file.name}` : `Klik untuk memilih file Excel ${vendor}`;
+        }
+
+        function processExcelUpload(e) {
+            e.preventDefault();
+            const vendorType = document.getElementById("inVendorType").value || "CARTRACK";
+            const tanggalInput = document.getElementById("inTanggalInput").value;
+            const namaPengawasInput = document.getElementById("inNamaPengawas").value.trim();
+            const fileInput = document.getElementById("realExcelInput");
+            const file = fileInput.files[0];
+
+            if (!connectedMasterData.pengawas || connectedMasterData.pengawas.length === 0) {
+                showActivityPopup({
+                    title: "Master Data Kosong!",
+                    message: "Data Unit & Nama Pengawas pada Master Data (DATA.HTML) belum tersedia. Silakan isi Master Data terlebih dahulu.",
+                    type: "danger"
+                });
+                return;
             }
 
-            broadcastMasterData();
-        }
+            const validPengawas = findMasterPengawas(namaPengawasInput);
+            if (!validPengawas) {
+                showActivityPopup({
+                    title: "Pengawas Ditolak (Tidak Terdaftar)!",
+                    message: `Nama Pengawas "${namaPengawasInput}" tidak ditemukan dalam Master Data RIC. Upload dibatalkan.`,
+                    type: "danger"
+                });
+                return;
+            }
 
-        function openAddChoiceModal() {
-            openModal("modalAddChoice");
-        }
+            if (!file) {
+                showActivityPopup({
+                    title: "File Excel Belum Dipilih",
+                    message: "Silakan pilih file Excel (.xlsx / .xls) terlebih dahulu.",
+                    type: "warning"
+                });
+                return;
+            }
 
-        function openUploadExcelModalFromChoice() {
-            closeModal("modalAddChoice");
-            openUploadExcelModal();
-        }
-
-        function openUploadExcelModal() {
-            pendingExcelUnits = [];
-            document.getElementById("excelFileInput").value = "";
-            document.getElementById("excelFileLabel").textContent = "Klik atau seret file Excel ke sini";
-            document.getElementById("excelPreviewBox").classList.remove("active");
-            document.getElementById("excelPreviewBody").innerHTML = "";
-            document.getElementById("excelPreviewCount").textContent = "0 unit siap diimpor";
-            document.getElementById("excelPreviewSkip").textContent = "";
-            document.getElementById("btnConfirmImportExcel").disabled = true;
-            openModal("modalUploadExcel");
-        }
-
-        function downloadUnitTemplate() {
-            const templateRows = [
-                { "JENIS UNIT": "BUS", "NO LAMBUNG": "MIJ-BUS-01", "SITE": "BMO 1", "VENDOR": "CARTRACK" },
-                { "JENIS UNIT": "LV", "NO LAMBUNG": "MIJ-LV-02", "SITE": "LMO", "VENDOR": "SOLO SYSTEM" }
-            ];
-            const ws = XLSX.utils.json_to_sheet(templateRows);
-            ws["!cols"] = [{ wch: 18 }, { wch: 18 }, { wch: 12 }, { wch: 16 }];
-            const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, "Template Unit");
-            XLSX.writeFile(wb, "Template_Upload_Unit_RIC.xlsx");
-        }
-
-        function handleUnitExcelFile(event) {
-            const file = event.target.files[0];
-            if (file) processExcelFile(file);
-        }
-
-        function processExcelFile(file) {
-            document.getElementById("excelFileLabel").textContent = file.name;
             const reader = new FileReader();
-            reader.onload = (e) => {
+            reader.onload = async function(evt) {
                 try {
-                    const data = new Uint8Array(e.target.result);
-                    const wb = XLSX.read(data, { type: "array" });
-                    const firstSheet = wb.Sheets[wb.SheetNames[0]];
-                    const rows = XLSX.utils.sheet_to_json(firstSheet, { defval: "" });
+                    const data = new Uint8Array(evt.target.result);
+                    const workbook = XLSX.read(data, { type: "array" });
+                    const sheet = workbook.Sheets[workbook.SheetNames[0]];
+                    const matrix = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
 
-                    const existingSet = new Set(masterStore.units.map(u => String(u.lambung || "").trim().toUpperCase()));
-                    const validItems = [];
-                    const seenInFile = new Set();
-                    let skippedCount = 0;
-
-                    rows.forEach((raw) => {
-                        const normalized = {};
-                        Object.keys(raw).forEach(k => {
-                            normalized[k.trim().toUpperCase()] = String(raw[k] ?? "").trim();
+                    if (!matrix || matrix.length === 0) {
+                        showActivityPopup({
+                            title: "File Excel Kosong",
+                            message: "Tidak ada baris data yang dapat dibaca pada file Excel tersebut.",
+                            type: "danger"
                         });
-
-                        const lambung = (
-                            normalized["NO LAMBUNG"] ||
-                            normalized["NO. LAMBUNG"] ||
-                            normalized["NOMOR LAMBUNG"] ||
-                            normalized["LAMBUNG"] ||
-                            ""
-                        ).toUpperCase();
-
-                        if (!lambung) return;
-
-                        if (existingSet.has(lambung) || seenInFile.has(lambung)) {
-                            skippedCount++;
-                            return;
-                        }
-                        seenInFile.add(lambung);
-
-                        const jenis = (normalized["JENIS UNIT"] || normalized["JENIS"] || "UNIT").toUpperCase();
-                        const site = (normalized["SITE"] || "BMO 1").toUpperCase();
-                        const vendorRaw = (normalized["VENDOR"] || "CARTRACK").toUpperCase();
-                        const vendor = vendorRaw.includes("SOLO") ? "SOLO SYSTEM" : "CARTRACK";
-
-                        validItems.push({ jenis, lambung, site, vendor });
-                    });
-
-                    pendingExcelUnits = validItems;
-
-                    const previewBox = document.getElementById("excelPreviewBox");
-                    const previewBody = document.getElementById("excelPreviewBody");
-                    const btnImport = document.getElementById("btnConfirmImportExcel");
-
-                    document.getElementById("excelPreviewCount").textContent = `${validItems.length} unit baru siap disimpan`;
-                    document.getElementById("excelPreviewSkip").textContent = skippedCount > 0 ? `${skippedCount} duplikat dilewati` : "";
-
-                    if (validItems.length === 0) {
-                        previewBody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#64748b; padding:18px;">Tidak ada data unit baru yang valid ditemukan. Pastikan kolom <strong>NO LAMBUNG</strong> terisi.</td></tr>`;
-                        btnImport.disabled = true;
-                    } else {
-                        previewBody.innerHTML = validItems.slice(0, 100).map(item => `
-                            <tr>
-                                <td><span class="badge badge-slate">${item.jenis}</span></td>
-                                <td><strong>${item.lambung}</strong></td>
-                                <td><span class="badge badge-green">${item.site}</span></td>
-                                <td><span class="badge badge-emerald">${item.vendor}</span></td>
-                            </tr>
-                        `).join("");
-                        btnImport.disabled = false;
+                        return;
                     }
 
-                    previewBox.classList.add("active");
+                    let startRow = 0;
+                    const firstRowA = (matrix[0][0] || "").toString().trim().toUpperCase();
+                    const firstRowB = (matrix[0][1] || "").toString().trim().toUpperCase();
+                    const firstRowC = (matrix[0][2] || "").toString().trim().toUpperCase();
+                    const firstRowD = (matrix[0][3] || "").toString().trim().toUpperCase();
+                    const firstRowI = (matrix[0][8] || "").toString().trim().toUpperCase();
+                    if (
+                        firstRowA.includes("VEHICLE") || firstRowA.includes("LAMBUNG") ||
+                        firstRowB.includes("ALIAS") || firstRowB.includes("LAMBUNG") ||
+                        firstRowC.includes("GPS") || firstRowD.includes("STATUS") || firstRowI.includes("ENGINE")
+                    ) {
+                        startRow = 1;
+                    }
+
+                    const uploadTimestamp = new Date().toISOString();
+                    const logId = "LOG-" + Date.now();
+                    const acceptedRows = [];
+                    const rejectedUnits = [];
+
+                    for (let r = startRow; r < matrix.length; r++) {
+                        const row = matrix[r];
+                        let vehicleNameRaw = "";
+                        let normalizedSt = "";
+                        let speedVal = "0";
+                        let locationVal = "-";
+
+                        if (vendorType === "SOLO SYSTEM") {
+                            const colB_Alias = (row[1] !== undefined ? row[1] : "").toString().trim();
+                            const colC_GpsTime = row[2];
+                            const colI_EngineRunning = row[8];
+
+                            if (!colB_Alias && !colC_GpsTime && !colI_EngineRunning) {
+                                continue;
+                            }
+
+                            vehicleNameRaw = colB_Alias;
+                            const masterUnit = findMasterUnit(vehicleNameRaw);
+                            if (!masterUnit) {
+                                rejectedUnits.push({
+                                    rowNum: r + 1,
+                                    vehicleName: vehicleNameRaw || "(Kosong)",
+                                    status: (colI_EngineRunning || "-").toString()
+                                });
+                                continue;
+                            }
+
+                            normalizedSt = evaluateSoloSystemStatus(colC_GpsTime, colI_EngineRunning, tanggalInput);
+                            speedVal = "0";
+                            const gpsLabel = colC_GpsTime ? formatDateTimeDisplay(parseExcelDateTime(colC_GpsTime) || colC_GpsTime) : "-";
+                            const engLabel = colI_EngineRunning ? String(colI_EngineRunning).trim() : "-";
+                            locationVal = `GPS: ${gpsLabel} | Engine: ${engLabel}`;
+
+                            const prevUnitRecords = realtimeRecords
+                                .filter(rec => normalizeCode(rec.noLambung) === normalizeCode(masterUnit.lambung))
+                                .sort((a, b) => new Date(b.uploadedAt) - new Date(a.uploadedAt));
+
+                            const latestPrev = prevUnitRecords[0] || null;
+                            let effectiveLastUpdate = uploadTimestamp;
+                            let statusChanged = true;
+
+                            if (latestPrev) {
+                                if (latestPrev.status === normalizedSt) {
+                                    statusChanged = false;
+                                    if (normalizedSt === "LOST VISIBILITY") {
+                                        effectiveLastUpdate = latestPrev.effectiveLastUpdate || latestPrev.uploadedAt;
+                                    } else {
+                                        effectiveLastUpdate = uploadTimestamp;
+                                    }
+                                } else {
+                                    statusChanged = true;
+                                    effectiveLastUpdate = uploadTimestamp;
+                                }
+                            }
+
+                            const recordObj = {
+                                id: `REC-${Date.now()}-${r}`,
+                                logId: logId,
+                                tanggalInput: tanggalInput,
+                                uploadedAt: uploadTimestamp,
+                                effectiveLastUpdate: effectiveLastUpdate,
+                                statusChanged: statusChanged,
+                                pengawas: validPengawas.nama,
+                                noLambung: masterUnit.lambung,
+                                vehicleNameRaw: vehicleNameRaw,
+                                site: masterUnit.site || "-",
+                                vendor: masterUnit.vendor || vendorType,
+                                status: normalizedSt,
+                                speed: speedVal,
+                                location: locationVal
+                            };
+
+                            acceptedRows.push(recordObj);
+                            realtimeRecords.push(recordObj);
+                        } else {
+                            const colA_VehicleName = (row[0] !== undefined ? row[0] : "").toString().trim();
+                            const colD_Status = (row[3] !== undefined ? row[3] : "").toString().trim();
+                            const colH_Speed = (row[7] !== undefined ? row[7] : "").toString().trim();
+                            const colJ_Location = (row[9] !== undefined ? row[9] : "").toString().trim();
+
+                            if (!colA_VehicleName && !colD_Status && !colH_Speed && !colJ_Location) {
+                                continue;
+                            }
+
+                            vehicleNameRaw = colA_VehicleName;
+                            const masterUnit = findMasterUnit(vehicleNameRaw);
+                            if (!masterUnit) {
+                                rejectedUnits.push({
+                                    rowNum: r + 1,
+                                    vehicleName: vehicleNameRaw || "(Kosong)",
+                                    status: colD_Status || "-"
+                                });
+                                continue;
+                            }
+
+                            normalizedSt = normalizeStatus(colD_Status);
+                            speedVal = colH_Speed === "" ? "0" : colH_Speed;
+                            locationVal = colJ_Location || "-";
+
+                            const prevUnitRecords = realtimeRecords
+                                .filter(rec => normalizeCode(rec.noLambung) === normalizeCode(masterUnit.lambung))
+                                .sort((a, b) => new Date(b.uploadedAt) - new Date(a.uploadedAt));
+
+                            const latestPrev = prevUnitRecords[0] || null;
+                            let effectiveLastUpdate = uploadTimestamp;
+                            let statusChanged = true;
+
+                            if (latestPrev) {
+                                if (latestPrev.status === normalizedSt) {
+                                    statusChanged = false;
+                                    if (normalizedSt === "LOST VISIBILITY") {
+                                        effectiveLastUpdate = latestPrev.effectiveLastUpdate || latestPrev.uploadedAt;
+                                    } else {
+                                        effectiveLastUpdate = uploadTimestamp;
+                                    }
+                                } else {
+                                    statusChanged = true;
+                                    effectiveLastUpdate = uploadTimestamp;
+                                }
+                            }
+
+                            const recordObj = {
+                                id: `REC-${Date.now()}-${r}`,
+                                logId: logId,
+                                tanggalInput: tanggalInput,
+                                uploadedAt: uploadTimestamp,
+                                effectiveLastUpdate: effectiveLastUpdate,
+                                statusChanged: statusChanged,
+                                pengawas: validPengawas.nama,
+                                noLambung: masterUnit.lambung,
+                                vehicleNameRaw: vehicleNameRaw,
+                                site: masterUnit.site || "-",
+                                vendor: masterUnit.vendor || vendorType,
+                                status: normalizedSt,
+                                speed: speedVal,
+                                location: locationVal
+                            };
+
+                            acceptedRows.push(recordObj);
+                            realtimeRecords.push(recordObj);
+                        }
+                    }
+
+                    if (acceptedRows.length === 0) {
+                        const rejPreview = rejectedUnits.slice(0, 10).map(u => `• Baris ${u.rowNum}: <b>${u.vehicleName}</b> (${u.status})`).join("<br>");
+                        showActivityPopup({
+                            title: "Semua Data Ditolak!",
+                            message: "Tidak ada No. Lambung pada file Excel yang cocok dengan Master Data Unit PT MIJ.",
+                            type: "danger",
+                            extraHtml: rejectedUnits.length > 0 ? `<div class="rejected-list-box"><b>Daftar Unit Tidak Terdaftar (${rejectedUnits.length}):</b><br>${rejPreview}</div>` : ""
+                        });
+                        return;
+                    }
+
+                    const escalatedCount = escalateLostVisibilityToWaitingList(acceptedRows);
+
+                    const logEntry = {
+                        id: logId,
+                        tanggalInput: tanggalInput,
+                        uploadedAt: uploadTimestamp,
+                        pengawas: validPengawas.nama,
+                        fileName: `[${vendorType}] ${file.name}`,
+                        acceptedCount: acceptedRows.length,
+                        rejectedCount: rejectedUnits.length,
+                        rejectedUnits: rejectedUnits
+                    };
+
+                    uploadLogs.unshift(logEntry);
+                    persistRealtimeStorage();
+                    try {
+                        localStorage.setItem("dms_pv_user_name", validPengawas.nama);
+                    } catch (e) {}
+
+                    toggleModal("uploadLogModal", false);
+                    populatePengawasFilterDropdowns();
+                    renderAllViews();
+
+                    await syncCloudPayload({
+                        action: "realtimeUpload",
+                        module: "realtime",
+                        vendor: vendorType,
+                        log: logEntry,
+                        records: acceptedRows,
+                        store: getRealtimeStoreSnapshot()
+                    });
+
+                    const escNote = escalatedCount > 0 ? ` ${escalatedCount} unit berstatus LOST VISIBILITY otomatis dieskalasikan ke Waiting List STATUS.HTML.` : "";
+
+                    if (rejectedUnits.length > 0) {
+                        const rejPreview = rejectedUnits.map(u => `• Baris ${u.rowNum}: <b>${u.vehicleName}</b> (Tidak ada di Master Data)`).join("<br>");
+                        showActivityPopup({
+                            title: "Submit Berhasil dengan Peringatan!",
+                            message: `${acceptedRows.length} unit sesuai Master Data berhasil disubmit, namun ${rejectedUnits.length} unit ditolak karena tidak terdaftar di Master Data.${escNote}`,
+                            type: "warning",
+                            extraHtml: `<div class="rejected-list-box">${rejPreview}</div>`
+                        });
+                    } else {
+                        showActivityPopup({
+                            title: "Log Activity Berhasil Disubmit",
+                            message: `Sebanyak ${acceptedRows.length} data unit valid (${vendorType}) berhasil diproses oleh Pengawas ${validPengawas.nama}.${escNote}`,
+                            type: "success"
+                        });
+                    }
                 } catch (err) {
                     console.error(err);
-                    showActivityPopup("Gagal Membaca File", "Pastikan file yang diunggah berformat Excel (.xlsx/.xls) atau CSV sesuai template.", true);
+                    const errMsg = vendorType === "SOLO SYSTEM"
+                        ? "Pastikan file berformat .xlsx / .xls dan memiliki Kolom B (ALIAS), Kolom C (GPS TIME), dan Kolom I (ENGINE RUNNING)."
+                        : "Pastikan file berformat .xlsx / .xls dan memiliki Kolom A (VEHICLE NAME), Kolom D (STATUS), Kolom H (SPEED), Kolom J (LOCATION).";
+                    showActivityPopup({
+                        title: "Gagal Membaca File Excel",
+                        message: errMsg,
+                        type: "danger"
+                    });
                 }
             };
             reader.readAsArrayBuffer(file);
         }
 
-        async function confirmImportExcelUnits() {
-            if (!pendingExcelUnits.length) return;
-            const updatedAt = getFormattedNow();
-            const nowTs = Date.now();
-            const newUnits = pendingExcelUnits.map((item, idx) => ({
-                id: `U-${nowTs}-${idx}`,
-                jenis: item.jenis,
-                lambung: item.lambung,
-                site: item.site,
-                vendor: item.vendor,
-                updatedAt
+        // =========================================================================
+        // RENDER SUB MENU 1 : LOG ACTIVITY
+        // =========================================================================
+        function renderLogActivity() {
+            const q = (document.getElementById("logSearchInput").value || "").toLowerCase();
+            const fDate = document.getElementById("logFilterDate").value;
+            const fPengawas = document.getElementById("logFilterPengawas").value;
+
+            const filteredLogs = uploadLogs.filter(log => {
+                const matchText = (log.pengawas || "").toLowerCase().includes(q) || (log.fileName || "").toLowerCase().includes(q);
+                const matchDate = !fDate || log.tanggalInput === fDate;
+                const matchPengawas = fPengawas === "all" || log.pengawas === fPengawas;
+                return matchText && matchDate && matchPengawas;
+            });
+
+            document.getElementById("logTotalCounter").innerText = filteredLogs.length;
+            const tbody = document.getElementById("logActivityTableBody");
+
+            if (filteredLogs.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:42px; color:#64748b;">Belum ada riwayat Log Activity. Klik <b>Pop-up Upload Excel</b> untuk mengunggah Excel.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filteredLogs.map(log => `
+                <tr onclick="openLogDetailModal('${log.id}')" style="cursor:pointer;">
+                    <td><strong>${formatDateTimeDisplay(log.uploadedAt)}</strong></td>
+                    <td><span class="badge badge-slate">${log.tanggalInput}</span></td>
+                    <td><strong>${log.pengawas}</strong></td>
+                    <td><i class="fa-solid fa-file-excel" style="color:#059669; margin-right:6px;"></i>${log.fileName}</td>
+                    <td style="text-align:center;"><span class="badge badge-green">${log.acceptedCount} Unit Valid</span></td>
+                    <td style="text-align:center;">
+                        ${log.rejectedCount > 0
+                            ? `<span class="badge badge-red">${log.rejectedCount} Ditolak</span>`
+                            : `<span class="badge badge-slate">0 Ditolak</span>`
+                        }
+                    </td>
+                    <td style="text-align:right;">
+                        <button onclick="deleteLogActivity('${log.id}', event)" class="btn-icon-del" title="Hapus Log Ini"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                </tr>
+            `).join("");
+        }
+
+        function openLogDetailModal(logId) {
+            const log = uploadLogs.find(l => l.id === logId);
+            if (!log) return;
+
+            const recs = realtimeRecords.filter(r => r.logId === logId);
+            document.getElementById("logDetailTitle").innerText = `Detail Upload: ${log.fileName}`;
+            document.getElementById("logDetailSub").innerText = `Tanggal Input: ${log.tanggalInput} | Pengawas: ${log.pengawas} | Waktu Upload: ${formatDateTimeDisplay(log.uploadedAt)}`;
+
+            const rejBox = document.getElementById("logDetailRejectedSection");
+            if (log.rejectedUnits && log.rejectedUnits.length > 0) {
+                rejBox.innerHTML = `
+                    <div class="rejected-list-box">
+                        <b>Peringatan — ${log.rejectedUnits.length} Unit Ditolak (Tidak Ada di Master Data):</b><br>
+                        ${log.rejectedUnits.map(u => `• Baris ${u.rowNum}: ${u.vehicleName} (${u.status})`).join("<br>")}
+                    </div>
+                `;
+            } else {
+                rejBox.innerHTML = "";
+            }
+
+            document.getElementById("logDetailTableBody").innerHTML = recs.map(r => `
+                <tr>
+                    <td><strong>${r.noLambung}</strong></td>
+                    <td>${r.site}</td>
+                    <td style="text-align:center;">${renderStatusPill(r.status)}</td>
+                    <td style="text-align:center;">${r.speed} km/h</td>
+                    <td>${r.location}</td>
+                    <td><span style="font-size:11.5px; color:#065f46; font-weight:700;">${formatDateTimeDisplay(r.effectiveLastUpdate)}</span></td>
+                </tr>
+            `).join("");
+
+            toggleModal("logDetailModal", true);
+        }
+
+        function deleteLogActivity(logId, event) {
+            if (event) event.stopPropagation();
+            const target = uploadLogs.find(l => l.id === logId);
+            showActivityPopup({
+                title: "Hapus Log Upload?",
+                message: `Hapus riwayat upload "${target ? target.fileName : logId}" beserta seluruh record unit di dalamnya?`,
+                type: "danger",
+                confirmLabel: "Ya, Hapus Log",
+                onConfirm: async () => {
+                    uploadLogs = uploadLogs.filter(l => l.id !== logId);
+                    realtimeRecords = realtimeRecords.filter(r => r.logId !== logId);
+                    persistRealtimeStorage();
+                    renderAllViews();
+                    await syncCloudPayload({
+                        action: "deleteRealtimeLog",
+                        module: "realtime",
+                        logId: logId,
+                        store: getRealtimeStoreSnapshot()
+                    });
+                    showActivityPopup({
+                        title: "Log Dihapus",
+                        message: "Riwayat log upload dan record terkait berhasil dihapus.",
+                        type: "success"
+                    });
+                }
+            });
+        }
+
+        // =========================================================================
+        // RENDER SUB MENU 2 : MONITORING UNIT (BARIS UNIT X KOLOM KALENDER TANGGAL)
+        // =========================================================================
+        function getCalendarDatesForMonitoring() {
+            const startInput = document.getElementById("monStartDate").value;
+            const endInput = document.getElementById("monEndDate").value;
+
+            if (startInput && endInput && startInput <= endInput) {
+                const dates = [];
+                let cur = new Date(startInput + "T00:00:00");
+                const end = new Date(endInput + "T00:00:00");
+                while (cur <= end && dates.length <= 62) {
+                    const yyyy = cur.getFullYear();
+                    const mm = String(cur.getMonth() + 1).padStart(2, "0");
+                    const dd = String(cur.getDate()).padStart(2, "0");
+                    dates.push(`${yyyy}-${mm}-${dd}`);
+                    cur.setDate(cur.getDate() + 1);
+                }
+                return dates;
+            }
+
+            const uniqueDates = new Set(realtimeRecords.map(r => r.tanggalInput).filter(Boolean));
+            uniqueDates.add(getTodayStr());
+            return Array.from(uniqueDates).sort();
+        }
+
+        function renderStatusPill(status) {
+            if (status === "DRIVING") return `<span class="status-pill st-driving"><i class="fa-solid fa-circle-play"></i> DRIVING</span>`;
+            if (status === "STATIONARY") return `<span class="status-pill st-stationary"><i class="fa-solid fa-circle-pause"></i> STATIONARY</span>`;
+            if (status === "STANDBY") return `<span class="status-pill st-standby"><i class="fa-solid fa-hourglass-half"></i> STANDBY</span>`;
+            if (status === "IGNITION OFF") return `<span class="status-pill st-ignition-off"><i class="fa-solid fa-power-off"></i> IGNITION OFF</span>`;
+            if (status === "LOST VISIBILITY") return `<span class="status-pill st-lost"><i class="fa-solid fa-triangle-exclamation"></i> LOST VISIBILITY</span>`;
+            return `<span class="status-pill st-other">${status}</span>`;
+        }
+
+        function renderMonitoringUnit() {
+            const fUnit = (document.getElementById("monFilterUnit").value || "").toLowerCase();
+            const fSite = document.getElementById("monFilterSite").value;
+            const fStatus = document.getElementById("monFilterStatus").value;
+
+            const calendarDates = getCalendarDatesForMonitoring();
+            const masterUnits = connectedMasterData.units || [];
+
+            const latestByUnit = {};
+            realtimeRecords.forEach(rec => {
+                const key = normalizeCode(rec.noLambung);
+                if (!latestByUnit[key] || new Date(rec.uploadedAt) > new Date(latestByUnit[key].uploadedAt)) {
+                    latestByUnit[key] = rec;
+                }
+            });
+
+            const filteredUnits = masterUnits.filter(u => {
+                const matchNo = (u.lambung || "").toLowerCase().includes(fUnit);
+                const matchSite = fSite === "all" || (u.site || "") === fSite;
+                const latestRec = latestByUnit[normalizeCode(u.lambung)];
+                const currentStatus = latestRec ? latestRec.status : "";
+                const matchStatus = fStatus === "all" || currentStatus === fStatus;
+                return matchNo && matchSite && matchStatus;
+            });
+
+            document.getElementById("monUnitCounter").innerText = filteredUnits.length;
+
+            const thead = document.getElementById("monitoringMatrixHead");
+            thead.innerHTML = `
+                <tr>
+                    <th class="sticky-col" style="min-width:210px; width:210px;">Unit Aktif (Master Data)</th>
+                    <th class="sticky-col-2" style="min-width:155px; width:155px; text-align:center;"><i class="fa-solid fa-satellite-dish" style="margin-right:5px;"></i>Hari Lost Visibility</th>
+                    ${calendarDates.map(dt => `<th style="text-align:center; min-width:165px;"><i class="fa-regular fa-calendar" style="margin-right:5px;"></i>${dt}</th>`).join("")}
+                </tr>
+            `;
+
+            const tbody = document.getElementById("monitoringMatrixBody");
+            if (filteredUnits.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="${calendarDates.length + 2}" style="text-align:center; padding:42px; color:#64748b;">Tidak ada unit aktif yang sesuai filter atau Master Data unit masih kosong.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filteredUnits.map(unit => {
+                const uNorm = normalizeCode(unit.lambung);
+                let lostVisibilityDaysCount = 0;
+
+                const cellsHtml = calendarDates.map(dt => {
+                    const dayRecs = realtimeRecords
+                        .filter(r => normalizeCode(r.noLambung) === uNorm && r.tanggalInput === dt)
+                        .sort((a, b) => new Date(b.uploadedAt) - new Date(a.uploadedAt));
+
+                    if (dayRecs.length === 0) {
+                        return `<td class="matrix-cell" style="text-align:center; color:#cbd5e1; font-size:11px;">-</td>`;
+                    }
+
+                    const rec = dayRecs[0];
+                    const lastUpdLabel = formatDateTimeDisplay(rec.effectiveLastUpdate);
+                    const isLost = rec.status === "LOST VISIBILITY";
+                    if (isLost) {
+                        lostVisibilityDaysCount += 1;
+                    }
+
+                    return `
+                        <td class="matrix-cell" style="${isLost ? "background:#fff5f5;" : ""}">
+                            <div>${renderStatusPill(rec.status)}</div>
+                            <div style="font-size:10.5px; color:${isLost ? "#b91c1c" : "#065f46"}; font-weight:700; margin-top:5px;">
+                                <i class="fa-regular fa-clock"></i> Last Update: ${lastUpdLabel}
+                            </div>
+                            <div style="font-size:10px; color:#64748b; margin-top:2px; white-space:normal; line-height:1.3;">
+                                Speed: <b>${rec.speed}</b> | ${rec.location}
+                            </div>
+                        </td>
+                    `;
+                }).join("");
+
+                const lostBadgeHtml = lostVisibilityDaysCount > 0
+                    ? `<span class="badge badge-red" style="font-size:12px; padding:5px 11px;"><i class="fa-solid fa-triangle-exclamation"></i> ${lostVisibilityDaysCount} Hari</span>`
+                    : `<span class="badge badge-slate" style="font-size:11.5px;">0 Hari</span>`;
+
+                return `
+                    <tr>
+                        <td class="sticky-col">
+                            <div style="font-size:10px; font-weight:700; color:#64748b;">SITE ${unit.site || "-"} • ${unit.vendor || "-"}</div>
+                            <div style="font-size:13.5px; font-weight:800; color:#0f172a; margin-top:2px;">${unit.lambung}</div>
+                            <div style="font-size:10.5px; color:#64748b;">${unit.jenis || "Unit"}</div>
+                        </td>
+                        <td class="sticky-col-2" style="text-align:center;">
+                            ${lostBadgeHtml}
+                        </td>
+                        ${cellsHtml}
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        // =========================================================================
+        // RENDER SUB MENU 3 : ARSIP DATA
+        // =========================================================================
+        function getFilteredArsipRecords() {
+            const q = (document.getElementById("arsipSearch").value || "").toLowerCase();
+            const sDate = document.getElementById("arsipStartDate").value;
+            const eDate = document.getElementById("arsipEndDate").value;
+            const fSite = document.getElementById("arsipFilterSite").value;
+            const fStatus = document.getElementById("arsipFilterStatus").value;
+            const fPengawas = document.getElementById("arsipFilterPengawas").value;
+
+            return realtimeRecords
+                .filter(r => {
+                    const matchQ = (r.noLambung || "").toLowerCase().includes(q) || (r.location || "").toLowerCase().includes(q);
+                    const matchDate = (!sDate || r.tanggalInput >= sDate) && (!eDate || r.tanggalInput <= eDate);
+                    const matchSite = fSite === "all" || r.site === fSite;
+                    const matchStatus = fStatus === "all" || r.status === fStatus;
+                    const matchPengawas = fPengawas === "all" || r.pengawas === fPengawas;
+                    return matchQ && matchDate && matchSite && matchStatus && matchPengawas;
+                })
+                .sort((a, b) => new Date(b.uploadedAt) - new Date(a.uploadedAt));
+        }
+
+        function renderArsipData() {
+            const list = getFilteredArsipRecords();
+            document.getElementById("arsipTotalCounter").innerText = list.length;
+            const tbody = document.getElementById("arsipTableBody");
+
+            if (list.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:42px; color:#64748b;">Tidak ada data arsip yang sesuai dengan filter pencarian.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = list.map(r => `
+                <tr>
+                    <td><span class="badge badge-slate">${r.tanggalInput}</span></td>
+                    <td style="font-size:11.5px; color:#64748b;">${formatDateTimeDisplay(r.uploadedAt)}</td>
+                    <td><strong>${r.noLambung}</strong></td>
+                    <td>${r.site} <span style="color:#64748b; font-size:11px;">(${r.vendor})</span></td>
+                    <td style="text-align:center;">${renderStatusPill(r.status)}</td>
+                    <td style="text-align:center;"><strong>${r.speed}</strong></td>
+                    <td style="max-width:220px; overflow:hidden; text-overflow:ellipsis;" title="${r.location}">${r.location}</td>
+                    <td>${r.pengawas}</td>
+                    <td style="text-align:center;">
+                        <span class="badge ${r.status === "LOST VISIBILITY" && !r.statusChanged ? "badge-amber" : "badge-green"}">
+                            ${formatDateTimeDisplay(r.effectiveLastUpdate)}
+                        </span>
+                    </td>
+                </tr>
+            `).join("");
+        }
+
+        // =========================================================================
+        // KPI SUMMARY & FILTER HELPERS
+        // =========================================================================
+        function updateKpiSummary() {
+            const masterUnits = connectedMasterData.units || [];
+            document.getElementById("kpiTotalUnit").innerText = masterUnits.length;
+
+            const latestByUnit = {};
+            realtimeRecords.forEach(rec => {
+                const key = normalizeCode(rec.noLambung);
+                if (!latestByUnit[key] || new Date(rec.uploadedAt) > new Date(latestByUnit[key].uploadedAt)) {
+                    latestByUnit[key] = rec;
+                }
+            });
+
+            let cDriving = 0, cStat = 0, cOff = 0, cLost = 0;
+            Object.values(latestByUnit).forEach(rec => {
+                if (rec.status === "DRIVING") cDriving++;
+                else if (rec.status === "STATIONARY" || rec.status === "STANDBY") cStat++;
+                else if (rec.status === "IGNITION OFF") cOff++;
+                else if (rec.status === "LOST VISIBILITY") cLost++;
+            });
+
+            document.getElementById("kpiDriving").innerText = cDriving;
+            document.getElementById("kpiStationary").innerText = cStat;
+            document.getElementById("kpiIgnitionOff").innerText = cOff;
+            document.getElementById("kpiLost").innerText = cLost;
+        }
+
+        function populatePengawasFilterDropdowns() {
+            const names = new Set([
+                ...(connectedMasterData.pengawas || []).map(p => p.nama),
+                ...uploadLogs.map(l => l.pengawas)
+            ].filter(Boolean));
+
+            const optionsHtml = `<option value="all">Semua Pengawas</option>` +
+                Array.from(names).map(n => `<option value="${n}">${n}</option>`).join("");
+
+            document.getElementById("logFilterPengawas").innerHTML = optionsHtml;
+            document.getElementById("arsipFilterPengawas").innerHTML = optionsHtml;
+        }
+
+        function resetLogFilter() {
+            document.getElementById("logSearchInput").value = "";
+            document.getElementById("logFilterDate").value = "";
+            document.getElementById("logFilterPengawas").value = "all";
+            renderLogActivity();
+        }
+
+        function resetMonitoringFilter() {
+            document.getElementById("monFilterUnit").value = "";
+            document.getElementById("monStartDate").value = "";
+            document.getElementById("monEndDate").value = "";
+            document.getElementById("monFilterSite").value = "all";
+            document.getElementById("monFilterStatus").value = "all";
+            renderMonitoringUnit();
+        }
+
+        function resetArsipFilter() {
+            document.getElementById("arsipSearch").value = "";
+            document.getElementById("arsipStartDate").value = "";
+            document.getElementById("arsipEndDate").value = "";
+            document.getElementById("arsipFilterSite").value = "all";
+            document.getElementById("arsipFilterStatus").value = "all";
+            document.getElementById("arsipFilterPengawas").value = "all";
+            renderArsipData();
+        }
+
+        function confirmResetAllRealData() {
+            showActivityPopup({
+                title: "Reset Semua Data Real Time DMS?",
+                message: "Seluruh riwayat Log Activity, Monitoring Unit, dan Arsip Data akan dihapus secara permanen. Lanjutkan?",
+                type: "danger",
+                confirmLabel: "Ya, Reset Semua",
+                onConfirm: async () => {
+                    uploadLogs = [];
+                    realtimeRecords = [];
+                    persistRealtimeStorage();
+                    renderAllViews();
+                    await syncCloudPayload({
+                        action: "resetRealtimeData",
+                        module: "realtime",
+                        store: getRealtimeStoreSnapshot()
+                    });
+                    showActivityPopup({
+                        title: "Semua Data Direset",
+                        message: "Seluruh data Real Time DMS PT MIJ telah dibersihkan.",
+                        type: "success"
+                    });
+                }
+            });
+        }
+
+        // =========================================================================
+        // EXPORT & TEMPLATE EXCEL
+        // =========================================================================
+        function downloadTemplateRealExcel() {
+            const u1 = connectedMasterData.units[0] ? connectedMasterData.units[0].lambung : "MIJ-001";
+            const u2 = connectedMasterData.units[1] ? connectedMasterData.units[1].lambung : "MIJ-002";
+
+            const aoa = [
+                ["VEHICLE NAME", "KOLOM B", "KOLOM C", "STATUS", "KOLOM E", "KOLOM F", "KOLOM G", "SPEED", "KOLOM I", "LOCATION"],
+                [u1, "", "", "DRIVING", "", "", "", 42, "", "Hauling Road KM 12 BMO 1"],
+                [u2, "", "", "LOST VISIBILITY", "", "", "", 0, "", "Parkir Workshop BMO 2"]
+            ];
+
+            const ws = XLSX.utils.aoa_to_sheet(aoa);
+            ws["!cols"] = [
+                { wch: 18 }, { wch: 10 }, { wch: 10 }, { wch: 18 },
+                { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 10 },
+                { wch: 10 }, { wch: 30 }
+            ];
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Realtime_DMS");
+            XLSX.writeFile(wb, "Template_RealTime_DMS_Cartrack.xlsx");
+
+            showActivityPopup({
+                title: "Template Cartrack Diunduh",
+                message: "Template Excel Cartrack dengan Kolom A (VEHICLE NAME), Kolom D (STATUS), Kolom H (SPEED), dan Kolom J (LOCATION) berhasil diunduh.",
+                type: "success"
+            });
+        }
+
+        function downloadTemplateSoloExcel() {
+            const u1 = connectedMasterData.units[0] ? connectedMasterData.units[0].lambung : "MIJ-001";
+            const u2 = connectedMasterData.units[1] ? connectedMasterData.units[1].lambung : "MIJ-002";
+            const u3 = connectedMasterData.units[2] ? connectedMasterData.units[2].lambung : "MIJ-003";
+
+            const now = new Date();
+            const recentGps = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")} 08:00:00`;
+            const oldDate = new Date(now.getTime() - 10 * 24 * 60 * 60 * 1000);
+            const oldGps = `${oldDate.getFullYear()}-${String(oldDate.getMonth() + 1).padStart(2, "0")}-${String(oldDate.getDate()).padStart(2, "0")} 08:00:00`;
+
+            const aoa = [
+                ["KOLOM A", "ALIAS", "GPS TIME", "KOLOM D", "KOLOM E", "KOLOM F", "KOLOM G", "KOLOM H", "ENGINE RUNNING"],
+                ["", u1, recentGps, "", "", "", "", "", "0.5 HARI STOP"],
+                ["", u2, recentGps, "", "", "", "", "", "3 HARI STOP"],
+                ["", u3, oldGps, "", "", "", "", "", "RUNNING"]
+            ];
+
+            const ws = XLSX.utils.aoa_to_sheet(aoa);
+            ws["!cols"] = [
+                { wch: 12 }, { wch: 18 }, { wch: 22 }, { wch: 12 },
+                { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 20 }
+            ];
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Solo_System");
+            XLSX.writeFile(wb, "Template_RealTime_DMS_SoloSystem.xlsx");
+
+            showActivityPopup({
+                title: "Template Solo System Diunduh",
+                message: "Template Excel Solo System dengan Kolom B (ALIAS), Kolom C (GPS TIME), dan Kolom I (ENGINE RUNNING) berhasil diunduh.",
+                type: "success"
+            });
+        }
+
+        function exportMonitoringExcel() {
+            const calendarDates = getCalendarDatesForMonitoring();
+            const masterUnits = connectedMasterData.units || [];
+            if (masterUnits.length === 0) {
+                showActivityPopup({
+                    title: "Data Unit Kosong",
+                    message: "Belum ada data unit pada Master Data untuk diekspor.",
+                    type: "warning"
+                });
+                return;
+            }
+
+            const rows = masterUnits.map(u => {
+                let lostDays = 0;
+                const dateCols = {};
+                calendarDates.forEach(dt => {
+                    const dayRecs = realtimeRecords
+                        .filter(r => normalizeCode(r.noLambung) === normalizeCode(u.lambung) && r.tanggalInput === dt)
+                        .sort((a, b) => new Date(b.uploadedAt) - new Date(a.uploadedAt));
+                    if (dayRecs.length > 0 && dayRecs[0].status === "LOST VISIBILITY") {
+                        lostDays += 1;
+                    }
+                    dateCols[dt] = dayRecs.length > 0
+                        ? `${dayRecs[0].status} (Last Update: ${formatDateTimeDisplay(dayRecs[0].effectiveLastUpdate)})`
+                        : "-";
+                });
+                return {
+                    "No. Lambung": u.lambung,
+                    "Site": u.site || "-",
+                    "Vendor": u.vendor || "-",
+                    "Jumlah Hari Lost Visibility": `${lostDays} Hari`,
+                    ...dateCols
+                };
+            });
+
+            const ws = XLSX.utils.json_to_sheet(rows);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Monitoring_Unit");
+            XLSX.writeFile(wb, `Monitoring_Unit_DMS_${getTodayStr()}.xlsx`);
+
+            showActivityPopup({
+                title: "Export Monitoring Berhasil",
+                message: `File Monitoring_Unit_DMS_${getTodayStr()}.xlsx berhasil diunduh.`,
+                type: "success"
+            });
+        }
+
+        function exportArsipExcel() {
+            const list = getFilteredArsipRecords();
+            if (list.length === 0) {
+                showActivityPopup({
+                    title: "Arsip Data Kosong",
+                    message: "Tidak ada data arsip untuk diunduh ke Excel.",
+                    type: "warning"
+                });
+                return;
+            }
+
+            const rows = list.map(r => ({
+                "Tanggal Input": r.tanggalInput,
+                "Waktu Upload": formatDateTimeDisplay(r.uploadedAt),
+                "Vehicle Name": r.noLambung,
+                "Site": r.site,
+                "Vendor": r.vendor,
+                "Status": r.status,
+                "Speed": r.speed,
+                "Location": r.location,
+                "Pengawas RIC": r.pengawas,
+                "Last Update Status": formatDateTimeDisplay(r.effectiveLastUpdate)
             }));
 
-            try {
-                await commitCloudMutation({
-                    action: "import_units",
-                    module: "master",
-                    items: newUnits
-                });
-                closeModal("modalUploadExcel");
-                switchTab("unit");
-                showActivityPopup("Impor Excel Berhasil", `Sebanyak ${newUnits.length} unit baru berhasil tersimpan ke Cloud.`);
-                pendingExcelUnits = [];
-            } catch (err) {
-                showActivityPopup("Gagal Sinkronisasi Cloud", err.message || "Periksa koneksi internet atau deployment Google Apps Script.", true);
-            }
-        }
-
-        const dropZone = document.getElementById("excelDropZone");
-        ["dragenter", "dragover"].forEach(evtName => {
-            dropZone.addEventListener(evtName, (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                dropZone.classList.add("dragover");
-            });
-        });
-        ["dragleave", "drop"].forEach(evtName => {
-            dropZone.addEventListener(evtName, (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                dropZone.classList.remove("dragover");
-            });
-        });
-        dropZone.addEventListener("drop", (e) => {
-            const files = e.dataTransfer.files;
-            if (files && files.length > 0) processExcelFile(files[0]);
-        });
-
-        // --- WIZARD UNIT ---
-        function openUnitModal(editObj = null) {
-            closeModal("modalAddChoice");
-            document.getElementById("formUnit").reset();
-            document.getElementById("unitJenisLainWrap").style.display = "none";
-
-            if (editObj) {
-                document.getElementById("modalUnitTitle").textContent = "Ubah Data Unit";
-                document.getElementById("unitEditId").value = editObj.id;
-                const standardOptions = Array.from(document.getElementById("unitJenis").options).map(o => o.value);
-                if (standardOptions.includes(editObj.jenis)) {
-                    document.getElementById("unitJenis").value = editObj.jenis;
-                } else {
-                    document.getElementById("unitJenis").value = "LAINNYA";
-                    document.getElementById("unitJenisLainWrap").style.display = "block";
-                    document.getElementById("unitJenisLain").value = editObj.jenis;
-                }
-                document.getElementById("unitLambung").value = editObj.lambung;
-                document.getElementById("unitSite").value = editObj.site;
-                document.getElementById("unitVendor").value = editObj.vendor;
-            } else {
-                document.getElementById("modalUnitTitle").textContent = "Pendaftaran Data Unit";
-                document.getElementById("unitEditId").value = "";
-            }
-
-            goUnitStep(1);
-            openModal("modalUnit");
-        }
-
-        function toggleOtherUnit() {
-            const val = document.getElementById("unitJenis").value;
-            document.getElementById("unitJenisLainWrap").style.display = val === "LAINNYA" ? "block" : "none";
-        }
-
-        function goUnitStep(step) {
-            for (let i = 1; i <= 4; i++) {
-                document.getElementById(`uStep${i}`).classList.toggle("active", i === step);
-                const dot = document.getElementById(`uDot${i}`);
-                dot.classList.toggle("active", i === step);
-                dot.classList.toggle("done", i < step);
-            }
-        }
-
-        function validateUnitStep2() {
-            const lambung = document.getElementById("unitLambung").value.trim();
-            if (!lambung) {
-                showActivityPopup("Input Belum Lengkap", "Silakan isi Nomor Lambung Unit terlebih dahulu.", true);
-                return;
-            }
-            goUnitStep(3);
-        }
-
-        function getFormattedNow() {
-            const now = new Date();
-            const pad = n => String(n).padStart(2, "0");
-            return `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
-        }
-
-        async function saveUnitData(event) {
-            event.preventDefault();
-            const editId = document.getElementById("unitEditId").value;
-            let jenis = document.getElementById("unitJenis").value;
-            if (jenis === "LAINNYA") {
-                jenis = document.getElementById("unitJenisLain").value.trim().toUpperCase() || "UNIT LAINNYA";
-            }
-            const lambung = document.getElementById("unitLambung").value.trim().toUpperCase();
-            const site = document.getElementById("unitSite").value;
-            const vendor = document.getElementById("unitVendor").value;
-            const updatedAt = getFormattedNow();
-
-            if (!lambung) {
-                goUnitStep(2);
-                return;
-            }
-
-            try {
-                if (editId) {
-                    const unitObj = { id: editId, jenis, lambung, site, vendor, updatedAt };
-                    await commitCloudMutation({ action: "update_unit", module: "master", data: unitObj });
-                    closeModal("modalUnit");
-                    switchTab("unit");
-                    showActivityPopup("Data Unit Diperbarui", `Unit ${lambung} (${jenis} - ${site}) telah tersimpan di Cloud.`);
-                } else {
-                    const newItem = { id: "U-" + Date.now(), jenis, lambung, site, vendor, updatedAt };
-                    await commitCloudMutation({ action: "add_unit", module: "master", data: newItem });
-                    closeModal("modalUnit");
-                    switchTab("unit");
-                    showActivityPopup("Unit Berhasil Didaftarkan", `Unit ${lambung} (${jenis} - ${vendor}) telah tersimpan di Cloud.`);
-                }
-            } catch (err) {
-                showActivityPopup("Gagal Sinkronisasi Cloud", err.message || "Periksa koneksi internet atau deployment Google Apps Script.", true);
-            }
-        }
-
-        function editUnit(id) {
-            const item = masterStore.units.find(u => u.id === id);
-            if (item) openUnitModal(item);
-        }
-
-        function confirmDeleteUnit(id) {
-            const item = masterStore.units.find(u => u.id === id);
-            if (!item) return;
-            showActivityPopup(
-                "Hapus Data Unit?",
-                `Apakah Anda yakin ingin menghapus unit ${item.lambung} (${item.jenis}) dari Cloud?`,
-                true,
-                async () => {
-                    try {
-                        await commitCloudMutation({ action: "delete_unit", module: "master", id });
-                        showActivityPopup("Data Terhapus", `Unit ${item.lambung} telah dihapus dari Cloud.`);
-                    } catch (err) {
-                        showActivityPopup("Gagal Menghapus Data", err.message || "Terjadi kendala saat menghapus di Cloud.", true);
-                    }
-                }
-            );
-        }
-
-        // --- WIZARD PENGAWAS RIC ---
-        function openPengawasModal(editObj = null) {
-            closeModal("modalAddChoice");
-            document.getElementById("formPengawas").reset();
-
-            if (editObj) {
-                document.getElementById("modalPengawasTitle").textContent = "Ubah Data Pengawas RIC";
-                document.getElementById("pengawasEditId").value = editObj.id;
-                document.getElementById("pengawasNama").value = editObj.nama;
-                document.getElementById("pengawasSite").value = editObj.site;
-                document.getElementById("pengawasJabatan").value = editObj.jabatan;
-            } else {
-                document.getElementById("modalPengawasTitle").textContent = "Pendaftaran Pengawas RIC";
-                document.getElementById("pengawasEditId").value = "";
-            }
-
-            goPengawasStep(1);
-            openModal("modalPengawas");
-        }
-
-        function goPengawasStep(step) {
-            for (let i = 1; i <= 3; i++) {
-                document.getElementById(`pStep${i}`).classList.toggle("active", i === step);
-                const dot = document.getElementById(`pDot${i}`);
-                dot.classList.toggle("active", i === step);
-                dot.classList.toggle("done", i < step);
-            }
-        }
-
-        function validatePengawasStep1() {
-            const nama = document.getElementById("pengawasNama").value.trim();
-            if (!nama) {
-                showActivityPopup("Input Belum Lengkap", "Silakan masukkan Nama Pengawas terlebih dahulu.", true);
-                return;
-            }
-            goPengawasStep(2);
-        }
-
-        async function savePengawasData(event) {
-            event.preventDefault();
-            const editId = document.getElementById("pengawasEditId").value;
-            const nama = document.getElementById("pengawasNama").value.trim().toUpperCase();
-            const site = document.getElementById("pengawasSite").value;
-            const jabatan = document.getElementById("pengawasJabatan").value;
-            const updatedAt = getFormattedNow();
-
-            if (!nama) {
-                goPengawasStep(1);
-                return;
-            }
-
-            try {
-                if (editId) {
-                    const pObj = { id: editId, nama, site, jabatan, updatedAt };
-                    await commitCloudMutation({ action: "update_pengawas", module: "master", data: pObj });
-                    closeModal("modalPengawas");
-                    switchTab("pengawas");
-                    showActivityPopup("Data Pengawas Diperbarui", `Data ${nama} (${jabatan} - ${site}) telah tersimpan di Cloud.`);
-                } else {
-                    const newItem = { id: "P-" + Date.now(), nama, site, jabatan, updatedAt };
-                    await commitCloudMutation({ action: "add_pengawas", module: "master", data: newItem });
-                    closeModal("modalPengawas");
-                    switchTab("pengawas");
-                    showActivityPopup("Pengawas Berhasil Didaftarkan", `${nama} (${jabatan} - ${site}) telah tersimpan di Cloud.`);
-                }
-            } catch (err) {
-                showActivityPopup("Gagal Sinkronisasi Cloud", err.message || "Periksa koneksi internet atau deployment Google Apps Script.", true);
-            }
-        }
-
-        function editPengawas(id) {
-            const item = masterStore.pengawas.find(p => p.id === id);
-            if (item) openPengawasModal(item);
-        }
-
-        function confirmDeletePengawas(id) {
-            const item = masterStore.pengawas.find(p => p.id === id);
-            if (!item) return;
-            showActivityPopup(
-                "Hapus Data Pengawas?",
-                `Apakah Anda yakin ingin menghapus ${item.nama} (${item.jabatan}) dari Cloud?`,
-                true,
-                async () => {
-                    try {
-                        await commitCloudMutation({ action: "delete_pengawas", module: "master", id });
-                        showActivityPopup("Data Terhapus", `Pengawas ${item.nama} telah dihapus dari Cloud.`);
-                    } catch (err) {
-                        showActivityPopup("Gagal Menghapus Data", err.message || "Terjadi kendala saat menghapus di Cloud.", true);
-                    }
-                }
-            );
-        }
-
-        // ================= DOWNLOAD EXCEL & PDF =================
-        function openExportModal() {
-            document.getElementById("exportDataset").value = activeTab;
-            openModal("modalExport");
-        }
-
-        function exportToExcel() {
-            const choice = document.getElementById("exportDataset").value;
+            const ws = XLSX.utils.json_to_sheet(rows);
             const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Arsip_Realtime_DMS");
+            XLSX.writeFile(wb, `Arsip_RealTime_DMS_${getTodayStr()}.xlsx`);
 
-            if (choice === "unit" || choice === "all") {
-                const unitRows = masterStore.units.map((u, i) => ({
-                    "No": i + 1,
-                    "Jenis Unit": u.jenis,
-                    "No Lambung": u.lambung,
-                    "Site": u.site,
-                    "Vendor": u.vendor,
-                    "Waktu Input": u.updatedAt
-                }));
-                const wsUnit = XLSX.utils.json_to_sheet(unitRows);
-                XLSX.utils.book_append_sheet(wb, wsUnit, "Data Unit");
-            }
-
-            if (choice === "pengawas" || choice === "all") {
-                const pengawasRows = masterStore.pengawas.map((p, i) => ({
-                    "No": i + 1,
-                    "Nama Pengawas": p.nama,
-                    "Site": p.site,
-                    "Jabatan (Layer)": p.jabatan,
-                    "Waktu Input": p.updatedAt
-                }));
-                const wsPengawas = XLSX.utils.json_to_sheet(pengawasRows);
-                XLSX.utils.book_append_sheet(wb, wsPengawas, "Data Pengawas RIC");
-            }
-
-            XLSX.writeFile(wb, "Master_Data_RIC_PT_MIJ.xlsx");
-            closeModal("modalExport");
-            showActivityPopup("Download Excel Berhasil", "File Master_Data_RIC_PT_MIJ.xlsx berhasil diunduh ke perangkat Anda.");
+            showActivityPopup({
+                title: "Download Arsip Berhasil",
+                message: `Sebanyak ${list.length} record arsip berhasil diunduh ke Excel.`,
+                type: "success"
+            });
         }
 
-        function exportToPDF() {
-            const choice = document.getElementById("exportDataset").value;
-            const { jsPDF } = window.jspdf;
-            const doc = new jsPDF();
+        // =========================================================================
+        // SINKRONISASI CLOUD (SERAGAM DENGAN MASTER.HTML)
+        // =========================================================================
+        async function syncCloudPayload(payload) {
+            if (!isCloudReady()) return false;
+            const enriched = {
+                module: "realtime",
+                timestamp: new Date().toISOString(),
+                ...payload
+            };
 
-            doc.setFontSize(14);
-            doc.setTextColor(6, 95, 70);
-            doc.text("RISK INTERVENTION CENTRE - PT MAJAU INTI JAYA", 14, 16);
-            doc.setFontSize(10);
-            doc.setTextColor(100, 116, 139);
-            doc.text(`Laporan Master Data | Dicetak: ${getFormattedNow()}`, 14, 22);
+            postToParentBridge({
+                type: "RIC_CLOUD_POST",
+                payload: enriched,
+                expectJson: false
+            });
 
-            let currentY = 28;
-
-            if (choice === "unit" || choice === "all") {
-                doc.setFontSize(11);
-                doc.setTextColor(15, 23, 42);
-                doc.text("1. DAFTAR DATA UNIT OPERASIONAL", 14, currentY);
-                doc.autoTable({
-                    startY: currentY + 4,
-                    head: [["No", "Jenis Unit", "No Lambung", "Site", "Vendor", "Waktu Input"]],
-                    body: masterStore.units.map((u, i) => [i + 1, u.jenis, u.lambung, u.site, u.vendor, u.updatedAt]),
-                    headStyles: { fillColor: [6, 95, 70] },
-                    styles: { fontSize: 9 }
-                });
-                currentY = doc.lastAutoTable.finalY + 12;
-            }
-
-            if (choice === "pengawas" || choice === "all") {
-                doc.setFontSize(11);
-                doc.setTextColor(15, 23, 42);
-                doc.text(choice === "all" ? "2. DAFTAR PENGAWAS RIC" : "1. DAFTAR PENGAWAS RIC", 14, currentY);
-                doc.autoTable({
-                    startY: currentY + 4,
-                    head: [["No", "Nama Pengawas", "Site", "Jabatan (Layer)", "Waktu Input"]],
-                    body: masterStore.pengawas.map((p, i) => [i + 1, p.nama, p.site, p.jabatan, p.updatedAt]),
-                    headStyles: { fillColor: [6, 95, 70] },
-                    styles: { fontSize: 9 }
-                });
-            }
-
-            doc.save("Master_Data_RIC_PT_MIJ.pdf");
-            closeModal("modalExport");
-            showActivityPopup("Download PDF Berhasil", "File Master_Data_RIC_PT_MIJ.pdf berhasil diunduh ke perangkat Anda.");
-        }
-
-        async function syncFromCloud(showPopup = false, silent = false) {
-            if (isMutating && silent) return;
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), CLOUD_TIMEOUT_MS);
             try {
-                const json = await cloudRequest("GET", { action: "getMaster", key: CLOUD_MASTER_KEY });
-                if (json && json.ok !== false) {
-                    const cloudData = json.store ? json.store : json;
-                    masterStore = normalizeStore(cloudData);
-                    renderTables();
-                    if (showPopup) {
-                        showActivityPopup("Sinkronisasi Selesai", "Seluruh data Unit dan Pengawas RIC telah diperbarui dari Cloud.");
-                    }
+                await fetch(CLOUD_API_URL.trim(), {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify(enriched),
+                    signal: controller.signal
+                });
+                clearTimeout(timer);
+
+                if (payload && payload.store) {
+                    const c2 = new AbortController();
+                    const t2 = setTimeout(() => c2.abort(), CLOUD_TIMEOUT_MS);
+                    await fetch(CLOUD_API_URL.trim(), {
+                        method: "POST",
+                        mode: "no-cors",
+                        headers: { "Content-Type": "text/plain;charset=utf-8" },
+                        body: JSON.stringify({
+                            action: "setStore",
+                            key: CLOUD_REALTIME_KEY,
+                            value: payload.store,
+                            timestamp: new Date().toISOString()
+                        }),
+                        signal: c2.signal
+                    }).catch(() => {});
+                    clearTimeout(t2);
                 }
+                return true;
             } catch (e) {
-                if (!silent) {
-                    renderTables();
-                }
-                if (showPopup) {
-                    showActivityPopup("Gagal Memuat Cloud", "Tidak dapat mengambil data terbaru dari server Google Apps Script.", true);
-                }
+                clearTimeout(timer);
+                console.error(e);
+                return false;
             }
         }
 
-        function startCloudPolling() {
-            if (pollTimer) clearInterval(pollTimer);
-            pollTimer = setInterval(() => {
-                if (!document.hidden) {
-                    syncFromCloud(false, true);
+        async function syncFromCloud(showPopup = false) {
+            await loadConnectedMasterData();
+            uploadLogs = safeParseArray(STORAGE_KEY_LOGS);
+            realtimeRecords = safeParseArray(STORAGE_KEY_RECORDS);
+
+            if (isCloudReady() && !isSyncingRealtimeCloud) {
+                isSyncingRealtimeCloud = true;
+                const controller = new AbortController();
+                const timer = setTimeout(() => controller.abort(), CLOUD_TIMEOUT_MS);
+                try {
+                    const url = new URL(CLOUD_API_URL.trim());
+                    url.searchParams.set("action", "getRealtime");
+                    url.searchParams.set("module", "realtime");
+                    url.searchParams.set("key", CLOUD_REALTIME_KEY);
+                    url.searchParams.set("_t", String(Date.now()));
+
+                    const res = await fetch(url.toString(), {
+                        method: "GET",
+                        cache: "no-store",
+                        signal: controller.signal
+                    });
+                    clearTimeout(timer);
+
+                    const json = await res.json().catch(() => null);
+                    const cloudStore = (json && json.value && typeof json.value === "object") ? json.value : json;
+
+                    if (cloudStore && typeof cloudStore === "object") {
+                        const cloudLogs = Array.isArray(cloudStore.logs) ? cloudStore.logs : [];
+                        const cloudRecords = Array.isArray(cloudStore.records)
+                            ? cloudStore.records
+                            : (Array.isArray(cloudStore.items) ? cloudStore.items : (Array.isArray(cloudStore.data) ? cloudStore.data : []));
+
+                        let changed = false;
+                        if (cloudLogs.length > 0) {
+                            uploadLogs = mergeById(cloudLogs, uploadLogs, (l) => l.id)
+                                .sort((a, b) => new Date(b.uploadedAt || 0) - new Date(a.uploadedAt || 0));
+                            changed = true;
+                        }
+                        if (cloudRecords.length > 0) {
+                            realtimeRecords = mergeById(cloudRecords, realtimeRecords, (r) => r.id);
+                            changed = true;
+                        }
+                        if (changed) {
+                            persistRealtimeStorage();
+                        }
+                    }
+                } catch (e) {
+                    clearTimeout(timer);
+                    console.error(e);
+                } finally {
+                    isSyncingRealtimeCloud = false;
                 }
-            }, CLOUD_POLL_INTERVAL_MS);
+            }
+
+            populatePengawasFilterDropdowns();
+            renderAllViews();
+
+            if (showPopup) {
+                showActivityPopup({
+                    title: "Data Di-refresh",
+                    message: `Sinkronisasi Master Data (${connectedMasterData.units.length} Unit, ${connectedMasterData.pengawas.length} Pengawas) & ${realtimeRecords.length} record selesai.`,
+                    type: "success"
+                });
+            }
         }
 
-        document.addEventListener("visibilitychange", () => {
-            if (!document.hidden) {
-                syncFromCloud(false, true);
-            }
+        async function refreshAllData() {
+            await syncFromCloud(true);
+        }
+
+        function renderAllViews() {
+            updateKpiSummary();
+            renderLogActivity();
+            renderMonitoringUnit();
+            renderArsipData();
+        }
+
+        window.addEventListener("beforeunload", () => {
+            persistRealtimeStorage();
         });
 
-        (async function initMaster() {
-            renderTables();
-            await syncFromCloud(false, false);
-            startCloudPolling();
-        })();
+        window.onload = async () => {
+            await loadConnectedMasterData();
+            populatePengawasFilterDropdowns();
+            renderAllViews();
+            if (isCloudReady()) {
+                await syncFromCloud(false);
+            }
+        };
     </script>
 </body>
 </html>
