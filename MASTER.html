@@ -73,27 +73,6 @@
             margin-top: 2px;
         }
 
-        .sync-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            margin-top: 8px;
-            padding: 4px 10px;
-            border-radius: 999px;
-            background: #ecfdf5;
-            border: 1px solid #a7f3d0;
-            color: #065f46;
-            font-size: 11.5px;
-            font-weight: 700;
-        }
-
-        .sync-dot {
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            background: #10b981;
-        }
-
         .header-actions {
             display: flex;
             flex-wrap: wrap;
@@ -794,22 +773,18 @@
         <div class="page-title">
             <h2>MASTER DATA & REGISTRASI SISTEM</h2>
             <p>Pusat database unit armada dan pengawas operasional Risk Intervention Centre</p>
-            <div class="sync-pill" id="syncStatusPill">
-                <span class="sync-dot"></span>
-                <span id="syncStatusText">Real Sync 0.1s Aktif • Data Terekam</span>
-            </div>
         </div>
         <div class="header-actions">
-            <button class="btn-outline" type="button" onclick="openUploadExcelModal()">
+            <button class="btn-outline" onclick="openUploadExcelModal()">
                 <i class="fa-solid fa-file-arrow-up"></i> Upload Excel Unit
             </button>
-            <button class="btn-outline" type="button" onclick="openExportModal()">
+            <button class="btn-outline" onclick="openExportModal()">
                 <i class="fa-solid fa-file-export"></i> Download Excel / PDF
             </button>
-            <button class="btn-outline" type="button" onclick="syncFromCloud(true)">
+            <button class="btn-outline" onclick="syncFromCloud(true)">
                 <i class="fa-solid fa-rotate"></i> Refresh Data
             </button>
-            <button class="btn-grad" type="button" onclick="openAddChoiceModal()">
+            <button class="btn-grad" onclick="openAddChoiceModal()">
                 <i class="fa-solid fa-plus"></i> ADD DATA
             </button>
         </div>
@@ -850,16 +825,16 @@
     <!-- TAB SWITCHER & PENCARIAN -->
     <div class="control-bar">
         <div class="tab-switcher">
-            <button class="tab-btn active" type="button" id="tabBtnUnit" onclick="switchTab('unit')">
+            <button class="tab-btn active" id="tabBtnUnit" onclick="switchTab('unit')">
                 <i class="fa-solid fa-truck-front"></i> Data Unit
             </button>
-            <button class="tab-btn" type="button" id="tabBtnPengawas" onclick="switchTab('pengawas')">
+            <button class="tab-btn" id="tabBtnPengawas" onclick="switchTab('pengawas')">
                 <i class="fa-solid fa-users-gear"></i> Data Pengawas RIC
             </button>
         </div>
 
         <div class="filter-tools">
-            <select id="filterSite" class="filter-select" onchange="onFilterOrSearchChange()">
+            <select id="filterSite" class="filter-select" onchange="renderTables()">
                 <option value="">Semua Site</option>
                 <option value="BMO 1">BMO 1</option>
                 <option value="BMO 2">BMO 2</option>
@@ -871,7 +846,7 @@
             </select>
             <div class="search-box">
                 <i class="fa-solid fa-magnifying-glass"></i>
-                <input type="text" id="searchInput" class="search-input" placeholder="Cari data..." oninput="onFilterOrSearchChange()">
+                <input type="text" id="searchInput" class="search-input" placeholder="Cari data..." onkeyup="renderTables()">
             </div>
         </div>
     </div>
@@ -924,7 +899,7 @@
         <div class="modal-card wide">
             <div class="modal-header">
                 <h3>Pilih Jenis Pendaftaran</h3>
-                <button class="modal-close" type="button" onclick="closeModal('modalAddChoice')"><i class="fa-solid fa-xmark"></i></button>
+                <button class="modal-close" onclick="closeModal('modalAddChoice')"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div class="choice-grid three">
                 <div class="choice-card" onclick="openUnitModal()">
@@ -951,10 +926,9 @@
         <div class="modal-card">
             <div class="modal-header">
                 <h3 id="modalUnitTitle">Pendaftaran Data Unit</h3>
-                <button class="modal-close" type="button" onclick="closeModal('modalUnit')"><i class="fa-solid fa-xmark"></i></button>
+                <button class="modal-close" onclick="closeModal('modalUnit')"><i class="fa-solid fa-xmark"></i></button>
             </div>
 
-            <!-- Step Indicator -->
             <div class="step-indicator">
                 <div class="step-dot active" id="uDot1"><div class="step-circle">1</div>Jenis</div>
                 <div class="step-dot" id="uDot2"><div class="step-circle">2</div>Lambung</div>
@@ -965,7 +939,6 @@
             <form id="formUnit" onsubmit="saveUnitData(event)">
                 <input type="hidden" id="unitEditId">
 
-                <!-- Step 1: Jenis Unit -->
                 <div class="wizard-step active" id="uStep1">
                     <div class="form-group">
                         <label>1. Pilih Jenis Unit</label>
@@ -995,7 +968,6 @@
                     </div>
                 </div>
 
-                <!-- Step 2: No Lambung -->
                 <div class="wizard-step" id="uStep2">
                     <div class="form-group">
                         <label>2. Nomor Lambung Unit</label>
@@ -1007,7 +979,6 @@
                     </div>
                 </div>
 
-                <!-- Step 3: Site -->
                 <div class="wizard-step" id="uStep3">
                     <div class="form-group">
                         <label>3. Lokasi Site Operasional</label>
@@ -1027,7 +998,6 @@
                     </div>
                 </div>
 
-                <!-- Step 4: Vendor -->
                 <div class="wizard-step" id="uStep4">
                     <div class="form-group">
                         <label>4. Vendor Perangkat Monitoring</label>
@@ -1050,10 +1020,9 @@
         <div class="modal-card">
             <div class="modal-header">
                 <h3 id="modalPengawasTitle">Pendaftaran Pengawas RIC</h3>
-                <button class="modal-close" type="button" onclick="closeModal('modalPengawas')"><i class="fa-solid fa-xmark"></i></button>
+                <button class="modal-close" onclick="closeModal('modalPengawas')"><i class="fa-solid fa-xmark"></i></button>
             </div>
 
-            <!-- Step Indicator -->
             <div class="step-indicator">
                 <div class="step-dot active" id="pDot1"><div class="step-circle">1</div>Nama</div>
                 <div class="step-dot" id="pDot2"><div class="step-circle">2</div>Site</div>
@@ -1063,7 +1032,6 @@
             <form id="formPengawas" onsubmit="savePengawasData(event)">
                 <input type="hidden" id="pengawasEditId">
 
-                <!-- Step 1: Nama -->
                 <div class="wizard-step active" id="pStep1">
                     <div class="form-group">
                         <label>1. Nama Lengkap Pengawas RIC</label>
@@ -1075,7 +1043,6 @@
                     </div>
                 </div>
 
-                <!-- Step 2: Site -->
                 <div class="wizard-step" id="pStep2">
                     <div class="form-group">
                         <label>2. Penempatan Site</label>
@@ -1095,7 +1062,6 @@
                     </div>
                 </div>
 
-                <!-- Step 3: Jabatan (Layer 1, 2, 3, 4) -->
                 <div class="wizard-step" id="pStep3">
                     <div class="form-group">
                         <label>3. Jabatan (Layer Pengawasan)</label>
@@ -1120,10 +1086,9 @@
         <div class="modal-card wide">
             <div class="modal-header">
                 <h3>Upload Excel Data Unit</h3>
-                <button class="modal-close" type="button" onclick="closeModal('modalUploadExcel')"><i class="fa-solid fa-xmark"></i></button>
+                <button class="modal-close" onclick="closeModal('modalUploadExcel')"><i class="fa-solid fa-xmark"></i></button>
             </div>
 
-            <!-- 1. Unduh Template -->
             <div class="upload-template-box">
                 <div>
                     <h4><i class="fa-solid fa-file-excel"></i> 1. Download Template Excel</h4>
@@ -1134,7 +1099,6 @@
                 </button>
             </div>
 
-            <!-- 2. Area Upload File Excel -->
             <div class="drop-zone" id="excelDropZone" onclick="document.getElementById('excelFileInput').click()">
                 <i class="fa-solid fa-cloud-arrow-up"></i>
                 <p id="excelFileLabel">Klik atau seret file Excel ke sini</p>
@@ -1142,7 +1106,6 @@
                 <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv" style="display:none;" onchange="handleUnitExcelFile(event)">
             </div>
 
-            <!-- 3. Pratinjau Hasil Pembacaan -->
             <div class="preview-box" id="excelPreviewBox">
                 <div class="preview-summary">
                     <span id="excelPreviewCount">0 unit siap diimpor</span>
@@ -1177,7 +1140,7 @@
         <div class="modal-card">
             <div class="modal-header">
                 <h3>Download Master Data</h3>
-                <button class="modal-close" type="button" onclick="closeModal('modalExport')"><i class="fa-solid fa-xmark"></i></button>
+                <button class="modal-close" onclick="closeModal('modalExport')"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div class="form-group">
                 <label>Pilih Kategori Data yang Diunduh</label>
@@ -1211,208 +1174,44 @@
             <h4 id="notifTitle">Berhasil</h4>
             <p id="notifMessage">Data berhasil diproses.</p>
             <div class="notif-actions" id="notifActions">
-                <button class="btn-grad" type="button" onclick="closeModal('modalActivityPopup')">Tutup</button>
+                <button class="btn-grad" onclick="closeModal('modalActivityPopup')">Tutup</button>
             </div>
         </div>
     </div>
 
     <script>
-        // Konfigurasi Endpoint Cloud & Storage
-        const CLOUD_API_URL = "https://script.google.com/macros/s/AKfycbz2hiHS3XWrYeBgCgEJQipv8A3ogX-XP2LAw5DsbriE09YcXMNcN0T1ZCe1kP4a0WvRKA/exec";
-        const CLOUD_TIMEOUT_MS = 12000;
+        // Konfigurasi Cloud API (Google Apps Script Web App URL)
+        const CLOUD_API_URL = "https://script.google.com/macros/s/AKfycbzjlwbS9GtKqD_AK0k3JDTodxStYmDS2Dw9pbMjDflj3OCTHHnJ7vd2NeKocRXVbyLo/exec";
+        const CLOUD_TIMEOUT_MS = 15000;
+        const CLOUD_POLL_INTERVAL_MS = 20000;
         const CLOUD_MASTER_KEY = "ric_master_data_v1";
-        const LOCAL_BACKUP_KEY = "RIC_PT_MIJ_MASTER_BACKUP_V1";
-        const DB_NAME = "RIC_PT_MIJ_PERMANENT_DB";
-        const DB_VERSION = 1;
-        const STORE_NAME = "master_store";
-        const RECORD_KEY = "ric_master_singleton";
-        const REAL_SYNC_INTERVAL_MS = 100; // Real sync 0.1 detik
 
         let masterStore = {
             units: [],
             pengawas: [],
-            lastDisplayedSnapshot: {
-                activeTab: "unit",
-                filterSite: "",
-                searchQuery: "",
-                displayedUnitCount: 0,
-                displayedPengawasCount: 0,
-                recordedAt: ""
-            }
+            version: 0,
+            updatedAt: ""
         };
 
         let pendingExcelUnits = [];
         let activeTab = "unit";
-        let dbInstance = null;
-        let realSyncTimer = null;
-        let syncQueue = Promise.resolve();
-        let isPullingCloud = false;
-
-        function escapeHtml(value) {
-            return String(value ?? "")
-                .replace(/&/g, "&amp;")
-                .replace(/</g, "&lt;")
-                .replace(/>/g, "&gt;")
-                .replace(/"/g, "&quot;")
-                .replace(/'/g, "&#39;");
-        }
-
-        function normalizeStore(raw) {
-            const safeUnits = Array.isArray(raw?.units) ? raw.units : [];
-            const safePengawas = Array.isArray(raw?.pengawas) ? raw.pengawas : [];
-            const safeSnap = raw?.lastDisplayedSnapshot && typeof raw.lastDisplayedSnapshot === "object"
-                ? raw.lastDisplayedSnapshot
-                : masterStore.lastDisplayedSnapshot;
-
-            return {
-                units: safeUnits.map((u, idx) => ({
-                    id: String(u.id || `U-NORM-${idx}-${Date.now()}`),
-                    jenis: String(u.jenis || "UNIT").trim().toUpperCase(),
-                    lambung: String(u.lambung || "").trim().toUpperCase(),
-                    site: String(u.site || "BMO 1").trim().toUpperCase(),
-                    vendor: String(u.vendor || "CARTRACK").trim().toUpperCase(),
-                    updatedAt: String(u.updatedAt || getFormattedNow())
-                })).filter(u => u.lambung.length > 0),
-                pengawas: safePengawas.map((p, idx) => ({
-                    id: String(p.id || `P-NORM-${idx}-${Date.now()}`),
-                    nama: String(p.nama || "").trim().toUpperCase(),
-                    site: String(p.site || "BMO 1").trim().toUpperCase(),
-                    jabatan: String(p.jabatan || "LAYER 1").trim().toUpperCase(),
-                    updatedAt: String(p.updatedAt || getFormattedNow())
-                })).filter(p => p.nama.length > 0),
-                lastDisplayedSnapshot: {
-                    activeTab: safeSnap.activeTab === "pengawas" ? "pengawas" : "unit",
-                    filterSite: String(safeSnap.filterSite || ""),
-                    searchQuery: String(safeSnap.searchQuery || ""),
-                    displayedUnitCount: Number(safeSnap.displayedUnitCount || 0),
-                    displayedPengawasCount: Number(safeSnap.displayedPengawasCount || 0),
-                    recordedAt: String(safeSnap.recordedAt || "")
-                }
-            };
-        }
+        let isMutating = false;
+        let pollTimer = null;
 
         function isCloudReady() {
             return typeof CLOUD_API_URL === "string" && CLOUD_API_URL.trim().length > 0;
         }
 
-        function mergeById(primaryArr = [], secondaryArr = [], fallbackKeyFn = null) {
-            const seen = new Set();
-            const out = [];
-            [...(Array.isArray(primaryArr) ? primaryArr : []), ...(Array.isArray(secondaryArr) ? secondaryArr : [])].forEach((item) => {
-                if (!item || typeof item !== "object") return;
-                const key = item.id || (fallbackKeyFn ? fallbackKeyFn(item) : JSON.stringify(item));
-                if (!seen.has(key)) {
-                    seen.add(key);
-                    out.push(item);
-                }
-            });
-            return out;
-        }
-
-        function enqueueSync(fn) {
-            syncQueue = syncQueue.then(fn).catch((err) => {
-                console.error("Sync queue error:", err);
-                updateSyncIndicator("Sync Siaga", false);
-            });
-            return syncQueue;
-        }
-
-        function updateSyncIndicator(label, isPulse = false) {
-            const textEl = document.getElementById("syncStatusText");
-            const dotEl = document.querySelector(".sync-dot");
-            if (textEl) textEl.textContent = label;
-            if (dotEl) {
-                dotEl.style.transform = isPulse ? "scale(1.35)" : "scale(1)";
-                dotEl.style.background = isPulse ? "#22c55e" : "#10b981";
-            }
-        }
-
-        // ================= PENYIMPANAN PERMANEN (IndexedDB + localStorage + Real Sync 0.1s) =================
-        function openPermanentDB() {
-            return new Promise((resolve, reject) => {
-                if (!("indexedDB" in window)) {
-                    return reject(new Error("IndexedDB tidak didukung"));
-                }
-                if (dbInstance) return resolve(dbInstance);
-                const request = indexedDB.open(DB_NAME, DB_VERSION);
-                request.onupgradeneeded = (e) => {
-                    const db = e.target.result;
-                    if (!db.objectStoreNames.contains(STORE_NAME)) {
-                        db.createObjectStore(STORE_NAME);
-                    }
-                };
-                request.onsuccess = (e) => {
-                    dbInstance = e.target.result;
-                    resolve(dbInstance);
-                };
-                request.onerror = (e) => reject(e.target.error);
-            });
-        }
-
-        function writeLocalStorageBackup(storeObj) {
-            try {
-                localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify(storeObj));
-            } catch (e) {
-                console.warn("localStorage backup gagal:", e);
-            }
-        }
-
-        function readLocalStorageBackup() {
-            try {
-                const raw = localStorage.getItem(LOCAL_BACKUP_KEY);
-                if (!raw) return null;
-                return normalizeStore(JSON.parse(raw));
-            } catch (e) {
-                return null;
-            }
-        }
-
-        async function loadPermanentData() {
-            const backupStore = readLocalStorageBackup();
-            if (backupStore) {
-                masterStore = backupStore;
-            }
-
-            try {
-                const db = await openPermanentDB();
-                await new Promise((resolve) => {
-                    const tx = db.transaction(STORE_NAME, "readonly");
-                    const store = tx.objectStore(STORE_NAME);
-                    const req = store.get(RECORD_KEY);
-                    req.onsuccess = () => {
-                        if (req.result) {
-                            masterStore = normalizeStore(req.result);
-                            writeLocalStorageBackup(masterStore);
-                        }
-                        resolve();
-                    };
-                    req.onerror = () => resolve();
-                });
-            } catch (err) {
-                // Tetap gunakan masterStore dari localStorage backup jika ada
-            }
-
-            return masterStore;
-        }
-
-        async function persistPermanentData() {
-            masterStore = normalizeStore(masterStore);
-            writeLocalStorageBackup(masterStore);
-
-            try {
-                const db = await openPermanentDB();
-                await new Promise((resolve, reject) => {
-                    const tx = db.transaction(STORE_NAME, "readwrite");
-                    const store = tx.objectStore(STORE_NAME);
-                    const req = store.put(masterStore, RECORD_KEY);
-                    req.onsuccess = () => resolve();
-                    req.onerror = () => reject(req.error);
-                });
-            } catch (err) {
-                // Sudah tersimpan di localStorage
-            }
-
-            broadcastMasterData();
+        function normalizeStore(raw) {
+            const src = raw && raw.value && typeof raw.value === "object" ? raw.value : raw;
+            const units = Array.isArray(src && src.units) ? src.units : [];
+            const pengawas = Array.isArray(src && src.pengawas) ? src.pengawas : [];
+            return {
+                units,
+                pengawas,
+                version: Number((src && src.version) || (raw && raw.version) || 0),
+                updatedAt: String((src && src.updatedAt) || (raw && raw.updatedAt) || "")
+            };
         }
 
         function broadcastMasterData() {
@@ -1420,6 +1219,7 @@
                 if (window.parent && window.parent !== window) {
                     window.parent.RIC_MASTER_DATA = masterStore;
                     window.parent.dispatchEvent(new CustomEvent("ricMasterUpdated", { detail: masterStore }));
+                    window.parent.postMessage({ type: "RIC_MASTER_SYNCED", payload: masterStore }, "*");
                 }
                 window.RIC_MASTER_DATA = masterStore;
             } catch (e) {
@@ -1427,69 +1227,76 @@
             }
         }
 
-        // Jadwalkan real sync 0.1s (100ms) setiap kali diklik atau data tampil berubah
-        function scheduleRealSync01(triggerSource = "click") {
-            updateSyncIndicator("Real Sync 0.1s...", true);
-            if (realSyncTimer) {
-                clearTimeout(realSyncTimer);
+        async function cloudRequest(method, paramsOrPayload) {
+            if (!isCloudReady()) {
+                throw new Error("CLOUD_API_URL belum dikonfigurasi.");
             }
-            realSyncTimer = setTimeout(() => {
-                realSyncTimer = null;
-                enqueueSync(async () => {
-                    masterStore.lastDisplayedSnapshot.recordedAt = getFormattedNow();
-                    await persistPermanentData();
-                    await syncCloudPayload({
-                        action: "real_sync_01",
-                        trigger: triggerSource,
-                        module: "master",
-                        store: masterStore
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), CLOUD_TIMEOUT_MS);
+            try {
+                let response;
+                if (method === "GET") {
+                    const query = new URLSearchParams({
+                        ...(paramsOrPayload || {}),
+                        _t: String(Date.now())
                     });
-                    updateSyncIndicator(`Real Sync 0.1s • Terekam ${masterStore.lastDisplayedSnapshot.recordedAt}`, false);
-                });
-            }, REAL_SYNC_INTERVAL_MS);
+                    response = await fetch(`${CLOUD_API_URL.trim()}?${query.toString()}`, {
+                        method: "GET",
+                        cache: "no-store",
+                        redirect: "follow",
+                        signal: controller.signal
+                    });
+                } else {
+                    response = await fetch(CLOUD_API_URL.trim(), {
+                        method: "POST",
+                        cache: "no-store",
+                        redirect: "follow",
+                        headers: { "Content-Type": "text/plain;charset=utf-8" },
+                        body: JSON.stringify({
+                            ...(paramsOrPayload || {}),
+                            key: CLOUD_MASTER_KEY,
+                            timestamp: new Date().toISOString()
+                        }),
+                        signal: controller.signal
+                    });
+                }
+                clearTimeout(timer);
+                const text = await response.text();
+                if (!text) return null;
+                return JSON.parse(text);
+            } catch (err) {
+                clearTimeout(timer);
+                throw err;
+            }
         }
 
-        // Tangkap setiap klik pada halaman agar langsung memicu real sync 0.1s
-        document.addEventListener("click", (event) => {
-            const target = event.target instanceof Element ? event.target.closest("button, a, select, input, .choice-card, .tab-btn, .btn-icon, tr") : null;
-            const sourceLabel = target ? (target.id || target.tagName.toLowerCase()) : "document_click";
-            scheduleRealSync01(`click:${sourceLabel}`);
-        }, true);
+        async function commitCloudMutation(payload) {
+            isMutating = true;
+            try {
+                const res = await cloudRequest("POST", payload);
+                if (res && res.ok === false) {
+                    throw new Error(res.error || "Gagal menyimpan ke Cloud.");
+                }
+                if (res && res.store) {
+                    masterStore = normalizeStore(res.store);
+                } else {
+                    await syncFromCloud(false, true);
+                }
+                renderTables();
+                return res;
+            } finally {
+                isMutating = false;
+            }
+        }
 
-        // Kontrol Modal Umum
         function openModal(id) {
-            const el = document.getElementById(id);
-            if (el) el.classList.add("active");
-            scheduleRealSync01(`openModal:${id}`);
+            document.getElementById(id).classList.add("active");
         }
 
         function closeModal(id) {
-            const el = document.getElementById(id);
-            if (el) el.classList.remove("active");
-            scheduleRealSync01(`closeModal:${id}`);
+            document.getElementById(id).classList.remove("active");
         }
 
-        document.querySelectorAll(".modal-overlay").forEach((overlay) => {
-            overlay.addEventListener("click", (e) => {
-                if (e.target === overlay) {
-                    overlay.classList.remove("active");
-                    scheduleRealSync01(`backdropClose:${overlay.id}`);
-                }
-            });
-        });
-
-        document.addEventListener("keydown", (e) => {
-            if (e.key === "Escape") {
-                const activeModals = Array.from(document.querySelectorAll(".modal-overlay.active"));
-                if (activeModals.length > 0) {
-                    const topModal = activeModals[activeModals.length - 1];
-                    topModal.classList.remove("active");
-                    scheduleRealSync01(`escClose:${topModal.id}`);
-                }
-            }
-        });
-
-        // Pop-up Aktivitas
         function showActivityPopup(title, message, isDanger = false, onConfirm = null) {
             const iconBox = document.getElementById("notifIconBox");
             const iconSym = document.getElementById("notifIconSymbol");
@@ -1506,127 +1313,105 @@
                 iconSym.className = "fa-solid fa-circle-check";
             }
 
-            if (typeof onConfirm === "function") {
+            if (onConfirm) {
                 actionsBox.innerHTML = `
-                    <button class="btn-outline" type="button" onclick="closeModal('modalActivityPopup')">Batal</button>
-                    <button class="btn-danger" type="button" id="btnConfirmAction">Ya, Hapus Data</button>
+                    <button class="btn-outline" onclick="closeModal('modalActivityPopup')">Batal</button>
+                    <button class="btn-danger" id="btnConfirmAction">Ya, Hapus Data</button>
                 `;
                 document.getElementById("btnConfirmAction").onclick = () => {
                     closeModal("modalActivityPopup");
                     onConfirm();
                 };
             } else {
-                actionsBox.innerHTML = `<button class="btn-grad" type="button" onclick="closeModal('modalActivityPopup')">OK</button>`;
+                actionsBox.innerHTML = `<button class="btn-grad" onclick="closeModal('modalActivityPopup')">OK</button>`;
             }
 
             openModal("modalActivityPopup");
         }
 
-        // Switch Tab Unit vs Pengawas
         function switchTab(tab) {
-            activeTab = tab === "pengawas" ? "pengawas" : "unit";
-            document.getElementById("tabBtnUnit").classList.toggle("active", activeTab === "unit");
-            document.getElementById("tabBtnPengawas").classList.toggle("active", activeTab === "pengawas");
-            document.getElementById("viewUnit").classList.toggle("active", activeTab === "unit");
-            document.getElementById("viewPengawas").classList.toggle("active", activeTab === "pengawas");
+            activeTab = tab;
+            document.getElementById("tabBtnUnit").classList.toggle("active", tab === "unit");
+            document.getElementById("tabBtnPengawas").classList.toggle("active", tab === "pengawas");
+            document.getElementById("viewUnit").classList.toggle("active", tab === "unit");
+            document.getElementById("viewPengawas").classList.toggle("active", tab === "pengawas");
             renderTables();
-            scheduleRealSync01(`switchTab:${activeTab}`);
         }
 
-        function onFilterOrSearchChange() {
-            renderTables();
-            scheduleRealSync01("filterOrSearch");
-        }
-
-        // Render KPI & Tabel + Rekam otomatis data yang tampil
         function renderTables() {
             const keyword = document.getElementById("searchInput").value.trim().toUpperCase();
-            const siteFilter = document.getElementById("filterSite").value.trim().toUpperCase();
+            const siteFilter = document.getElementById("filterSite").value;
 
-            // Update KPI
-            document.getElementById("statTotalUnit").textContent = String(masterStore.units.length);
-            document.getElementById("statCartrack").textContent = String(masterStore.units.filter(u => u.vendor === "CARTRACK").length);
-            document.getElementById("statSolo").textContent = String(masterStore.units.filter(u => u.vendor === "SOLO SYSTEM").length);
-            document.getElementById("statTotalPengawas").textContent = String(masterStore.pengawas.length);
+            document.getElementById("statTotalUnit").textContent = masterStore.units.length;
+            document.getElementById("statCartrack").textContent = masterStore.units.filter(u => u.vendor === "CARTRACK").length;
+            document.getElementById("statSolo").textContent = masterStore.units.filter(u => u.vendor === "SOLO SYSTEM").length;
+            document.getElementById("statTotalPengawas").textContent = masterStore.pengawas.length;
 
-            // Filter Unit
             const filteredUnits = masterStore.units.filter(u => {
-                const matchSite = !siteFilter || String(u.site).toUpperCase() === siteFilter;
+                const matchSite = !siteFilter || u.site === siteFilter;
                 const matchKey = !keyword ||
-                    String(u.jenis).toUpperCase().includes(keyword) ||
-                    String(u.lambung).toUpperCase().includes(keyword) ||
-                    String(u.site).toUpperCase().includes(keyword) ||
-                    String(u.vendor).toUpperCase().includes(keyword);
+                    String(u.jenis || "").toUpperCase().includes(keyword) ||
+                    String(u.lambung || "").toUpperCase().includes(keyword) ||
+                    String(u.site || "").toUpperCase().includes(keyword) ||
+                    String(u.vendor || "").toUpperCase().includes(keyword);
                 return matchSite && matchKey;
             });
 
             const tbodyUnit = document.getElementById("tbodyUnit");
             if (filteredUnits.length === 0) {
-                tbodyUnit.innerHTML = `<tr><td colspan="7"><div class="empty-state"><i class="fa-solid fa-folder-open"></i><p>Belum ada data unit terdaftar atau sesuai filter. Klik tombol ADD DATA atau Upload Excel Unit untuk menambahkan.</p></div></td></tr>`;
+                tbodyUnit.innerHTML = `<tr><td colspan="7"><div class="empty-state"><i class="fa-solid fa-folder-open"></i><p>Belum ada data unit terdaftar. Klik tombol ADD DATA atau Upload Excel Unit untuk menambahkan.</p></div></td></tr>`;
             } else {
                 tbodyUnit.innerHTML = filteredUnits.map((u, idx) => `
                     <tr>
                         <td>${idx + 1}</td>
-                        <td><span class="badge badge-slate">${escapeHtml(u.jenis)}</span></td>
-                        <td><strong>${escapeHtml(u.lambung)}</strong></td>
-                        <td><span class="badge badge-green">${escapeHtml(u.site)}</span></td>
-                        <td><span class="badge badge-emerald">${escapeHtml(u.vendor)}</span></td>
-                        <td style="color:#64748b; font-size:12px;">${escapeHtml(u.updatedAt)}</td>
+                        <td><span class="badge badge-slate">${u.jenis}</span></td>
+                        <td><strong>${u.lambung}</strong></td>
+                        <td><span class="badge badge-green">${u.site}</span></td>
+                        <td><span class="badge badge-emerald">${u.vendor}</span></td>
+                        <td style="color:#64748b; font-size:12px;">${u.updatedAt || ""}</td>
                         <td>
                             <div class="action-btns">
-                                <button class="btn-icon btn-edit" type="button" title="Ubah Data" onclick="editUnit('${escapeHtml(u.id)}')"><i class="fa-solid fa-pen"></i></button>
-                                <button class="btn-icon btn-delete" type="button" title="Hapus Data" onclick="confirmDeleteUnit('${escapeHtml(u.id)}')"><i class="fa-solid fa-trash"></i></button>
+                                <button class="btn-icon btn-edit" title="Ubah Data" onclick="editUnit('${u.id}')"><i class="fa-solid fa-pen"></i></button>
+                                <button class="btn-icon btn-delete" title="Hapus Data" onclick="confirmDeleteUnit('${u.id}')"><i class="fa-solid fa-trash"></i></button>
                             </div>
                         </td>
                     </tr>
                 `).join("");
             }
 
-            // Filter Pengawas
             const filteredPengawas = masterStore.pengawas.filter(p => {
-                const matchSite = !siteFilter || String(p.site).toUpperCase() === siteFilter;
+                const matchSite = !siteFilter || p.site === siteFilter;
                 const matchKey = !keyword ||
-                    String(p.nama).toUpperCase().includes(keyword) ||
-                    String(p.site).toUpperCase().includes(keyword) ||
-                    String(p.jabatan).toUpperCase().includes(keyword);
+                    String(p.nama || "").toUpperCase().includes(keyword) ||
+                    String(p.site || "").toUpperCase().includes(keyword) ||
+                    String(p.jabatan || "").toUpperCase().includes(keyword);
                 return matchSite && matchKey;
             });
 
             const tbodyPengawas = document.getElementById("tbodyPengawas");
             if (filteredPengawas.length === 0) {
-                tbodyPengawas.innerHTML = `<tr><td colspan="6"><div class="empty-state"><i class="fa-solid fa-users-slash"></i><p>Belum ada data pengawas RIC terdaftar atau sesuai filter. Klik tombol ADD DATA untuk menambahkan.</p></div></td></tr>`;
+                tbodyPengawas.innerHTML = `<tr><td colspan="6"><div class="empty-state"><i class="fa-solid fa-users-slash"></i><p>Belum ada data pengawas RIC terdaftar. Klik tombol ADD DATA untuk menambahkan.</p></div></td></tr>`;
             } else {
                 tbodyPengawas.innerHTML = filteredPengawas.map((p, idx) => `
                     <tr>
                         <td>${idx + 1}</td>
-                        <td><strong>${escapeHtml(p.nama)}</strong></td>
-                        <td><span class="badge badge-green">${escapeHtml(p.site)}</span></td>
-                        <td><span class="badge badge-emerald">${escapeHtml(p.jabatan)}</span></td>
-                        <td style="color:#64748b; font-size:12px;">${escapeHtml(p.updatedAt)}</td>
+                        <td><strong>${p.nama}</strong></td>
+                        <td><span class="badge badge-green">${p.site}</span></td>
+                        <td><span class="badge badge-emerald">${p.jabatan}</span></td>
+                        <td style="color:#64748b; font-size:12px;">${p.updatedAt || ""}</td>
                         <td>
                             <div class="action-btns">
-                                <button class="btn-icon btn-edit" type="button" title="Ubah Data" onclick="editPengawas('${escapeHtml(p.id)}')"><i class="fa-solid fa-pen"></i></button>
-                                <button class="btn-icon btn-delete" type="button" title="Hapus Data" onclick="confirmDeletePengawas('${escapeHtml(p.id)}')"><i class="fa-solid fa-trash"></i></button>
+                                <button class="btn-icon btn-edit" title="Ubah Data" onclick="editPengawas('${p.id}')"><i class="fa-solid fa-pen"></i></button>
+                                <button class="btn-icon btn-delete" title="Hapus Data" onclick="confirmDeletePengawas('${p.id}')"><i class="fa-solid fa-trash"></i></button>
                             </div>
                         </td>
                     </tr>
                 `).join("");
             }
 
-            // Rekam otomatis snapshot data yang sedang tampil ke store lokal
-            masterStore.lastDisplayedSnapshot = {
-                activeTab,
-                filterSite: siteFilter,
-                searchQuery: keyword,
-                displayedUnitCount: filteredUnits.length,
-                displayedPengawasCount: filteredPengawas.length,
-                recordedAt: getFormattedNow()
-            };
-            writeLocalStorageBackup(masterStore);
             broadcastMasterData();
         }
 
-        // ================= FLOW POP UP ADD =================
         function openAddChoiceModal() {
             openModal("modalAddChoice");
         }
@@ -1636,7 +1421,6 @@
             openUploadExcelModal();
         }
 
-        // ================= FITUR UPLOAD EXCEL DATA UNIT =================
         function openUploadExcelModal() {
             pendingExcelUnits = [];
             document.getElementById("excelFileInput").value = "";
@@ -1650,23 +1434,9 @@
         }
 
         function downloadUnitTemplate() {
-            if (typeof XLSX === "undefined") {
-                showActivityPopup("Library Belum Siap", "Komponen Excel (SheetJS) gagal dimuat. Periksa koneksi internet lalu muat ulang.", true);
-                return;
-            }
             const templateRows = [
-                {
-                    "JENIS UNIT": "BUS",
-                    "NO LAMBUNG": "MIJ-BUS-01",
-                    "SITE": "BMO 1",
-                    "VENDOR": "CARTRACK"
-                },
-                {
-                    "JENIS UNIT": "LV",
-                    "NO LAMBUNG": "MIJ-LV-02",
-                    "SITE": "LMO",
-                    "VENDOR": "SOLO SYSTEM"
-                }
+                { "JENIS UNIT": "BUS", "NO LAMBUNG": "MIJ-BUS-01", "SITE": "BMO 1", "VENDOR": "CARTRACK" },
+                { "JENIS UNIT": "LV", "NO LAMBUNG": "MIJ-LV-02", "SITE": "LMO", "VENDOR": "SOLO SYSTEM" }
             ];
             const ws = XLSX.utils.json_to_sheet(templateRows);
             ws["!cols"] = [{ wch: 18 }, { wch: 18 }, { wch: 12 }, { wch: 16 }];
@@ -1676,27 +1446,18 @@
         }
 
         function handleUnitExcelFile(event) {
-            const file = event.target.files && event.target.files[0];
-            if (!file) return;
-            processExcelFile(file);
+            const file = event.target.files[0];
+            if (file) processExcelFile(file);
         }
 
         function processExcelFile(file) {
-            if (typeof XLSX === "undefined") {
-                showActivityPopup("Library Belum Siap", "Komponen Excel (SheetJS) gagal dimuat.", true);
-                return;
-            }
             document.getElementById("excelFileLabel").textContent = file.name;
             const reader = new FileReader();
             reader.onload = (e) => {
                 try {
                     const data = new Uint8Array(e.target.result);
                     const wb = XLSX.read(data, { type: "array" });
-                    const firstSheetName = wb.SheetNames[0];
-                    if (!firstSheetName) {
-                        throw new Error("Sheet kosong");
-                    }
-                    const firstSheet = wb.Sheets[firstSheetName];
+                    const firstSheet = wb.Sheets[wb.SheetNames[0]];
                     const rows = XLSX.utils.sheet_to_json(firstSheet, { defval: "" });
 
                     const existingSet = new Set(masterStore.units.map(u => String(u.lambung || "").trim().toUpperCase()));
@@ -1706,8 +1467,8 @@
 
                     rows.forEach((raw) => {
                         const normalized = {};
-                        Object.keys(raw || {}).forEach(k => {
-                            normalized[String(k).trim().toUpperCase()] = String(raw[k] ?? "").trim();
+                        Object.keys(raw).forEach(k => {
+                            normalized[k.trim().toUpperCase()] = String(raw[k] ?? "").trim();
                         });
 
                         const lambung = (
@@ -1749,57 +1510,52 @@
                     } else {
                         previewBody.innerHTML = validItems.slice(0, 100).map(item => `
                             <tr>
-                                <td><span class="badge badge-slate">${escapeHtml(item.jenis)}</span></td>
-                                <td><strong>${escapeHtml(item.lambung)}</strong></td>
-                                <td><span class="badge badge-green">${escapeHtml(item.site)}</span></td>
-                                <td><span class="badge badge-emerald">${escapeHtml(item.vendor)}</span></td>
+                                <td><span class="badge badge-slate">${item.jenis}</span></td>
+                                <td><strong>${item.lambung}</strong></td>
+                                <td><span class="badge badge-green">${item.site}</span></td>
+                                <td><span class="badge badge-emerald">${item.vendor}</span></td>
                             </tr>
                         `).join("");
                         btnImport.disabled = false;
                     }
 
                     previewBox.classList.add("active");
-                    scheduleRealSync01("excelPreviewLoaded");
                 } catch (err) {
                     console.error(err);
                     showActivityPopup("Gagal Membaca File", "Pastikan file yang diunggah berformat Excel (.xlsx/.xls) atau CSV sesuai template.", true);
                 }
-            };
-            reader.onerror = () => {
-                showActivityPopup("Gagal Membaca File", "Terjadi kesalahan saat membaca file dari perangkat.", true);
             };
             reader.readAsArrayBuffer(file);
         }
 
         async function confirmImportExcelUnits() {
             if (!pendingExcelUnits.length) return;
+            const updatedAt = getFormattedNow();
+            const nowTs = Date.now();
+            const newUnits = pendingExcelUnits.map((item, idx) => ({
+                id: `U-${nowTs}-${idx}`,
+                jenis: item.jenis,
+                lambung: item.lambung,
+                site: item.site,
+                vendor: item.vendor,
+                updatedAt
+            }));
 
-            const itemsToImport = [...pendingExcelUnits];
-            pendingExcelUnits = [];
-
-            await enqueueSync(async () => {
-                const updatedAt = getFormattedNow();
-                const nowTs = Date.now();
-                const newUnits = itemsToImport.map((item, idx) => ({
-                    id: `U-${nowTs}-${idx}`,
-                    jenis: item.jenis,
-                    lambung: item.lambung,
-                    site: item.site,
-                    vendor: item.vendor,
-                    updatedAt
-                }));
-
-                masterStore.units = [...newUnits, ...masterStore.units];
-                await persistPermanentData();
+            try {
+                await commitCloudMutation({
+                    action: "import_units",
+                    module: "master",
+                    items: newUnits
+                });
                 closeModal("modalUploadExcel");
                 switchTab("unit");
-
-                await syncCloudPayload({ action: "import_units", module: "master", items: newUnits, store: masterStore });
-                showActivityPopup("Impor Excel Berhasil", `Sebanyak ${newUnits.length} unit baru berhasil didaftarkan secara permanen ke Master Data.`);
-            });
+                showActivityPopup("Impor Excel Berhasil", `Sebanyak ${newUnits.length} unit baru berhasil tersimpan ke Cloud.`);
+                pendingExcelUnits = [];
+            } catch (err) {
+                showActivityPopup("Gagal Sinkronisasi Cloud", err.message || "Periksa koneksi internet atau deployment Google Apps Script.", true);
+            }
         }
 
-        // Drag & Drop support pada zona upload Excel
         const dropZone = document.getElementById("excelDropZone");
         ["dragenter", "dragover"].forEach(evtName => {
             dropZone.addEventListener(evtName, (e) => {
@@ -1816,10 +1572,8 @@
             });
         });
         dropZone.addEventListener("drop", (e) => {
-            const files = e.dataTransfer && e.dataTransfer.files;
-            if (files && files.length > 0) {
-                processExcelFile(files[0]);
-            }
+            const files = e.dataTransfer.files;
+            if (files && files.length > 0) processExcelFile(files[0]);
         });
 
         // --- WIZARD UNIT ---
@@ -1877,12 +1631,12 @@
         function getFormattedNow() {
             const now = new Date();
             const pad = n => String(n).padStart(2, "0");
-            return `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+            return `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
         }
 
         async function saveUnitData(event) {
             event.preventDefault();
-            const editId = document.getElementById("unitEditId").value.trim();
+            const editId = document.getElementById("unitEditId").value;
             let jenis = document.getElementById("unitJenis").value;
             if (jenis === "LAINNYA") {
                 jenis = document.getElementById("unitJenisLain").value.trim().toUpperCase() || "UNIT LAINNYA";
@@ -1894,41 +1648,26 @@
 
             if (!lambung) {
                 goUnitStep(2);
-                showActivityPopup("Input Belum Lengkap", "Nomor Lambung Unit wajib diisi.", true);
                 return;
             }
 
-            await enqueueSync(async () => {
+            try {
                 if (editId) {
-                    const idx = masterStore.units.findIndex(u => u.id === editId);
-                    const updatedItem = { id: editId, jenis, lambung, site, vendor, updatedAt };
-                    if (idx !== -1) {
-                        masterStore.units[idx] = updatedItem;
-                    } else {
-                        masterStore.units.unshift(updatedItem);
-                    }
-                    await persistPermanentData();
+                    const unitObj = { id: editId, jenis, lambung, site, vendor, updatedAt };
+                    await commitCloudMutation({ action: "update_unit", module: "master", data: unitObj });
                     closeModal("modalUnit");
                     switchTab("unit");
-                    await syncCloudPayload({ action: "update_unit", module: "master", data: updatedItem, store: masterStore });
-                    showActivityPopup("Data Unit Diperbarui", `Unit ${lambung} (${jenis} - ${site}) telah disimpan permanen dan siap digunakan di seluruh sistem.`);
+                    showActivityPopup("Data Unit Diperbarui", `Unit ${lambung} (${jenis} - ${site}) telah tersimpan di Cloud.`);
                 } else {
-                    const newItem = {
-                        id: "U-" + Date.now(),
-                        jenis,
-                        lambung,
-                        site,
-                        vendor,
-                        updatedAt
-                    };
-                    masterStore.units.unshift(newItem);
-                    await persistPermanentData();
+                    const newItem = { id: "U-" + Date.now(), jenis, lambung, site, vendor, updatedAt };
+                    await commitCloudMutation({ action: "add_unit", module: "master", data: newItem });
                     closeModal("modalUnit");
                     switchTab("unit");
-                    await syncCloudPayload({ action: "add_unit", module: "master", data: newItem, store: masterStore });
-                    showActivityPopup("Unit Berhasil Didaftarkan", `Unit ${lambung} (${jenis} - ${vendor}) telah tersimpan permanen di Master Data.`);
+                    showActivityPopup("Unit Berhasil Didaftarkan", `Unit ${lambung} (${jenis} - ${vendor}) telah tersimpan di Cloud.`);
                 }
-            });
+            } catch (err) {
+                showActivityPopup("Gagal Sinkronisasi Cloud", err.message || "Periksa koneksi internet atau deployment Google Apps Script.", true);
+            }
         }
 
         function editUnit(id) {
@@ -1941,16 +1680,15 @@
             if (!item) return;
             showActivityPopup(
                 "Hapus Data Unit?",
-                `Apakah Anda yakin ingin menghapus unit ${item.lambung} (${item.jenis}) secara permanen?`,
+                `Apakah Anda yakin ingin menghapus unit ${item.lambung} (${item.jenis}) dari Cloud?`,
                 true,
-                () => {
-                    enqueueSync(async () => {
-                        masterStore.units = masterStore.units.filter(u => u.id !== id);
-                        await persistPermanentData();
-                        renderTables();
-                        await syncCloudPayload({ action: "delete_unit", module: "master", id, store: masterStore });
-                        showActivityPopup("Data Terhapus", `Unit ${item.lambung} telah dihapus dari sistem.`);
-                    });
+                async () => {
+                    try {
+                        await commitCloudMutation({ action: "delete_unit", module: "master", id });
+                        showActivityPopup("Data Terhapus", `Unit ${item.lambung} telah dihapus dari Cloud.`);
+                    } catch (err) {
+                        showActivityPopup("Gagal Menghapus Data", err.message || "Terjadi kendala saat menghapus di Cloud.", true);
+                    }
                 }
             );
         }
@@ -1995,7 +1733,7 @@
 
         async function savePengawasData(event) {
             event.preventDefault();
-            const editId = document.getElementById("pengawasEditId").value.trim();
+            const editId = document.getElementById("pengawasEditId").value;
             const nama = document.getElementById("pengawasNama").value.trim().toUpperCase();
             const site = document.getElementById("pengawasSite").value;
             const jabatan = document.getElementById("pengawasJabatan").value;
@@ -2003,40 +1741,26 @@
 
             if (!nama) {
                 goPengawasStep(1);
-                showActivityPopup("Input Belum Lengkap", "Nama Pengawas wajib diisi.", true);
                 return;
             }
 
-            await enqueueSync(async () => {
+            try {
                 if (editId) {
-                    const idx = masterStore.pengawas.findIndex(p => p.id === editId);
-                    const updatedItem = { id: editId, nama, site, jabatan, updatedAt };
-                    if (idx !== -1) {
-                        masterStore.pengawas[idx] = updatedItem;
-                    } else {
-                        masterStore.pengawas.unshift(updatedItem);
-                    }
-                    await persistPermanentData();
+                    const pObj = { id: editId, nama, site, jabatan, updatedAt };
+                    await commitCloudMutation({ action: "update_pengawas", module: "master", data: pObj });
                     closeModal("modalPengawas");
                     switchTab("pengawas");
-                    await syncCloudPayload({ action: "update_pengawas", module: "master", data: updatedItem, store: masterStore });
-                    showActivityPopup("Data Pengawas Diperbarui", `Data ${nama} (${jabatan} - ${site}) telah disimpan permanen.`);
+                    showActivityPopup("Data Pengawas Diperbarui", `Data ${nama} (${jabatan} - ${site}) telah tersimpan di Cloud.`);
                 } else {
-                    const newItem = {
-                        id: "P-" + Date.now(),
-                        nama,
-                        site,
-                        jabatan,
-                        updatedAt
-                    };
-                    masterStore.pengawas.unshift(newItem);
-                    await persistPermanentData();
+                    const newItem = { id: "P-" + Date.now(), nama, site, jabatan, updatedAt };
+                    await commitCloudMutation({ action: "add_pengawas", module: "master", data: newItem });
                     closeModal("modalPengawas");
                     switchTab("pengawas");
-                    await syncCloudPayload({ action: "add_pengawas", module: "master", data: newItem, store: masterStore });
-                    showActivityPopup("Pengawas Berhasil Didaftarkan", `${nama} (${jabatan} - ${site}) telah tersimpan permanen di Master Data.`);
+                    showActivityPopup("Pengawas Berhasil Didaftarkan", `${nama} (${jabatan} - ${site}) telah tersimpan di Cloud.`);
                 }
-            });
+            } catch (err) {
+                showActivityPopup("Gagal Sinkronisasi Cloud", err.message || "Periksa koneksi internet atau deployment Google Apps Script.", true);
+            }
         }
 
         function editPengawas(id) {
@@ -2049,74 +1773,17 @@
             if (!item) return;
             showActivityPopup(
                 "Hapus Data Pengawas?",
-                `Apakah Anda yakin ingin menghapus ${item.nama} (${item.jabatan}) secara permanen?`,
+                `Apakah Anda yakin ingin menghapus ${item.nama} (${item.jabatan}) dari Cloud?`,
                 true,
-                () => {
-                    enqueueSync(async () => {
-                        masterStore.pengawas = masterStore.pengawas.filter(p => p.id !== id);
-                        await persistPermanentData();
-                        renderTables();
-                        await syncCloudPayload({ action: "delete_pengawas", module: "master", id, store: masterStore });
-                        showActivityPopup("Data Terhapus", `Pengawas ${item.nama} telah dihapus dari sistem.`);
-                    });
+                async () => {
+                    try {
+                        await commitCloudMutation({ action: "delete_pengawas", module: "master", id });
+                        showActivityPopup("Data Terhapus", `Pengawas ${item.nama} telah dihapus dari Cloud.`);
+                    } catch (err) {
+                        showActivityPopup("Gagal Menghapus Data", err.message || "Terjadi kendala saat menghapus di Cloud.", true);
+                    }
                 }
             );
-        }
-
-        // ================= SINKRONISASI CLOUD =================
-        function postToParentBridge(msgObj) {
-            try {
-                if (window.parent && window.parent !== window) {
-                    window.parent.postMessage(msgObj, "*");
-                    return true;
-                }
-            } catch (e) {}
-            return false;
-        }
-
-        async function fetchWithTimeout(url, options, timeoutMs) {
-            const controller = new AbortController();
-            const timer = setTimeout(() => controller.abort(), timeoutMs);
-            try {
-                return await fetch(url, { ...options, signal: controller.signal });
-            } finally {
-                clearTimeout(timer);
-            }
-        }
-
-        async function syncCloudPayload(payload) {
-            if (!isCloudReady()) return;
-            const enriched = {
-                ...payload,
-                timestamp: new Date().toISOString()
-            };
-
-            postToParentBridge({ type: "RIC_CLOUD_POST", payload: enriched });
-
-            try {
-                await fetchWithTimeout(CLOUD_API_URL.trim(), {
-                    method: "POST",
-                    mode: "no-cors",
-                    headers: { "Content-Type": "text/plain;charset=utf-8" },
-                    body: JSON.stringify(enriched)
-                }, CLOUD_TIMEOUT_MS);
-
-                if (payload && payload.store) {
-                    await fetchWithTimeout(CLOUD_API_URL.trim(), {
-                        method: "POST",
-                        mode: "no-cors",
-                        headers: { "Content-Type": "text/plain;charset=utf-8" },
-                        body: JSON.stringify({
-                            action: "setStore",
-                            key: CLOUD_MASTER_KEY,
-                            value: payload.store,
-                            timestamp: new Date().toISOString()
-                        })
-                    }, CLOUD_TIMEOUT_MS).catch(() => {});
-                }
-            } catch (e) {
-                console.error(e);
-            }
         }
 
         // ================= DOWNLOAD EXCEL & PDF =================
@@ -2126,38 +1793,30 @@
         }
 
         function exportToExcel() {
-            if (typeof XLSX === "undefined") {
-                showActivityPopup("Library Belum Siap", "Komponen Excel (SheetJS) gagal dimuat.", true);
-                return;
-            }
             const choice = document.getElementById("exportDataset").value;
             const wb = XLSX.utils.book_new();
 
             if (choice === "unit" || choice === "all") {
-                const unitRows = masterStore.units.length
-                    ? masterStore.units.map((u, i) => ({
-                        "No": i + 1,
-                        "Jenis Unit": u.jenis,
-                        "No Lambung": u.lambung,
-                        "Site": u.site,
-                        "Vendor": u.vendor,
-                        "Waktu Input": u.updatedAt
-                    }))
-                    : [{ "No": "-", "Jenis Unit": "-", "No Lambung": "Belum ada data", "Site": "-", "Vendor": "-", "Waktu Input": "-" }];
+                const unitRows = masterStore.units.map((u, i) => ({
+                    "No": i + 1,
+                    "Jenis Unit": u.jenis,
+                    "No Lambung": u.lambung,
+                    "Site": u.site,
+                    "Vendor": u.vendor,
+                    "Waktu Input": u.updatedAt
+                }));
                 const wsUnit = XLSX.utils.json_to_sheet(unitRows);
                 XLSX.utils.book_append_sheet(wb, wsUnit, "Data Unit");
             }
 
             if (choice === "pengawas" || choice === "all") {
-                const pengawasRows = masterStore.pengawas.length
-                    ? masterStore.pengawas.map((p, i) => ({
-                        "No": i + 1,
-                        "Nama Pengawas": p.nama,
-                        "Site": p.site,
-                        "Jabatan (Layer)": p.jabatan,
-                        "Waktu Input": p.updatedAt
-                    }))
-                    : [{ "No": "-", "Nama Pengawas": "Belum ada data", "Site": "-", "Jabatan (Layer)": "-", "Waktu Input": "-" }];
+                const pengawasRows = masterStore.pengawas.map((p, i) => ({
+                    "No": i + 1,
+                    "Nama Pengawas": p.nama,
+                    "Site": p.site,
+                    "Jabatan (Layer)": p.jabatan,
+                    "Waktu Input": p.updatedAt
+                }));
                 const wsPengawas = XLSX.utils.json_to_sheet(pengawasRows);
                 XLSX.utils.book_append_sheet(wb, wsPengawas, "Data Pengawas RIC");
             }
@@ -2168,10 +1827,6 @@
         }
 
         function exportToPDF() {
-            if (!window.jspdf || !window.jspdf.jsPDF) {
-                showActivityPopup("Library Belum Siap", "Komponen PDF (jsPDF) gagal dimuat.", true);
-                return;
-            }
             const choice = document.getElementById("exportDataset").value;
             const { jsPDF } = window.jspdf;
             const doc = new jsPDF();
@@ -2189,30 +1844,24 @@
                 doc.setFontSize(11);
                 doc.setTextColor(15, 23, 42);
                 doc.text("1. DAFTAR DATA UNIT OPERASIONAL", 14, currentY);
-                const unitBody = masterStore.units.length
-                    ? masterStore.units.map((u, i) => [i + 1, u.jenis, u.lambung, u.site, u.vendor, u.updatedAt])
-                    : [["-", "-", "Belum ada data unit terdaftar", "-", "-", "-"]];
                 doc.autoTable({
                     startY: currentY + 4,
                     head: [["No", "Jenis Unit", "No Lambung", "Site", "Vendor", "Waktu Input"]],
-                    body: unitBody,
+                    body: masterStore.units.map((u, i) => [i + 1, u.jenis, u.lambung, u.site, u.vendor, u.updatedAt]),
                     headStyles: { fillColor: [6, 95, 70] },
                     styles: { fontSize: 9 }
                 });
-                currentY = (doc.lastAutoTable && doc.lastAutoTable.finalY ? doc.lastAutoTable.finalY : currentY + 20) + 12;
+                currentY = doc.lastAutoTable.finalY + 12;
             }
 
             if (choice === "pengawas" || choice === "all") {
                 doc.setFontSize(11);
                 doc.setTextColor(15, 23, 42);
                 doc.text(choice === "all" ? "2. DAFTAR PENGAWAS RIC" : "1. DAFTAR PENGAWAS RIC", 14, currentY);
-                const pengawasBody = masterStore.pengawas.length
-                    ? masterStore.pengawas.map((p, i) => [i + 1, p.nama, p.site, p.jabatan, p.updatedAt])
-                    : [["-", "Belum ada data pengawas terdaftar", "-", "-", "-"]];
                 doc.autoTable({
                     startY: currentY + 4,
                     head: [["No", "Nama Pengawas", "Site", "Jabatan (Layer)", "Waktu Input"]],
-                    body: pengawasBody,
+                    body: masterStore.pengawas.map((p, i) => [i + 1, p.nama, p.site, p.jabatan, p.updatedAt]),
                     headStyles: { fillColor: [6, 95, 70] },
                     styles: { fontSize: 9 }
                 });
@@ -2223,76 +1872,48 @@
             showActivityPopup("Download PDF Berhasil", "File Master_Data_RIC_PT_MIJ.pdf berhasil diunduh ke perangkat Anda.");
         }
 
-        // Inisialisasi: Muat data permanen terlebih dahulu lalu render & sinkron
-        (async function initMaster() {
-            await loadPermanentData();
-            activeTab = masterStore.lastDisplayedSnapshot?.activeTab === "pengawas" ? "pengawas" : "unit";
-            document.getElementById("filterSite").value = masterStore.lastDisplayedSnapshot?.filterSite || "";
-            document.getElementById("searchInput").value = masterStore.lastDisplayedSnapshot?.searchQuery || "";
-            document.getElementById("tabBtnUnit").classList.toggle("active", activeTab === "unit");
-            document.getElementById("tabBtnPengawas").classList.toggle("active", activeTab === "pengawas");
-            document.getElementById("viewUnit").classList.toggle("active", activeTab === "unit");
-            document.getElementById("viewPengawas").classList.toggle("active", activeTab === "pengawas");
-
-            renderTables();
-            if (isCloudReady()) {
-                await syncFromCloud(false);
-            }
-        })();
-
-        // Tangkap refresh / reload di dalam iframe atau browser agar data tersimpan lebih dulu
-        window.addEventListener("beforeunload", () => {
-            masterStore.lastDisplayedSnapshot.recordedAt = getFormattedNow();
-            writeLocalStorageBackup(masterStore);
+        async function syncFromCloud(showPopup = false, silent = false) {
+            if (isMutating && silent) return;
             try {
-                if (dbInstance) {
-                    const tx = dbInstance.transaction(STORE_NAME, "readwrite");
-                    tx.objectStore(STORE_NAME).put(masterStore, RECORD_KEY);
-                }
-            } catch (e) {}
-        });
-
-        async function syncFromCloud(showPopup = false) {
-            if (isPullingCloud) return;
-            isPullingCloud = true;
-            try {
-                await loadPermanentData();
-                if (isCloudReady()) {
-                    try {
-                        const res = await fetchWithTimeout(`${CLOUD_API_URL.trim()}?action=getMaster&_t=${Date.now()}`, {
-                            method: "GET",
-                            cache: "no-store"
-                        }, CLOUD_TIMEOUT_MS);
-                        const json = await res.json().catch(() => null);
-                        let cloudStore = null;
-
-                        if (json && Array.isArray(json.units) && Array.isArray(json.pengawas)) {
-                            cloudStore = json;
-                        } else if (json && json.value && Array.isArray(json.value.units) && Array.isArray(json.value.pengawas)) {
-                            cloudStore = json.value;
-                        }
-
-                        if (cloudStore) {
-                            const normalizedCloud = normalizeStore(cloudStore);
-                            masterStore = normalizeStore({
-                                ...masterStore,
-                                units: mergeById(masterStore.units, normalizedCloud.units, (u) => `${u.lambung || ""}|${u.site || ""}`),
-                                pengawas: mergeById(masterStore.pengawas, normalizedCloud.pengawas, (p) => `${p.nama || ""}|${p.site || ""}|${p.jabatan || ""}`)
-                            });
-                            await persistPermanentData();
-                        }
-                    } catch (e) {
-                        console.error(e);
+                const json = await cloudRequest("GET", { action: "getMaster", key: CLOUD_MASTER_KEY });
+                if (json && json.ok !== false) {
+                    const cloudData = json.store ? json.store : json;
+                    masterStore = normalizeStore(cloudData);
+                    renderTables();
+                    if (showPopup) {
+                        showActivityPopup("Sinkronisasi Selesai", "Seluruh data Unit dan Pengawas RIC telah diperbarui dari Cloud.");
                     }
                 }
-                renderTables();
-                if (showPopup) {
-                    showActivityPopup("Sinkronisasi Selesai", "Seluruh data Unit dan Pengawas RIC telah diperbarui dan terekam.");
+            } catch (e) {
+                if (!silent) {
+                    renderTables();
                 }
-            } finally {
-                isPullingCloud = false;
+                if (showPopup) {
+                    showActivityPopup("Gagal Memuat Cloud", "Tidak dapat mengambil data terbaru dari server Google Apps Script.", true);
+                }
             }
         }
+
+        function startCloudPolling() {
+            if (pollTimer) clearInterval(pollTimer);
+            pollTimer = setInterval(() => {
+                if (!document.hidden) {
+                    syncFromCloud(false, true);
+                }
+            }, CLOUD_POLL_INTERVAL_MS);
+        }
+
+        document.addEventListener("visibilitychange", () => {
+            if (!document.hidden) {
+                syncFromCloud(false, true);
+            }
+        });
+
+        (async function initMaster() {
+            renderTables();
+            await syncFromCloud(false, false);
+            startCloudPolling();
+        })();
     </script>
 </body>
 </html>
