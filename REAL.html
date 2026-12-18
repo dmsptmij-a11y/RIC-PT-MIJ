@@ -381,7 +381,6 @@
             background-color: #f0fdf4;
         }
 
-        /* Sticky Left Columns for Matrix Calendar */
         .matrix-table th.sticky-col,
         .matrix-table td.sticky-col {
             position: sticky;
@@ -795,9 +794,7 @@
         </button>
     </div>
 
-    <!-- ===================================================================== -->
-    <!-- SUB MENU 1 : LOG ACTIVITY                                             -->
-    <!-- ===================================================================== -->
+    <!-- SUB MENU 1 : LOG ACTIVITY -->
     <div id="panel-log" class="tab-panel active">
         <div class="control-bar">
             <div class="filter-group">
@@ -844,9 +841,7 @@
         </div>
     </div>
 
-    <!-- ===================================================================== -->
-    <!-- SUB MENU 2 : MONITORING UNIT (KALENDER TANGGAL & STATUS PERINGATAN)   -->
-    <!-- ===================================================================== -->
+    <!-- SUB MENU 2 : MONITORING UNIT -->
     <div id="panel-monitoring" class="tab-panel">
         <div class="control-bar">
             <div class="filter-group">
@@ -900,9 +895,7 @@
         </div>
     </div>
 
-    <!-- ===================================================================== -->
-    <!-- SUB MENU 3 : ARSIP DATA                                               -->
-    <!-- ===================================================================== -->
+    <!-- SUB MENU 3 : ARSIP DATA -->
     <div id="panel-arsip" class="tab-panel">
         <div class="control-bar">
             <div class="filter-group">
@@ -974,9 +967,7 @@
         </div>
     </div>
 
-    <!-- ===================================================================== -->
-    <!-- POP-UP PILIHAN VENDOR (SATU POP UP DENGAN PILIHAN DI DALAMNYA)        -->
-    <!-- ===================================================================== -->
+    <!-- POP-UP PILIHAN VENDOR -->
     <div id="vendorChoiceModal" class="modal-overlay hidden">
         <div class="modal-card">
             <div class="modal-header">
@@ -1019,9 +1010,7 @@
         </div>
     </div>
 
-    <!-- ===================================================================== -->
-    <!-- POP-UP INPUT LOG ACTIVITY (TANGGAL INPUT > NAMA PENGAWAS > UPLOAD)    -->
-    <!-- ===================================================================== -->
+    <!-- POP-UP INPUT LOG ACTIVITY -->
     <div id="uploadLogModal" class="modal-overlay hidden">
         <div class="modal-card">
             <div class="modal-header">
@@ -1072,9 +1061,7 @@
         </div>
     </div>
 
-    <!-- ===================================================================== -->
-    <!-- POP-UP DETAIL LOG & SELURUH AKTIVITAS / PERINGATAN MASTER DATA        -->
-    <!-- ===================================================================== -->
+    <!-- POP-UP AKTIVITAS / KONFIRMASI -->
     <div id="activityModal" class="modal-overlay hidden">
         <div class="modal-card activity-modal-card" id="activityModalCard">
             <div class="activity-icon-box" id="activityIconBox">
@@ -1124,21 +1111,10 @@
     </div>
 
     <script>
-        // =========================================================================
-        // KONFIGURASI CLOUD & MASTER DATA CONNECTION (DISERAGAMKAN DARI MASTER.HTML)
-        // =========================================================================
-        const CLOUD_API_URL = "https://script.google.com/macros/s/AKfycbwUyARi1dNh9iTRp0WD0lz6zkg7eWA3ZOZEIytcio74z6BMCntLYd3kPNYGLf3Sg3cG/exec";
-        const CLOUD_TIMEOUT_MS = 12000;
-        const CLOUD_MASTER_KEY = "ric_master_data_v1";
-        const CLOUD_REALTIME_KEY = "ric_realtime_dms_v1";
-
-        const MASTER_DB_NAME = "RIC_PT_MIJ_PERMANENT_DB";
-        const MASTER_DB_VERSION = 1;
-        const MASTER_STORE_NAME = "master_store";
-        const MASTER_RECORD_KEY = "ric_master_singleton";
-
-        const STORAGE_KEY_LOGS = "ric_realtime_dms_logs_v1";
-        const STORAGE_KEY_RECORDS = "ric_realtime_dms_records_v1";
+        // Cloud API Utama (Terhubung ke Google Apps Script Web App)
+        const CLOUD_API_URL = "https://script.google.com/macros/s/AKfycbyoF4adeTQvNfRFckWnGLdJ-9z99bdYLLyH5en0dMYvqXPOUH6_ieKr2B-cESZUKttN/exec";
+        const CLOUD_TIMEOUT_MS = 15000;
+        const CLOUD_POLL_INTERVAL_MS = 20000;
         const STORAGE_KEY_MAINTENANCE = "ric_maintenance_records_v1";
 
         let connectedMasterData = {
@@ -1146,19 +1122,12 @@
             pengawas: []
         };
 
-        function isCloudReady() {
-            return typeof CLOUD_API_URL === "string" && CLOUD_API_URL.trim().length > 0;
-        }
-
-        function postToParentBridge(msgObj) {
-            try {
-                if (window.parent && window.parent !== window) {
-                    window.parent.postMessage(msgObj, "*");
-                    return true;
-                }
-            } catch (e) {}
-            return false;
-        }
+        let uploadLogs = [];
+        let realtimeRecords = [];
+        let pendingVendorMode = "upload";
+        let isSyncingRealtimeCloud = false;
+        let isMutatingRealtimeCloud = false;
+        let pollTimer = null;
 
         function safeParseArray(key) {
             try {
@@ -1168,45 +1137,6 @@
             } catch (e) {
                 return [];
             }
-        }
-
-        let uploadLogs = safeParseArray(STORAGE_KEY_LOGS);
-        let realtimeRecords = safeParseArray(STORAGE_KEY_RECORDS);
-        let pendingVendorMode = "upload";
-        let isSyncingRealtimeCloud = false;
-
-        function getRealtimeStoreSnapshot() {
-            return {
-                logs: uploadLogs,
-                records: realtimeRecords
-            };
-        }
-
-        function persistRealtimeStorage() {
-            try {
-                localStorage.setItem(STORAGE_KEY_LOGS, JSON.stringify(uploadLogs));
-                localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(realtimeRecords));
-            } catch (e) {}
-            try {
-                window.RIC_REALTIME_DATA = getRealtimeStoreSnapshot();
-                if (window.parent && window.parent !== window) {
-                    window.parent.RIC_REALTIME_DATA = window.RIC_REALTIME_DATA;
-                    window.parent.dispatchEvent(new CustomEvent("ricRealtimeUpdated", { detail: window.RIC_REALTIME_DATA }));
-                }
-            } catch (e) {}
-        }
-
-        function mergeById(primaryList = [], secondaryList = [], idSelector = (x) => x && x.id) {
-            const map = new Map();
-            const combined = [...(Array.isArray(secondaryList) ? secondaryList : []), ...(Array.isArray(primaryList) ? primaryList : [])];
-            combined.forEach((item) => {
-                if (!item || typeof item !== "object") return;
-                const key = String(idSelector(item) || "");
-                if (!key) return;
-                const prev = map.get(key);
-                map.set(key, prev ? { ...prev, ...item } : { ...item });
-            });
-            return Array.from(map.values());
         }
 
         function escalateLostVisibilityToWaitingList(recordsList) {
@@ -1353,11 +1283,51 @@
             return `${yyyy}-${mm}-${dd}`;
         }
 
+        async function cloudRequest(method, paramsOrPayload) {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), CLOUD_TIMEOUT_MS);
+            try {
+                let response;
+                if (method === "GET") {
+                    const query = new URLSearchParams({
+                        ...(paramsOrPayload || {}),
+                        _t: String(Date.now())
+                    });
+                    response = await fetch(`${CLOUD_API_URL.trim()}?${query.toString()}`, {
+                        method: "GET",
+                        cache: "no-store",
+                        redirect: "follow",
+                        signal: controller.signal
+                    });
+                } else {
+                    response = await fetch(CLOUD_API_URL.trim(), {
+                        method: "POST",
+                        cache: "no-store",
+                        redirect: "follow",
+                        headers: { "Content-Type": "text/plain;charset=utf-8" },
+                        body: JSON.stringify({
+                            ...(paramsOrPayload || {}),
+                            timestamp: new Date().toISOString()
+                        }),
+                        signal: controller.signal
+                    });
+                }
+                clearTimeout(timer);
+                const text = await response.text();
+                if (!text) return null;
+                return JSON.parse(text);
+            } catch (err) {
+                clearTimeout(timer);
+                throw err;
+            }
+        }
+
         function applyMasterData(dataObj) {
             if (!dataObj || typeof dataObj !== "object") return;
+            const src = dataObj.store && typeof dataObj.store === "object" ? dataObj.store : dataObj;
             connectedMasterData = {
-                units: Array.isArray(dataObj.units) ? dataObj.units : [],
-                pengawas: Array.isArray(dataObj.pengawas) ? dataObj.pengawas : []
+                units: Array.isArray(src.units) ? src.units : [],
+                pengawas: Array.isArray(src.pengawas) ? src.pengawas : []
             };
 
             const pengawasDatalist = document.getElementById("masterPengawasList");
@@ -1370,42 +1340,21 @@
             populatePengawasFilterDropdowns();
         }
 
-        function loadConnectedMasterData() {
-            return new Promise((resolve) => {
-                try {
-                    if (window.parent && window.parent.RIC_MASTER_DATA) {
-                        applyMasterData(window.parent.RIC_MASTER_DATA);
-                    } else if (window.RIC_MASTER_DATA) {
-                        applyMasterData(window.RIC_MASTER_DATA);
-                    }
-                } catch (e) {}
-
-                try {
-                    const req = indexedDB.open(MASTER_DB_NAME, MASTER_DB_VERSION);
-                    req.onupgradeneeded = (e) => {
-                        const db = e.target.result;
-                        if (!db.objectStoreNames.contains(MASTER_STORE_NAME)) {
-                            db.createObjectStore(MASTER_STORE_NAME);
-                        }
-                    };
-                    req.onsuccess = (e) => {
-                        const db = e.target.result;
-                        const tx = db.transaction(MASTER_STORE_NAME, "readonly");
-                        const store = tx.objectStore(MASTER_STORE_NAME);
-                        const getReq = store.get(MASTER_RECORD_KEY);
-                        getReq.onsuccess = () => {
-                            if (getReq.result) {
-                                applyMasterData(getReq.result);
-                            }
-                            resolve(connectedMasterData);
-                        };
-                        getReq.onerror = () => resolve(connectedMasterData);
-                    };
-                    req.onerror = () => resolve(connectedMasterData);
-                } catch (err) {
-                    resolve(connectedMasterData);
+        async function loadConnectedMasterData() {
+            try {
+                if (window.parent && window.parent.RIC_MASTER_DATA) {
+                    applyMasterData(window.parent.RIC_MASTER_DATA);
                 }
-            });
+            } catch (e) {}
+
+            try {
+                const json = await cloudRequest("GET", { action: "getMaster" });
+                if (json && json.ok !== false) {
+                    applyMasterData(json);
+                }
+            } catch (e) {}
+
+            return connectedMasterData;
         }
 
         try {
@@ -1436,9 +1385,6 @@
             ) || null;
         }
 
-        // =========================================================================
-        // POP-UP NOTIFIKASI & KONFIRMASI SEMUA AKTIVITAS
-        // =========================================================================
         function toggleModal(id, show) {
             const el = document.getElementById(id);
             if (el) el.classList.toggle("hidden", !show);
@@ -1481,9 +1427,6 @@
             toggleModal("activityModal", true);
         }
 
-        // =========================================================================
-        // NAVIGASI SUB MENU
-        // =========================================================================
         function switchSubMenu(tabKey) {
             document.querySelectorAll(".sub-tab").forEach(btn => btn.classList.remove("active"));
             document.querySelectorAll(".tab-panel").forEach(panel => panel.classList.remove("active"));
@@ -1494,9 +1437,6 @@
             renderAllViews();
         }
 
-        // =========================================================================
-        // POP-UP PILIHAN VENDOR & INPUT LOG ACTIVITY
-        // =========================================================================
         function openVendorChoicePopup(mode = "upload") {
             pendingVendorMode = mode;
             if (mode === "template") {
@@ -1512,11 +1452,8 @@
         async function selectVendorAction(vendorName, mode) {
             toggleModal("vendorChoiceModal", false);
             if (mode === "template") {
-                if (vendorName === "SOLO SYSTEM") {
-                    downloadTemplateSoloExcel();
-                } else {
-                    downloadTemplateRealExcel();
-                }
+                if (vendorName === "SOLO SYSTEM") downloadTemplateSoloExcel();
+                else downloadTemplateRealExcel();
                 return;
             }
             await openUploadPopup(vendorName);
@@ -1539,10 +1476,6 @@
             document.getElementById("inVendorType").value = defaultVendor;
             updateUploadVendorHelper();
             document.getElementById("inTanggalInput").value = getTodayStr();
-            const savedUser = localStorage.getItem("dms_pv_user_name");
-            if (savedUser && findMasterPengawas(savedUser)) {
-                document.getElementById("inNamaPengawas").value = findMasterPengawas(savedUser).nama;
-            }
             document.getElementById("selectedExcelLabel").innerText = `Klik untuk memilih file Excel ${defaultVendor}`;
             toggleModal("uploadLogModal", true);
         }
@@ -1564,7 +1497,7 @@
             if (!connectedMasterData.pengawas || connectedMasterData.pengawas.length === 0) {
                 showActivityPopup({
                     title: "Master Data Kosong!",
-                    message: "Data Unit & Nama Pengawas pada Master Data (DATA.HTML) belum tersedia. Silakan isi Master Data terlebih dahulu.",
+                    message: "Data Unit & Nama Pengawas pada Master Data belum tersedia di Cloud. Silakan isi Master Data terlebih dahulu.",
                     type: "danger"
                 });
                 return;
@@ -1637,9 +1570,7 @@
                             const colC_GpsTime = row[2];
                             const colI_EngineRunning = row[8];
 
-                            if (!colB_Alias && !colC_GpsTime && !colI_EngineRunning) {
-                                continue;
-                            }
+                            if (!colB_Alias && !colC_GpsTime && !colI_EngineRunning) continue;
 
                             vehicleNameRaw = colB_Alias;
                             const masterUnit = findMasterUnit(vehicleNameRaw);
@@ -1680,34 +1611,29 @@
                                 }
                             }
 
-                            const recordObj = {
+                            acceptedRows.push({
                                 id: `REC-${Date.now()}-${r}`,
-                                logId: logId,
-                                tanggalInput: tanggalInput,
+                                logId,
+                                tanggalInput,
                                 uploadedAt: uploadTimestamp,
-                                effectiveLastUpdate: effectiveLastUpdate,
-                                statusChanged: statusChanged,
+                                effectiveLastUpdate,
+                                statusChanged,
                                 pengawas: validPengawas.nama,
                                 noLambung: masterUnit.lambung,
-                                vehicleNameRaw: vehicleNameRaw,
+                                vehicleNameRaw,
                                 site: masterUnit.site || "-",
                                 vendor: masterUnit.vendor || vendorType,
                                 status: normalizedSt,
                                 speed: speedVal,
                                 location: locationVal
-                            };
-
-                            acceptedRows.push(recordObj);
-                            realtimeRecords.push(recordObj);
+                            });
                         } else {
                             const colA_VehicleName = (row[0] !== undefined ? row[0] : "").toString().trim();
                             const colD_Status = (row[3] !== undefined ? row[3] : "").toString().trim();
                             const colH_Speed = (row[7] !== undefined ? row[7] : "").toString().trim();
                             const colJ_Location = (row[9] !== undefined ? row[9] : "").toString().trim();
 
-                            if (!colA_VehicleName && !colD_Status && !colH_Speed && !colJ_Location) {
-                                continue;
-                            }
+                            if (!colA_VehicleName && !colD_Status && !colH_Speed && !colJ_Location) continue;
 
                             vehicleNameRaw = colA_VehicleName;
                             const masterUnit = findMasterUnit(vehicleNameRaw);
@@ -1746,25 +1672,22 @@
                                 }
                             }
 
-                            const recordObj = {
+                            acceptedRows.push({
                                 id: `REC-${Date.now()}-${r}`,
-                                logId: logId,
-                                tanggalInput: tanggalInput,
+                                logId,
+                                tanggalInput,
                                 uploadedAt: uploadTimestamp,
-                                effectiveLastUpdate: effectiveLastUpdate,
-                                statusChanged: statusChanged,
+                                effectiveLastUpdate,
+                                statusChanged,
                                 pengawas: validPengawas.nama,
                                 noLambung: masterUnit.lambung,
-                                vehicleNameRaw: vehicleNameRaw,
+                                vehicleNameRaw,
                                 site: masterUnit.site || "-",
                                 vendor: masterUnit.vendor || vendorType,
                                 status: normalizedSt,
                                 speed: speedVal,
                                 location: locationVal
-                            };
-
-                            acceptedRows.push(recordObj);
-                            realtimeRecords.push(recordObj);
+                            });
                         }
                     }
 
@@ -1783,59 +1706,49 @@
 
                     const logEntry = {
                         id: logId,
-                        tanggalInput: tanggalInput,
+                        tanggalInput,
                         uploadedAt: uploadTimestamp,
                         pengawas: validPengawas.nama,
                         fileName: `[${vendorType}] ${file.name}`,
                         acceptedCount: acceptedRows.length,
                         rejectedCount: rejectedUnits.length,
-                        rejectedUnits: rejectedUnits
+                        rejectedUnits
                     };
 
-                    uploadLogs.unshift(logEntry);
-                    persistRealtimeStorage();
-                    try {
-                        localStorage.setItem("dms_pv_user_name", validPengawas.nama);
-                    } catch (e) {}
+                    await commitRealtimeMutation({
+                        action: "realtimeUpload",
+                        module: "realtime",
+                        vendor: vendorType,
+                        log: logEntry,
+                        records: acceptedRows
+                    });
 
                     toggleModal("uploadLogModal", false);
                     populatePengawasFilterDropdowns();
                     renderAllViews();
 
-                    await syncCloudPayload({
-                        action: "realtimeUpload",
-                        module: "realtime",
-                        vendor: vendorType,
-                        log: logEntry,
-                        records: acceptedRows,
-                        store: getRealtimeStoreSnapshot()
-                    });
-
-                    const escNote = escalatedCount > 0 ? ` ${escalatedCount} unit berstatus LOST VISIBILITY otomatis dieskalasikan ke Waiting List STATUS.HTML.` : "";
+                    const escNote = escalatedCount > 0 ? ` ${escalatedCount} unit berstatus LOST VISIBILITY otomatis dieskalasikan ke Waiting List.` : "";
 
                     if (rejectedUnits.length > 0) {
                         const rejPreview = rejectedUnits.map(u => `• Baris ${u.rowNum}: <b>${u.vehicleName}</b> (Tidak ada di Master Data)`).join("<br>");
                         showActivityPopup({
                             title: "Submit Berhasil dengan Peringatan!",
-                            message: `${acceptedRows.length} unit sesuai Master Data berhasil disubmit, namun ${rejectedUnits.length} unit ditolak karena tidak terdaftar di Master Data.${escNote}`,
+                            message: `${acceptedRows.length} unit sesuai Master Data berhasil tersimpan ke Cloud, namun ${rejectedUnits.length} unit ditolak.${escNote}`,
                             type: "warning",
                             extraHtml: `<div class="rejected-list-box">${rejPreview}</div>`
                         });
                     } else {
                         showActivityPopup({
                             title: "Log Activity Berhasil Disubmit",
-                            message: `Sebanyak ${acceptedRows.length} data unit valid (${vendorType}) berhasil diproses oleh Pengawas ${validPengawas.nama}.${escNote}`,
+                            message: `Sebanyak ${acceptedRows.length} data unit valid (${vendorType}) berhasil tersimpan ke Cloud oleh Pengawas ${validPengawas.nama}.${escNote}`,
                             type: "success"
                         });
                     }
                 } catch (err) {
                     console.error(err);
-                    const errMsg = vendorType === "SOLO SYSTEM"
-                        ? "Pastikan file berformat .xlsx / .xls dan memiliki Kolom B (ALIAS), Kolom C (GPS TIME), dan Kolom I (ENGINE RUNNING)."
-                        : "Pastikan file berformat .xlsx / .xls dan memiliki Kolom A (VEHICLE NAME), Kolom D (STATUS), Kolom H (SPEED), Kolom J (LOCATION).";
                     showActivityPopup({
-                        title: "Gagal Membaca File Excel",
-                        message: errMsg,
+                        title: "Gagal Sinkronisasi Cloud",
+                        message: err.message || "Pastikan file Excel valid dan endpoint Google Apps Script aktif.",
                         type: "danger"
                     });
                 }
@@ -1843,9 +1756,6 @@
             reader.readAsArrayBuffer(file);
         }
 
-        // =========================================================================
-        // RENDER SUB MENU 1 : LOG ACTIVITY
-        // =========================================================================
         function renderLogActivity() {
             const q = (document.getElementById("logSearchInput").value || "").toLowerCase();
             const fDate = document.getElementById("logFilterDate").value;
@@ -1925,32 +1835,32 @@
             const target = uploadLogs.find(l => l.id === logId);
             showActivityPopup({
                 title: "Hapus Log Upload?",
-                message: `Hapus riwayat upload "${target ? target.fileName : logId}" beserta seluruh record unit di dalamnya?`,
+                message: `Hapus riwayat upload "${target ? target.fileName : logId}" beserta seluruh record unit di dalamnya dari Cloud?`,
                 type: "danger",
                 confirmLabel: "Ya, Hapus Log",
                 onConfirm: async () => {
-                    uploadLogs = uploadLogs.filter(l => l.id !== logId);
-                    realtimeRecords = realtimeRecords.filter(r => r.logId !== logId);
-                    persistRealtimeStorage();
-                    renderAllViews();
-                    await syncCloudPayload({
-                        action: "deleteRealtimeLog",
-                        module: "realtime",
-                        logId: logId,
-                        store: getRealtimeStoreSnapshot()
-                    });
-                    showActivityPopup({
-                        title: "Log Dihapus",
-                        message: "Riwayat log upload dan record terkait berhasil dihapus.",
-                        type: "success"
-                    });
+                    try {
+                        await commitRealtimeMutation({
+                            action: "deleteRealtimeLog",
+                            module: "realtime",
+                            logId
+                        });
+                        showActivityPopup({
+                            title: "Log Dihapus",
+                            message: "Riwayat log upload dan record terkait berhasil dihapus dari Cloud.",
+                            type: "success"
+                        });
+                    } catch (err) {
+                        showActivityPopup({
+                            title: "Gagal Menghapus Log",
+                            message: err.message || "Terjadi kendala saat menghapus di Cloud.",
+                            type: "danger"
+                        });
+                    }
                 }
             });
         }
 
-        // =========================================================================
-        // RENDER SUB MENU 2 : MONITORING UNIT (BARIS UNIT X KOLOM KALENDER TANGGAL)
-        // =========================================================================
         function getCalendarDatesForMonitoring() {
             const startInput = document.getElementById("monStartDate").value;
             const endInput = document.getElementById("monEndDate").value;
@@ -2041,9 +1951,7 @@
                     const rec = dayRecs[0];
                     const lastUpdLabel = formatDateTimeDisplay(rec.effectiveLastUpdate);
                     const isLost = rec.status === "LOST VISIBILITY";
-                    if (isLost) {
-                        lostVisibilityDaysCount += 1;
-                    }
+                    if (isLost) lostVisibilityDaysCount += 1;
 
                     return `
                         <td class="matrix-cell" style="${isLost ? "background:#fff5f5;" : ""}">
@@ -2078,9 +1986,6 @@
             }).join("");
         }
 
-        // =========================================================================
-        // RENDER SUB MENU 3 : ARSIP DATA
-        // =========================================================================
         function getFilteredArsipRecords() {
             const q = (document.getElementById("arsipSearch").value || "").toLowerCase();
             const sDate = document.getElementById("arsipStartDate").value;
@@ -2130,9 +2035,6 @@
             `).join("");
         }
 
-        // =========================================================================
-        // KPI SUMMARY & FILTER HELPERS
-        // =========================================================================
         function updateKpiSummary() {
             const masterUnits = connectedMasterData.units || [];
             document.getElementById("kpiTotalUnit").innerText = masterUnits.length;
@@ -2201,31 +2103,31 @@
         function confirmResetAllRealData() {
             showActivityPopup({
                 title: "Reset Semua Data Real Time DMS?",
-                message: "Seluruh riwayat Log Activity, Monitoring Unit, dan Arsip Data akan dihapus secara permanen. Lanjutkan?",
+                message: "Seluruh riwayat Log Activity, Monitoring Unit, dan Arsip Data di Cloud akan dihapus secara permanen. Lanjutkan?",
                 type: "danger",
                 confirmLabel: "Ya, Reset Semua",
                 onConfirm: async () => {
-                    uploadLogs = [];
-                    realtimeRecords = [];
-                    persistRealtimeStorage();
-                    renderAllViews();
-                    await syncCloudPayload({
-                        action: "resetRealtimeData",
-                        module: "realtime",
-                        store: getRealtimeStoreSnapshot()
-                    });
-                    showActivityPopup({
-                        title: "Semua Data Direset",
-                        message: "Seluruh data Real Time DMS PT MIJ telah dibersihkan.",
-                        type: "success"
-                    });
+                    try {
+                        await commitRealtimeMutation({
+                            action: "resetRealtimeData",
+                            module: "realtime"
+                        });
+                        showActivityPopup({
+                            title: "Semua Data Direset",
+                            message: "Seluruh data Real Time DMS PT MIJ di Cloud telah dibersihkan.",
+                            type: "success"
+                        });
+                    } catch (err) {
+                        showActivityPopup({
+                            title: "Gagal Reset Data",
+                            message: err.message || "Terjadi kendala saat mereset data di Cloud.",
+                            type: "danger"
+                        });
+                    }
                 }
             });
         }
 
-        // =========================================================================
-        // EXPORT & TEMPLATE EXCEL
-        // =========================================================================
         function downloadTemplateRealExcel() {
             const u1 = connectedMasterData.units[0] ? connectedMasterData.units[0].lambung : "MIJ-001";
             const u2 = connectedMasterData.units[1] ? connectedMasterData.units[1].lambung : "MIJ-002";
@@ -2245,12 +2147,6 @@
             const wb = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(wb, ws, "Realtime_DMS");
             XLSX.writeFile(wb, "Template_RealTime_DMS_Cartrack.xlsx");
-
-            showActivityPopup({
-                title: "Template Cartrack Diunduh",
-                message: "Template Excel Cartrack dengan Kolom A (VEHICLE NAME), Kolom D (STATUS), Kolom H (SPEED), dan Kolom J (LOCATION) berhasil diunduh.",
-                type: "success"
-            });
         }
 
         function downloadTemplateSoloExcel() {
@@ -2278,12 +2174,6 @@
             const wb = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(wb, ws, "Solo_System");
             XLSX.writeFile(wb, "Template_RealTime_DMS_SoloSystem.xlsx");
-
-            showActivityPopup({
-                title: "Template Solo System Diunduh",
-                message: "Template Excel Solo System dengan Kolom B (ALIAS), Kolom C (GPS TIME), dan Kolom I (ENGINE RUNNING) berhasil diunduh.",
-                type: "success"
-            });
         }
 
         function exportMonitoringExcel() {
@@ -2325,12 +2215,6 @@
             const wb = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(wb, ws, "Monitoring_Unit");
             XLSX.writeFile(wb, `Monitoring_Unit_DMS_${getTodayStr()}.xlsx`);
-
-            showActivityPopup({
-                title: "Export Monitoring Berhasil",
-                message: `File Monitoring_Unit_DMS_${getTodayStr()}.xlsx berhasil diunduh.`,
-                type: "success"
-            });
         }
 
         function exportArsipExcel() {
@@ -2361,136 +2245,77 @@
             const wb = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(wb, ws, "Arsip_Realtime_DMS");
             XLSX.writeFile(wb, `Arsip_RealTime_DMS_${getTodayStr()}.xlsx`);
-
-            showActivityPopup({
-                title: "Download Arsip Berhasil",
-                message: `Sebanyak ${list.length} record arsip berhasil diunduh ke Excel.`,
-                type: "success"
-            });
         }
 
-        // =========================================================================
-        // SINKRONISASI CLOUD (SERAGAM DENGAN MASTER.HTML)
-        // =========================================================================
-        async function syncCloudPayload(payload) {
-            if (!isCloudReady()) return false;
-            const enriched = {
-                module: "realtime",
-                timestamp: new Date().toISOString(),
-                ...payload
-            };
-
-            postToParentBridge({
-                type: "RIC_CLOUD_POST",
-                payload: enriched,
-                expectJson: false
-            });
-
-            const controller = new AbortController();
-            const timer = setTimeout(() => controller.abort(), CLOUD_TIMEOUT_MS);
+        async function pullRealtimeFromCloud(silent = true) {
+            if (isSyncingRealtimeCloud || (isMutatingRealtimeCloud && silent)) return false;
+            isSyncingRealtimeCloud = true;
             try {
-                await fetch(CLOUD_API_URL.trim(), {
-                    method: "POST",
-                    mode: "no-cors",
-                    headers: { "Content-Type": "text/plain;charset=utf-8" },
-                    body: JSON.stringify(enriched),
-                    signal: controller.signal
-                });
-                clearTimeout(timer);
+                const json = await cloudRequest("GET", { action: "getRealtime", module: "realtime" });
+                if (!json || json.ok === false) return false;
 
-                if (payload && payload.store) {
-                    const c2 = new AbortController();
-                    const t2 = setTimeout(() => c2.abort(), CLOUD_TIMEOUT_MS);
-                    await fetch(CLOUD_API_URL.trim(), {
-                        method: "POST",
-                        mode: "no-cors",
-                        headers: { "Content-Type": "text/plain;charset=utf-8" },
-                        body: JSON.stringify({
-                            action: "setStore",
-                            key: CLOUD_REALTIME_KEY,
-                            value: payload.store,
-                            timestamp: new Date().toISOString()
-                        }),
-                        signal: c2.signal
-                    }).catch(() => {});
-                    clearTimeout(t2);
-                }
+                const dataObj = json.realtime && typeof json.realtime === "object" ? json.realtime : json;
+                uploadLogs = Array.isArray(dataObj.logs) ? dataObj.logs : [];
+                realtimeRecords = Array.isArray(dataObj.records) ? dataObj.records : [];
+                populatePengawasFilterDropdowns();
                 return true;
             } catch (e) {
-                clearTimeout(timer);
-                console.error(e);
                 return false;
+            } finally {
+                isSyncingRealtimeCloud = false;
             }
         }
 
-        async function syncFromCloud(showPopup = false) {
-            await loadConnectedMasterData();
-            uploadLogs = safeParseArray(STORAGE_KEY_LOGS);
-            realtimeRecords = safeParseArray(STORAGE_KEY_RECORDS);
-
-            if (isCloudReady() && !isSyncingRealtimeCloud) {
-                isSyncingRealtimeCloud = true;
-                const controller = new AbortController();
-                const timer = setTimeout(() => controller.abort(), CLOUD_TIMEOUT_MS);
-                try {
-                    const url = new URL(CLOUD_API_URL.trim());
-                    url.searchParams.set("action", "getRealtime");
-                    url.searchParams.set("module", "realtime");
-                    url.searchParams.set("key", CLOUD_REALTIME_KEY);
-                    url.searchParams.set("_t", String(Date.now()));
-
-                    const res = await fetch(url.toString(), {
-                        method: "GET",
-                        cache: "no-store",
-                        signal: controller.signal
-                    });
-                    clearTimeout(timer);
-
-                    const json = await res.json().catch(() => null);
-                    const cloudStore = (json && json.value && typeof json.value === "object") ? json.value : json;
-
-                    if (cloudStore && typeof cloudStore === "object") {
-                        const cloudLogs = Array.isArray(cloudStore.logs) ? cloudStore.logs : [];
-                        const cloudRecords = Array.isArray(cloudStore.records)
-                            ? cloudStore.records
-                            : (Array.isArray(cloudStore.items) ? cloudStore.items : (Array.isArray(cloudStore.data) ? cloudStore.data : []));
-
-                        let changed = false;
-                        if (cloudLogs.length > 0) {
-                            uploadLogs = mergeById(cloudLogs, uploadLogs, (l) => l.id)
-                                .sort((a, b) => new Date(b.uploadedAt || 0) - new Date(a.uploadedAt || 0));
-                            changed = true;
-                        }
-                        if (cloudRecords.length > 0) {
-                            realtimeRecords = mergeById(cloudRecords, realtimeRecords, (r) => r.id);
-                            changed = true;
-                        }
-                        if (changed) {
-                            persistRealtimeStorage();
-                        }
-                    }
-                } catch (e) {
-                    clearTimeout(timer);
-                    console.error(e);
-                } finally {
-                    isSyncingRealtimeCloud = false;
-                }
-            }
-
-            populatePengawasFilterDropdowns();
-            renderAllViews();
-
-            if (showPopup) {
-                showActivityPopup({
-                    title: "Data Di-refresh",
-                    message: `Sinkronisasi Master Data (${connectedMasterData.units.length} Unit, ${connectedMasterData.pengawas.length} Pengawas) & ${realtimeRecords.length} record selesai.`,
-                    type: "success"
+        async function commitRealtimeMutation(payload) {
+            isMutatingRealtimeCloud = true;
+            try {
+                const res = await cloudRequest("POST", {
+                    module: "realtime",
+                    ...payload
                 });
+                if (res && res.ok === false) {
+                    throw new Error(res.error || "Gagal menyimpan data Real Time ke Cloud.");
+                }
+                if (res && res.realtime && typeof res.realtime === "object") {
+                    uploadLogs = Array.isArray(res.realtime.logs) ? res.realtime.logs : uploadLogs;
+                    realtimeRecords = Array.isArray(res.realtime.records) ? res.realtime.records : realtimeRecords;
+                } else {
+                    await pullRealtimeFromCloud(false);
+                }
+                return res;
+            } finally {
+                isMutatingRealtimeCloud = false;
             }
         }
+
+        function startCloudPolling() {
+            if (pollTimer) clearInterval(pollTimer);
+            pollTimer = setInterval(async () => {
+                if (!document.hidden) {
+                    const ok = await pullRealtimeFromCloud(true);
+                    if (ok) renderAllViews();
+                }
+            }, CLOUD_POLL_INTERVAL_MS);
+        }
+
+        document.addEventListener("visibilitychange", async () => {
+            if (!document.hidden) {
+                await loadConnectedMasterData();
+                await pullRealtimeFromCloud(true);
+                renderAllViews();
+            }
+        });
 
         async function refreshAllData() {
-            await syncFromCloud(true);
+            await loadConnectedMasterData();
+            await pullRealtimeFromCloud(false);
+            populatePengawasFilterDropdowns();
+            renderAllViews();
+            showActivityPopup({
+                title: "Data Di-refresh",
+                message: `Sinkronisasi Master Data (${connectedMasterData.units.length} Unit, ${connectedMasterData.pengawas.length} Pengawas) & ${realtimeRecords.length} record Cloud selesai.`,
+                type: "success"
+            });
         }
 
         function renderAllViews() {
@@ -2500,17 +2325,12 @@
             renderArsipData();
         }
 
-        window.addEventListener("beforeunload", () => {
-            persistRealtimeStorage();
-        });
-
         window.onload = async () => {
-            await loadConnectedMasterData();
-            populatePengawasFilterDropdowns();
             renderAllViews();
-            if (isCloudReady()) {
-                await syncFromCloud(false);
-            }
+            await loadConnectedMasterData();
+            await pullRealtimeFromCloud(false);
+            renderAllViews();
+            startCloudPolling();
         };
     </script>
 </body>
