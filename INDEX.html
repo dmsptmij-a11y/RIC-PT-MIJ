@@ -2,21 +2,29 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>REAL TIME DMS PT MIJ | RIC</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    
+    <!-- Judul Tab Browser -->
+    <title>RIC-PT MIJ</title>
+    
+    <!-- Logo Tab Browser & Add to Home Screen -->
+    <link rel="icon" type="image/jpeg" href="RIC.jpeg">
+    <link rel="apple-touch-icon" href="RIC.jpeg">
+    <meta name="apple-mobile-web-app-title" content="Risk Inntervention Centre - PT Majau Inti Jaya">
+    <meta name="application-name" content="Risk Inntervention Centre - PT Majau Inti Jaya">
+    <meta name="theme-color" content="#065f46">
 
     <!-- Google Fonts: Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     
-    <!-- FontAwesome & Lucide Icons -->
+    <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <script src="https://unpkg.com/lucide@latest"></script>
 
-    <!-- Chart.js & SheetJS (Excel) -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <!-- jsPDF & AutoTable untuk Download PDF History Absensi -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
 
     <style>
         :root {
@@ -31,6 +39,9 @@
             --border-color: #e2e8f0;
             --text-main: #0f172a;
             --text-muted: #64748b;
+            --sidebar-width: 270px;
+            --header-height: 72px;
+            --footer-height: 44px;
         }
 
         * {
@@ -43,2475 +54,1673 @@
         body {
             background-color: var(--bg-white);
             color: var(--text-main);
-            padding: 24px;
             min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
         }
 
-        /* ================= PAGE HEADER ================= */
-        .page-header {
+        /* ================= LOGIN SCREEN ================= */
+        .login-wrapper {
+            position: fixed;
+            inset: 0;
+            background-color: var(--bg-white);
             display: flex;
-            flex-wrap: wrap;
+            flex-direction: column;
             align-items: center;
-            justify-content: space-between;
-            gap: 16px;
+            justify-content: center;
+            padding: 24px;
+            z-index: 3000;
+        }
+
+        .login-wrapper.hidden {
+            display: none;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 400px;
+            background: var(--bg-white);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 36px 28px;
+            box-shadow: 0 20px 50px rgba(6, 78, 59, 0.08);
+            text-align: center;
+        }
+
+        .login-logos {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
             margin-bottom: 20px;
         }
 
-        .page-title h2 {
-            font-size: 20px;
+        .login-logos img {
+            height: 48px;
+            width: auto;
+            object-fit: contain;
+            border-radius: 10px;
+        }
+
+        .login-title {
+            font-size: 18px;
             font-weight: 800;
             background: var(--grad-primary);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             letter-spacing: -0.3px;
+            margin-bottom: 4px;
         }
 
-        .page-title p {
-            font-size: 13px;
+        .login-subtitle {
+            font-size: 12px;
+            font-weight: 600;
             color: var(--text-muted);
-            font-weight: 500;
-            margin-top: 2px;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            margin-bottom: 26px;
         }
 
-        .header-actions {
+        .login-form {
+            text-align: left;
+        }
+
+        .input-group {
+            margin-bottom: 16px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 6px;
+        }
+
+        .input-field-wrap {
+            position: relative;
             display: flex;
-            flex-wrap: wrap;
             align-items: center;
-            gap: 10px;
         }
 
-        .btn-grad {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 10px 18px;
+        .input-field-wrap i.field-icon {
+            position: absolute;
+            left: 14px;
+            color: #059669;
+            font-size: 14px;
+        }
+
+        .login-input {
+            width: 100%;
+            padding: 12px 40px 12px 40px;
+            border-radius: 12px;
+            border: 1.5px solid var(--border-color);
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-main);
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        .login-input:focus {
+            border-color: var(--green-mid);
+            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.1);
+        }
+
+        .toggle-pass {
+            position: absolute;
+            right: 14px;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .login-error {
+            display: none;
+            background: #fef2f2;
+            color: #dc2626;
+            border: 1px solid #fecaca;
+            padding: 10px 12px;
+            border-radius: 10px;
+            font-size: 12.5px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 13px;
             border: none;
             border-radius: 12px;
             background: var(--grad-primary);
             color: #ffffff;
-            font-size: 13px;
+            font-size: 14px;
             font-weight: 700;
             cursor: pointer;
-            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.22);
-            transition: all 0.2s ease;
+            box-shadow: 0 6px 18px rgba(16, 185, 129, 0.28);
+            transition: all 0.25s ease;
+            margin-top: 4px;
         }
 
-        .btn-grad:hover {
+        .btn-login:hover {
             background: var(--grad-hover);
             transform: translateY(-1px);
         }
 
-        .btn-outline {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 10px 16px;
-            border: 1.5px solid #cbd5e1;
-            border-radius: 12px;
-            background: var(--bg-white);
-            color: var(--text-main);
-            font-size: 13px;
+        .login-tag {
+            margin-top: 22px;
+            font-size: 12px;
             font-weight: 700;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-
-        .btn-outline:hover {
-            border-color: var(--green-mid);
-            color: var(--green-dark);
-            background: var(--grad-soft);
-        }
-
-        .btn-danger-outline {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 10px 16px;
-            border: 1.5px solid #fecaca;
-            border-radius: 12px;
-            background: #fef2f2;
-            color: #dc2626;
-            font-size: 13px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-
-        .btn-danger-outline:hover {
-            background: #dc2626;
-            color: #ffffff;
-            border-color: #dc2626;
-        }
-
-        /* ================= SUB MENU TABS ================= */
-        .sub-nav {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            background: var(--bg-surface);
-            border: 1px solid var(--border-color);
-            padding: 8px;
-            border-radius: 16px;
-            margin-bottom: 22px;
-        }
-
-        .sub-tab {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 10px 18px;
-            border-radius: 11px;
-            border: none;
-            background: transparent;
-            color: var(--text-muted);
-            font-size: 13px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-
-        .sub-tab:hover {
-            color: var(--green-dark);
-            background: rgba(16, 185, 129, 0.08);
-        }
-
-        .sub-tab.active {
             background: var(--grad-primary);
-            color: #ffffff;
-            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.22);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
         }
 
-        .tab-panel {
+        /* ================= APP SHELL ================= */
+        .app-shell {
             display: none;
+            flex-direction: column;
+            min-height: 100vh;
         }
 
-        .tab-panel.active {
-            display: block;
+        .app-shell.active {
+            display: flex;
         }
 
-        /* ================= KPI CARDS ================= */
-        .kpi-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
-            gap: 14px;
-            margin-bottom: 22px;
-        }
-
-        .kpi-card {
-            background: var(--bg-white);
-            border: 1px solid var(--border-color);
-            border-radius: 16px;
-            padding: 16px 18px;
+        /* ================= HEADER ================= */
+        .app-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: var(--header-height);
+            background-color: var(--bg-white);
+            border-bottom: 1px solid var(--border-color);
             display: flex;
             align-items: center;
             justify-content: space-between;
-            box-shadow: 0 2px 10px rgba(6, 78, 59, 0.03);
+            padding: 0 24px;
+            z-index: 1000;
+            box-shadow: 0 2px 12px rgba(6, 78, 59, 0.04);
         }
 
-        .kpi-info span {
-            font-size: 11px;
-            font-weight: 700;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 0.4px;
-            display: block;
-            margin-bottom: 4px;
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
         }
 
-        .kpi-info h3 {
-            font-size: 22px;
+        .menu-toggle {
+            display: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            border: none;
+            background: var(--grad-primary);
+            color: #ffffff;
+            font-size: 18px;
+            cursor: pointer;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s ease;
+        }
+
+        .menu-toggle:active {
+            transform: scale(0.95);
+        }
+
+        .brand-box {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-logo {
+            height: 42px;
+            width: auto;
+            object-fit: contain;
+            border-radius: 6px;
+        }
+
+        .brand-titles h1 {
+            font-size: 16px;
             font-weight: 800;
+            letter-spacing: -0.3px;
+            background: var(--grad-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.2;
+        }
+
+        .brand-titles span {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        /* Jam Digital */
+        .clock-pill {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            padding: 8px 14px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 700;
             color: var(--green-dark);
         }
 
-        .kpi-icon {
-            width: 42px;
-            height: 42px;
+        .clock-pill i {
+            background: var(--grad-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Tombol Absensi */
+        .btn-absensi {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 16px;
+            border: none;
             border-radius: 12px;
-            background: var(--grad-soft);
-            color: #059669;
+            background: var(--grad-primary);
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+            transition: all 0.25s ease;
+        }
+
+        .btn-absensi:hover {
+            background: var(--grad-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(6, 95, 70, 0.3);
+        }
+
+        .btn-absensi.checked-in {
+            background: #ecfdf5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+            box-shadow: none;
+        }
+
+        /* Profil Nama User */
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-left: 12px;
+            border-left: 1px solid var(--border-color);
+        }
+
+        .user-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
+            background: var(--grad-primary);
+            color: #ffffff;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 17px;
-            flex-shrink: 0;
+            font-weight: 800;
+            font-size: 14px;
         }
 
-        .kpi-icon.red { background: #fef2f2; color: #dc2626; }
-        .kpi-icon.blue { background: #eff6ff; color: #2563eb; }
-        .kpi-icon.amber { background: #fffbeb; color: #d97706; }
-        .kpi-icon.slate { background: #f1f5f9; color: #475569; }
-
-        /* ================= CONTROL & FILTER BAR ================= */
-        .control-bar {
-            background: var(--bg-surface);
-            border: 1px solid var(--border-color);
-            border-radius: 16px;
-            padding: 14px 16px;
-            margin-bottom: 18px;
+        .user-info {
             display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 10px;
+            flex-direction: column;
         }
 
-        .filter-group {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            background: var(--bg-white);
-            border: 1px solid var(--border-color);
-            border-radius: 10px;
-            padding: 7px 12px;
-        }
-
-        .filter-input {
-            border: none;
-            outline: none;
-            background: transparent;
-            font-size: 12.5px;
-            font-weight: 600;
-            color: var(--text-main);
-        }
-
-        .filter-select-box {
-            padding: 8px 12px;
-            border-radius: 10px;
-            border: 1px solid var(--border-color);
-            background: var(--bg-white);
-            font-size: 12.5px;
-            font-weight: 600;
-            color: var(--text-main);
-            outline: none;
-        }
-
-        .filter-select-box:focus, .filter-group:focus-within {
-            border-color: var(--green-mid);
-        }
-
-        .btn-tool {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 8px 14px;
-            border-radius: 10px;
-            border: 1px solid var(--border-color);
-            background: var(--bg-white);
-            color: var(--text-main);
-            font-size: 12px;
+        .user-name {
+            font-size: 13px;
             font-weight: 700;
-            cursor: pointer;
-            transition: all 0.2s;
+            color: var(--text-main);
         }
 
-        .btn-tool:hover {
-            border-color: var(--green-mid);
+        .user-role {
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        /* ================= SIDEBAR ================= */
+        .app-sidebar {
+            position: fixed;
+            top: var(--header-height);
+            left: 0;
+            bottom: var(--footer-height);
+            width: var(--sidebar-width);
+            background-color: var(--bg-white);
+            border-right: 1px solid var(--border-color);
+            padding: 20px 14px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow-y: auto;
+            z-index: 950;
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .nav-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .nav-label {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #94a3b8;
+            padding: 0 12px 6px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 12px;
+            text-decoration: none;
+            color: var(--text-muted);
+            font-size: 13.5px;
+            font-weight: 600;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .nav-item-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nav-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            background: var(--bg-surface);
+            color: #059669;
+            transition: all 0.2s ease;
+        }
+
+        .nav-item:hover {
             background: var(--grad-soft);
             color: var(--green-dark);
         }
 
-        .counter-box {
-            margin-left: auto;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            background: var(--bg-white);
-            border: 1px solid var(--border-color);
-            padding: 6px 14px;
-            border-radius: 10px;
-        }
-
-        .counter-box span {
-            font-size: 11px;
-            font-weight: 700;
-            color: var(--text-muted);
-            text-transform: uppercase;
-        }
-
-        .counter-box strong {
-            font-size: 16px;
-            font-weight: 800;
-            color: var(--green-dark);
-        }
-
-        /* ================= TABLES ================= */
-        .table-card {
-            background: var(--bg-white);
-            border: 1px solid var(--border-color);
-            border-radius: 18px;
-            overflow: hidden;
-            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.03);
-        }
-
-        .table-responsive {
-            width: 100%;
-            overflow-x: auto;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            text-align: left;
-        }
-
-        thead {
+        .nav-item:hover .nav-icon {
             background: var(--grad-primary);
             color: #ffffff;
         }
 
-        th {
-            padding: 13px 14px;
+        .nav-item.active {
+            background: var(--grad-primary);
+            color: #ffffff;
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.25);
+        }
+
+        .nav-item.active .nav-icon {
+            background: rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+        }
+
+        /* Submenu Activity */
+        .chevron-icon {
             font-size: 11px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.4px;
-            white-space: nowrap;
+            transition: transform 0.25s ease;
         }
 
-        td {
-            padding: 12px 14px;
-            font-size: 12.5px;
-            font-weight: 600;
-            color: var(--text-main);
-            border-bottom: 1px solid var(--border-color);
-            white-space: nowrap;
+        .nav-item.open .chevron-icon {
+            transform: rotate(180deg);
         }
 
-        tbody tr:hover {
-            background-color: #f0fdf4;
-        }
-
-        /* Sticky Left Columns for Matrix Calendar */
-        .matrix-table th.sticky-col,
-        .matrix-table td.sticky-col {
-            position: sticky;
-            left: 0;
-            z-index: 5;
-        }
-
-        .matrix-table thead th.sticky-col {
-            background: #065f46;
-            z-index: 7;
-        }
-
-        .matrix-table tbody td.sticky-col {
-            background: #ffffff;
-            border-right: 1px solid #e2e8f0;
-        }
-
-        .matrix-table th.sticky-col-2,
-        .matrix-table td.sticky-col-2 {
-            position: sticky;
-            left: 210px;
-            z-index: 5;
-        }
-
-        .matrix-table thead th.sticky-col-2 {
-            background: #991b1b;
-            z-index: 7;
-        }
-
-        .matrix-table tbody td.sticky-col-2 {
-            background: #fffafa;
-            border-right: 2px solid #fecaca;
-        }
-
-        .matrix-table tbody tr:hover td.sticky-col,
-        .matrix-table tbody tr:hover td.sticky-col-2 {
-            background: #f0fdf4;
-        }
-
-        .matrix-cell {
-            min-width: 155px;
-            vertical-align: top;
-            border-right: 1px solid #f1f5f9;
-        }
-
-        .status-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            padding: 4px 9px;
-            border-radius: 8px;
-            font-size: 10.5px;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.2px;
-        }
-
-        .st-driving { background: #dcfce7; color: #166534; }
-        .st-stationary { background: #dbeafe; color: #1d4ed8; }
-        .st-standby { background: #fef3c7; color: #b45309; }
-        .st-ignition-off { background: #f1f5f9; color: #334155; }
-        .st-lost { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
-        .st-other { background: #fef3c7; color: #b45309; }
-
-        .badge {
-            display: inline-flex;
-            align-items: center;
+        .submenu {
+            display: none;
+            flex-direction: column;
             gap: 4px;
-            padding: 4px 9px;
-            border-radius: 8px;
-            font-size: 11px;
+            padding-left: 24px;
+            margin-top: 2px;
+            margin-bottom: 4px;
+        }
+
+        .submenu.show {
+            display: flex;
+            animation: slideDown 0.25s ease forwards;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .submenu-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-muted);
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .submenu-item::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background-color: #cbd5e1;
+            transition: all 0.2s ease;
+        }
+
+        .submenu-item:hover {
+            color: var(--green-dark);
+            background: var(--grad-soft);
+        }
+
+        .submenu-item:hover::before {
+            background: var(--green-mid);
+            transform: scale(1.25);
+        }
+
+        .submenu-item.active {
+            background: var(--grad-soft);
+            color: var(--green-dark);
             font-weight: 700;
         }
 
-        .badge-green { background: #dcfce7; color: #166534; }
-        .badge-red { background: #fee2e2; color: #b91c1c; }
-        .badge-blue { background: #dbeafe; color: #1d4ed8; }
-        .badge-amber { background: #fef3c7; color: #b45309; }
-        .badge-slate { background: #f1f5f9; color: #334155; }
+        .submenu-item.active::before {
+            background: var(--green-dark);
+            transform: scale(1.3);
+        }
 
-        .btn-icon-del {
-            width: 30px;
-            height: 30px;
-            border-radius: 8px;
-            border: none;
+        /* Log Out Button */
+        .nav-bottom {
+            padding-top: 14px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .nav-logout {
+            color: #dc2626;
+        }
+
+        .nav-logout .nav-icon {
             background: #fef2f2;
             color: #dc2626;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            transition: all 0.2s;
         }
 
-        .btn-icon-del:hover {
+        .nav-logout:hover {
+            background: #fef2f2;
+            color: #b91c1c;
+        }
+
+        .nav-logout:hover .nav-icon {
             background: #dc2626;
             color: #ffffff;
         }
 
-        /* ================= MODALS & ACTIVITY POPUPS ================= */
+        /* ================= MAIN CONTENT ================= */
+        .app-main {
+            margin-top: var(--header-height);
+            margin-left: var(--sidebar-width);
+            margin-bottom: var(--footer-height);
+            flex: 1;
+            background-color: var(--bg-white);
+            min-height: calc(100vh - var(--header-height) - var(--footer-height));
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        #content-frame {
+            width: 100%;
+            flex: 1;
+            border: none;
+            background-color: var(--bg-white);
+            min-height: calc(100vh - var(--header-height) - var(--footer-height));
+        }
+
+        /* ================= FOOTER ================= */
+        .app-footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: var(--footer-height);
+            background: var(--grad-primary);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+            z-index: 1000;
+        }
+
+        /* ================= MODAL ABSENSI & HISTORY PDF ================= */
         .modal-overlay {
             position: fixed;
             inset: 0;
-            background: rgba(15, 23, 42, 0.52);
+            background: rgba(15, 23, 42, 0.45);
             backdrop-filter: blur(4px);
-            display: flex;
+            display: none;
             align-items: center;
             justify-content: center;
             z-index: 2000;
             padding: 16px;
         }
 
-        .modal-overlay.hidden {
-            display: none;
+        .modal-overlay.active {
+            display: flex;
         }
 
         .modal-card {
             background: var(--bg-white);
-            border-radius: 22px;
+            border-radius: 20px;
             width: 100%;
-            max-width: 580px;
-            padding: 26px;
-            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.18);
+            max-width: 680px;
+            padding: 24px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
             border: 1px solid var(--border-color);
-            max-height: 92vh;
+            animation: popIn 0.25s ease;
+            max-height: 90vh;
             overflow-y: auto;
-            position: relative;
         }
 
-        .modal-card.wide {
-            max-width: 780px;
-        }
-
-        .vendor-choice-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 14px;
-        }
-
-        .vendor-choice-card {
-            border: 1.5px solid var(--border-color);
-            border-radius: 16px;
-            padding: 20px 16px;
-            text-align: center;
-            background: var(--bg-white);
-            transition: all 0.2s ease;
-        }
-
-        .vendor-choice-card:hover {
-            border-color: var(--green-mid);
-            background: var(--grad-soft);
-        }
-
-        .vendor-choice-card i {
-            font-size: 28px;
-            background: var(--grad-primary);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            margin-bottom: 10px;
-            display: block;
-        }
-
-        .vendor-choice-card h4 {
-            font-size: 15px;
-            font-weight: 800;
-            color: var(--text-main);
-            margin-bottom: 4px;
-        }
-
-        .vendor-choice-card p {
-            font-size: 11.5px;
-            color: var(--text-muted);
-            margin-bottom: 14px;
-            line-height: 1.4;
-        }
-
-        .vendor-choice-actions {
-            display: flex;
-            gap: 8px;
-            justify-content: center;
-            flex-wrap: wrap;
-        }
-
-        .activity-modal-card {
-            text-align: center;
-            max-width: 440px;
-        }
-
-        .activity-icon-box {
-            width: 58px;
-            height: 58px;
-            border-radius: 18px;
-            background: var(--grad-primary);
-            color: #ffffff;
-            font-size: 24px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin: 0 auto 14px;
-            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.25);
-        }
-
-        .activity-icon-box.danger {
-            background: linear-gradient(135deg, #ef4444 0%, #991b1b 100%);
-            box-shadow: 0 8px 20px rgba(239, 68, 68, 0.25);
-        }
-
-        .activity-icon-box.warning {
-            background: linear-gradient(135deg, #f59e0b 0%, #b45309 100%);
-            box-shadow: 0 8px 20px rgba(245, 158, 11, 0.25);
-        }
-
-        .activity-modal-card h4 {
-            font-size: 17px;
-            font-weight: 800;
-            color: var(--text-main);
-            margin-bottom: 6px;
-        }
-
-        .activity-modal-card p {
-            font-size: 13px;
-            color: var(--text-muted);
-            margin-bottom: 18px;
-            line-height: 1.55;
-            font-weight: 500;
-        }
-
-        .activity-modal-actions {
-            display: flex;
-            gap: 10px;
-            justify-content: center;
-            flex-wrap: wrap;
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
         }
 
         .modal-header {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding-bottom: 14px;
             margin-bottom: 18px;
+            padding-bottom: 12px;
             border-bottom: 1px solid var(--border-color);
         }
 
         .modal-header h3 {
-            font-size: 18px;
+            font-size: 17px;
             font-weight: 800;
-            background: var(--grad-primary);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+            color: var(--green-dark);
         }
 
         .modal-close {
-            width: 34px;
-            height: 34px;
-            border-radius: 10px;
-            border: none;
             background: var(--bg-surface);
-            color: var(--text-muted);
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
             cursor: pointer;
-            font-size: 15px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
+            color: var(--text-muted);
         }
 
-        .form-grid {
+        .absen-form-grid {
             display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 14px;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 14px;
         }
 
-        .form-group.full {
-            grid-column: span 2;
+        .form-group {
+            margin-bottom: 12px;
         }
 
         .form-group label {
             display: block;
             font-size: 11.5px;
             font-weight: 700;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 0.4px;
-            margin-bottom: 6px;
+            color: var(--text-main);
+            margin-bottom: 5px;
         }
 
         .form-control {
             width: 100%;
-            padding: 11px 14px;
-            border-radius: 11px;
-            border: 1.5px solid var(--border-color);
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
             font-size: 13px;
             font-weight: 600;
-            color: var(--text-main);
-            background: var(--bg-white);
             outline: none;
             transition: border-color 0.2s;
+            background: #ffffff;
         }
 
         .form-control:focus {
             border-color: var(--green-mid);
         }
 
-        .upload-dropzone {
-            border: 2px dashed #94a3b8;
-            border-radius: 14px;
-            padding: 20px;
-            text-align: center;
-            background: var(--bg-surface);
-            cursor: pointer;
-            transition: all 0.2s;
+        .absen-action-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 4px;
         }
 
-        .upload-dropzone:hover {
-            border-color: var(--green-mid);
+        .btn-submit {
+            padding: 11px 18px;
+            border: none;
+            border-radius: 12px;
+            background: var(--grad-primary);
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .btn-pdf-download {
+            padding: 11px 16px;
+            border: 1.5px solid #065f46;
+            border-radius: 12px;
+            background: #ecfdf5;
+            color: #065f46;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-pdf-download:hover {
+            background: var(--grad-primary);
+            color: #ffffff;
+        }
+
+        .history-section {
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .history-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .history-header h4 {
+            font-size: 13.5px;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .history-badge {
+            font-size: 11px;
+            font-weight: 700;
+            background: var(--grad-soft);
+            color: var(--green-dark);
+            padding: 4px 10px;
+            border-radius: 99px;
+        }
+
+        .history-table-wrap {
+            max-height: 220px;
+            overflow-y: auto;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            text-align: left;
+        }
+
+        .history-table thead {
+            background: var(--grad-primary);
+            color: #ffffff;
+            position: sticky;
+            top: 0;
+        }
+
+        .history-table th,
+        .history-table td {
+            padding: 9px 11px;
+            border-bottom: 1px solid var(--border-color);
+            white-space: nowrap;
+        }
+
+        .history-table tbody tr:hover {
             background: #f0fdf4;
         }
 
-        .rejected-list-box {
-            max-height: 150px;
-            overflow-y: auto;
-            background: #fef2f2;
-            border: 1px solid #fecaca;
-            border-radius: 12px;
-            padding: 10px 14px;
-            margin-bottom: 16px;
-            text-align: left;
-            font-size: 12px;
-            color: #991b1b;
+        /* ================= RESPONSIVE MOBILE / TABLET ================= */
+        .sidebar-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.4);
+            z-index: 900;
+        }
+
+        .sidebar-backdrop.active {
+            display: block;
+        }
+
+        @media (max-width: 992px) {
+            .menu-toggle {
+                display: flex;
+            }
+
+            .app-sidebar {
+                transform: translateX(-100%);
+                bottom: 0;
+                height: calc(100vh - var(--header-height));
+            }
+
+            .app-sidebar.open {
+                transform: translateX(0);
+            }
+
+            .app-main {
+                margin-left: 0;
+            }
+
+            .brand-titles span,
+            .user-info {
+                display: none;
+            }
+
+            .user-profile {
+                padding-left: 0;
+                border-left: none;
+            }
         }
 
         @media (max-width: 640px) {
-            body { padding: 14px; }
-            .vendor-choice-grid { grid-template-columns: 1fr; }
-            .form-grid { grid-template-columns: 1fr; }
-            .form-group.full { grid-column: span 1; }
-            .counter-box { margin-left: 0; width: 100%; justify-content: space-between; }
+            .absen-form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .app-header {
+                padding: 0 14px;
+            }
+
+            .brand-titles h1 {
+                font-size: 13.5px;
+            }
+
+            .brand-logo {
+                height: 34px;
+            }
+
+            .clock-pill {
+                padding: 6px 10px;
+                font-size: 11.5px;
+            }
+
+            .btn-absensi span {
+                display: none;
+            }
+
+            .btn-absensi {
+                padding: 9px 11px;
+            }
+
+            .login-card {
+                padding: 28px 20px;
+            }
         }
     </style>
 </head>
 <body>
 
-    <!-- HEADER HALAMAN -->
-    <div class="page-header">
-        <div class="page-title">
-            <h2>REAL TIME DMS PT MAJAU INTI JAYA</h2>
-            <p>Log Activity Upload Excel, Monitoring Unit Kalender Harian & Arsip Data — Terhubung Master Data RIC</p>
-        </div>
+    <!-- HALAMAN LOGIN AWAL -->
+    <section class="login-wrapper" id="loginScreen">
+        <div class="login-card">
+            <div class="login-logos">
+                <img src="MIJ.png" alt="PT MIJ" onerror="this.style.display='none'">
+                <img src="RIC.jpeg" alt="RIC" onerror="this.style.display='none'">
+            </div>
+            <h2 class="login-title">RISK INTERVENTION CENTRE</h2>
+            <p class="login-subtitle">PT Majau Inti Jaya</p>
 
-        <div class="header-actions">
-            <button onclick="refreshAllData()" class="btn-outline">
-                <i class="fa-solid fa-rotate"></i> Refresh
-            </button>
-            <button onclick="openVendorChoicePopup('template')" class="btn-outline">
-                <i class="fa-solid fa-file-arrow-down"></i> Template Excel
-            </button>
-            <button onclick="openVendorChoicePopup('upload')" class="btn-grad">
-                <i class="fa-solid fa-file-excel"></i> Input / Upload Log Activity
-            </button>
+            <div class="login-error" id="loginError">Username atau Password tidak valid.</div>
+
+            <form class="login-form" onsubmit="handleLogin(event)">
+                <div class="input-group">
+                    <label for="loginUser">Username</label>
+                    <div class="input-field-wrap">
+                        <i class="fa-solid fa-user field-icon"></i>
+                        <input type="text" id="loginUser" class="login-input" placeholder="Masukkan Username" autocomplete="off" required>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label for="loginPass">Password</label>
+                    <div class="input-field-wrap">
+                        <i class="fa-solid fa-lock field-icon"></i>
+                        <input type="password" id="loginPass" class="login-input" placeholder="Masukkan Password" required>
+                        <button type="button" class="toggle-pass" onclick="togglePasswordVisibility()" aria-label="Tampilkan Password">
+                            <i class="fa-regular fa-eye" id="eyeIcon"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-login">Masuk Sistem</button>
+            </form>
+
+            <div class="login-tag">#SiagaSalingMenjaga</div>
         </div>
+    </section>
+
+    <!-- KERANGKA UTAMA APLIKASI -->
+    <div class="app-shell" id="appShell">
+        <!-- HEADER -->
+        <header class="app-header">
+            <div class="header-left">
+                <button class="menu-toggle" id="sidebarToggle" aria-label="Buka Menu">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <div class="brand-box">
+                    <img src="MIJ.png" alt="Logo PT MIJ" class="brand-logo" onerror="this.style.display='none'">
+                    <div class="brand-titles">
+                        <h1>RISK INTERVENTION CENTRE</h1>
+                        <span>PT Majau Inti Jaya</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="header-right">
+                <!-- Jam Real-Time -->
+                <div class="clock-pill">
+                    <i class="fa-regular fa-clock"></i>
+                    <span id="liveClock">00:00:00</span>
+                </div>
+
+                <!-- Tombol Absensi -->
+                <button class="btn-absensi" id="btnAbsensi" onclick="openAbsensiModal()">
+                    <i class="fa-solid fa-fingerprint"></i>
+                    <span id="absensiLabel">Absensi</span>
+                </button>
+
+                <!-- Nama User -->
+                <div class="user-profile">
+                    <div class="user-avatar" id="userInitial">OP</div>
+                    <div class="user-info">
+                        <span class="user-name" id="displayUserName">User</span>
+                        <span class="user-role" id="displayUserShift">Shift Duty</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- BACKDROP MOBILE -->
+        <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+        <!-- SIDEBAR -->
+        <aside class="app-sidebar" id="appSidebar">
+            <div class="nav-group">
+                <div class="nav-label">Menu Utama</div>
+
+                <!-- a. Dashboard / Analitik -->
+                <a href="DASHBOARD.html" class="nav-item active" data-page="DASHBOARD.html" onclick="navigatePage(event, this)">
+                    <div class="nav-item-left">
+                        <div class="nav-icon"><i class="fa-solid fa-chart-pie"></i></div>
+                        <span>Dashboard / Analitik</span>
+                    </div>
+                </a>
+
+                <!-- b. Data Unit -->
+                <a href="MASTER.html" class="nav-item" data-page="MASTER.html" onclick="navigatePage(event, this)">
+                    <div class="nav-item-left">
+                        <div class="nav-icon"><i class="fa-solid fa-truck-front"></i></div>
+                        <span>Data Unit</span>
+                    </div>
+                </a>
+
+                <!-- c. Activity (Dropdown Sub Menu) -->
+                <button type="button" class="nav-item" id="btnActivity" onclick="toggleActivityMenu(this)">
+                    <div class="nav-item-left">
+                        <div class="nav-icon"><i class="fa-solid fa-satellite-dish"></i></div>
+                        <span>Activity</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-down chevron-icon"></i>
+                </button>
+                <div class="submenu" id="submenuActivity">
+                    <a href="REAL.html" class="submenu-item" data-page="REAL.html" onclick="navigatePage(event, this)">
+                        <span>Real Time</span>
+                    </a>
+                    <a href="POST.html" class="submenu-item" data-page="POST.html" onclick="navigatePage(event, this)">
+                        <span>Post Event</span>
+                    </a>
+                </div>
+
+                <!-- d. Status / Maintenance -->
+                <a href="STATUS.html" class="nav-item" data-page="STATUS.html" onclick="navigatePage(event, this)">
+                    <div class="nav-item-left">
+                        <div class="nav-icon"><i class="fa-solid fa-screwdriver-wrench"></i></div>
+                        <span>Status / Maintenance</span>
+                    </div>
+                </a>
+
+                <!-- e. Coaching / Treatment -->
+                <a href="COACHING.html" class="nav-item" data-page="COACHING.html" onclick="navigatePage(event, this)">
+                    <div class="nav-item-left">
+                        <div class="nav-icon"><i class="fa-solid fa-user-shield"></i></div>
+                        <span>Coaching / Treatment</span>
+                    </div>
+                </a>
+            </div>
+
+            <!-- f. Log Out -->
+            <div class="nav-bottom">
+                <a href="INDEX.html" class="nav-item nav-logout" onclick="handleLogout(event)">
+                    <div class="nav-item-left">
+                        <div class="nav-icon"><i class="fa-solid fa-right-from-bracket"></i></div>
+                        <span>Log Out</span>
+                    </div>
+                </a>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT (KOSONG - TERISI DARI MASING-MASING FILE HTML) -->
+        <main class="app-main">
+            <iframe id="content-frame" name="contentFrame" src="" title="Main Content"></iframe>
+        </main>
+
+        <!-- FOOTER -->
+        <footer class="app-footer">
+            #SiagaSalingMenjaga
+        </footer>
     </div>
 
-    <!-- KPI RINGKASAN STATUS UNIT TERKINI -->
-    <div class="kpi-grid">
-        <div class="kpi-card">
-            <div class="kpi-info">
-                <span>Total Unit Master</span>
-                <h3 id="kpiTotalUnit">0</h3>
-            </div>
-            <div class="kpi-icon"><i class="fa-solid fa-truck-monster"></i></div>
-        </div>
-        <div class="kpi-card">
-            <div class="kpi-info">
-                <span>Driving</span>
-                <h3 id="kpiDriving" style="color:#16a34a;">0</h3>
-            </div>
-            <div class="kpi-icon"><i class="fa-solid fa-gauge-high"></i></div>
-        </div>
-        <div class="kpi-card">
-            <div class="kpi-info">
-                <span>Stationary / Standby</span>
-                <h3 id="kpiStationary" style="color:#2563eb;">0</h3>
-            </div>
-            <div class="kpi-icon blue"><i class="fa-solid fa-pause-circle"></i></div>
-        </div>
-        <div class="kpi-card">
-            <div class="kpi-info">
-                <span>Ignition Off</span>
-                <h3 id="kpiIgnitionOff" style="color:#475569;">0</h3>
-            </div>
-            <div class="kpi-icon slate"><i class="fa-solid fa-power-off"></i></div>
-        </div>
-        <div class="kpi-card">
-            <div class="kpi-info">
-                <span>Lost Visibility</span>
-                <h3 id="kpiLost" style="color:#dc2626;">0</h3>
-            </div>
-            <div class="kpi-icon red"><i class="fa-solid fa-satellite-dish"></i></div>
-        </div>
-    </div>
-
-    <!-- NAVIGASI 3 SUB MENU -->
-    <div class="sub-nav">
-        <button class="sub-tab active" id="tabBtn-log" onclick="switchSubMenu('log')">
-            <i class="fa-solid fa-clock-rotate-left"></i> Sub Menu 1 : Log Activity
-        </button>
-        <button class="sub-tab" id="tabBtn-monitoring" onclick="switchSubMenu('monitoring')">
-            <i class="fa-solid fa-calendar-check"></i> Sub Menu 2 : Monitoring Unit
-        </button>
-        <button class="sub-tab" id="tabBtn-arsip" onclick="switchSubMenu('arsip')">
-            <i class="fa-solid fa-box-archive"></i> Sub Menu 3 : Arsip Data
-        </button>
-    </div>
-
-    <!-- ===================================================================== -->
-    <!-- SUB MENU 1 : LOG ACTIVITY                                             -->
-    <!-- ===================================================================== -->
-    <div id="panel-log" class="tab-panel active">
-        <div class="control-bar">
-            <div class="filter-group">
-                <i class="fa-solid fa-magnifying-glass" style="color:#64748b; font-size:12px;"></i>
-                <input type="text" id="logSearchInput" oninput="renderLogActivity()" placeholder="Cari Pengawas / File..." class="filter-input" style="width:165px;">
-            </div>
-            <div class="filter-group">
-                <i class="fa-solid fa-calendar-days" style="color:#64748b; font-size:12px;"></i>
-                <span style="font-size:11px; font-weight:700; color:#64748b;">Tanggal:</span>
-                <input type="date" id="logFilterDate" onchange="renderLogActivity()" class="filter-input">
-            </div>
-            <select id="logFilterPengawas" onchange="renderLogActivity()" class="filter-select-box">
-                <option value="all">Semua Pengawas</option>
-            </select>
-            <button onclick="resetLogFilter()" class="btn-tool">
-                <i class="fa-solid fa-filter-circle-xmark"></i> Reset Filter
-            </button>
-            <button onclick="openVendorChoicePopup('upload')" class="btn-grad" style="padding:8px 14px; font-size:12px;">
-                <i class="fa-solid fa-plus"></i> Pop-up Upload Excel
-            </button>
-            <div class="counter-box">
-                <span>Total Log Upload</span>
-                <strong id="logTotalCounter">0</strong>
-            </div>
-        </div>
-
-        <div class="table-card">
-            <div class="table-responsive">
-                <table style="min-width:960px;">
-                    <thead>
-                        <tr>
-                            <th>Waktu Upload (Last Update)</th>
-                            <th>Tanggal Input</th>
-                            <th>Nama Pengawas RIC</th>
-                            <th>Nama File Excel</th>
-                            <th style="text-align:center;">Valid (Master Data)</th>
-                            <th style="text-align:center;">Ditolak (Non-Master)</th>
-                            <th style="text-align:right;">Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody id="logActivityTableBody"></tbody>
-                </table>
-            </div>
-        </div>
-    </div>
-
-    <!-- ===================================================================== -->
-    <!-- SUB MENU 2 : MONITORING UNIT (KALENDER TANGGAL & STATUS PERINGATAN)   -->
-    <!-- ===================================================================== -->
-    <div id="panel-monitoring" class="tab-panel">
-        <div class="control-bar">
-            <div class="filter-group">
-                <i class="fa-solid fa-magnifying-glass" style="color:#64748b; font-size:12px;"></i>
-                <input type="text" id="monFilterUnit" oninput="renderMonitoringUnit()" placeholder="No. Lambung..." class="filter-input" style="width:125px;">
-            </div>
-            <div class="filter-group">
-                <i class="fa-solid fa-calendar-range" style="color:#64748b; font-size:12px;"></i>
-                <span style="font-size:11px; font-weight:700; color:#64748b;">Dari:</span>
-                <input type="date" id="monStartDate" onchange="renderMonitoringUnit()" class="filter-input">
-                <span style="font-size:11px; font-weight:700; color:#64748b;">Ke:</span>
-                <input type="date" id="monEndDate" onchange="renderMonitoringUnit()" class="filter-input">
-            </div>
-            <select id="monFilterSite" onchange="renderMonitoringUnit()" class="filter-select-box">
-                <option value="all">Semua Site</option>
-                <option value="BMO 1">BMO 1</option>
-                <option value="BMO 2">BMO 2</option>
-                <option value="BMO 3">BMO 3</option>
-                <option value="SMO">SMO</option>
-                <option value="LMO">LMO</option>
-                <option value="GMO">GMO</option>
-                <option value="HO">HO</option>
-            </select>
-            <select id="monFilterStatus" onchange="renderMonitoringUnit()" class="filter-select-box">
-                <option value="all">Semua Status Terkini</option>
-                <option value="DRIVING">DRIVING</option>
-                <option value="STATIONARY">STATIONARY</option>
-                <option value="STANDBY">STANDBY</option>
-                <option value="IGNITION OFF">IGNITION OFF</option>
-                <option value="LOST VISIBILITY">LOST VISIBILITY</option>
-            </select>
-            <button onclick="resetMonitoringFilter()" class="btn-tool">
-                <i class="fa-solid fa-filter-circle-xmark"></i> Reset Filter
-            </button>
-            <button onclick="exportMonitoringExcel()" class="btn-tool">
-                <i class="fa-solid fa-file-excel" style="color:#059669;"></i> Export Matrix Excel
-            </button>
-            <div class="counter-box">
-                <span>Unit Aktif</span>
-                <strong id="monUnitCounter">0</strong>
-            </div>
-        </div>
-
-        <div class="table-card">
-            <div class="table-responsive">
-                <table class="matrix-table" id="monitoringMatrixTable">
-                    <thead id="monitoringMatrixHead"></thead>
-                    <tbody id="monitoringMatrixBody"></tbody>
-                </table>
-            </div>
-        </div>
-    </div>
-
-    <!-- ===================================================================== -->
-    <!-- SUB MENU 3 : ARSIP DATA                                               -->
-    <!-- ===================================================================== -->
-    <div id="panel-arsip" class="tab-panel">
-        <div class="control-bar">
-            <div class="filter-group">
-                <i class="fa-solid fa-magnifying-glass" style="color:#64748b; font-size:12px;"></i>
-                <input type="text" id="arsipSearch" oninput="renderArsipData()" placeholder="No. Lambung / Lokasi..." class="filter-input" style="width:155px;">
-            </div>
-            <div class="filter-group">
-                <i class="fa-solid fa-calendar-days" style="color:#64748b; font-size:12px;"></i>
-                <span style="font-size:11px; font-weight:700; color:#64748b;">Dari:</span>
-                <input type="date" id="arsipStartDate" onchange="renderArsipData()" class="filter-input">
-                <span style="font-size:11px; font-weight:700; color:#64748b;">Ke:</span>
-                <input type="date" id="arsipEndDate" onchange="renderArsipData()" class="filter-input">
-            </div>
-            <select id="arsipFilterSite" onchange="renderArsipData()" class="filter-select-box">
-                <option value="all">Semua Site</option>
-                <option value="BMO 1">BMO 1</option>
-                <option value="BMO 2">BMO 2</option>
-                <option value="BMO 3">BMO 3</option>
-                <option value="SMO">SMO</option>
-                <option value="LMO">LMO</option>
-                <option value="GMO">GMO</option>
-                <option value="HO">HO</option>
-            </select>
-            <select id="arsipFilterStatus" onchange="renderArsipData()" class="filter-select-box">
-                <option value="all">Semua Status</option>
-                <option value="DRIVING">DRIVING</option>
-                <option value="STATIONARY">STATIONARY</option>
-                <option value="STANDBY">STANDBY</option>
-                <option value="IGNITION OFF">IGNITION OFF</option>
-                <option value="LOST VISIBILITY">LOST VISIBILITY</option>
-            </select>
-            <select id="arsipFilterPengawas" onchange="renderArsipData()" class="filter-select-box">
-                <option value="all">Semua Pengawas</option>
-            </select>
-            <button onclick="resetArsipFilter()" class="btn-tool">
-                <i class="fa-solid fa-filter-circle-xmark"></i> Reset Filter
-            </button>
-            <button onclick="exportArsipExcel()" class="btn-tool">
-                <i class="fa-solid fa-file-excel" style="color:#059669;"></i> Download Arsip Excel
-            </button>
-            <button onclick="confirmResetAllRealData()" class="btn-danger-outline" style="padding:8px 12px; font-size:12px;">
-                <i class="fa-solid fa-trash-can"></i> Reset Semua Data
-            </button>
-            <div class="counter-box">
-                <span>Total Record Arsip</span>
-                <strong id="arsipTotalCounter">0</strong>
-            </div>
-        </div>
-
-        <div class="table-card">
-            <div class="table-responsive">
-                <table style="min-width:1040px;">
-                    <thead>
-                        <tr>
-                            <th>Tanggal Input</th>
-                            <th>Waktu Upload</th>
-                            <th>Vehicle Name (No. Lambung)</th>
-                            <th>Site / Vendor</th>
-                            <th style="text-align:center;">Status</th>
-                            <th style="text-align:center;">Speed</th>
-                            <th>Location</th>
-                            <th>Pengawas RIC</th>
-                            <th style="text-align:center;">Keterangan Last Update</th>
-                        </tr>
-                    </thead>
-                    <tbody id="arsipTableBody"></tbody>
-                </table>
-            </div>
-        </div>
-    </div>
-
-    <!-- ===================================================================== -->
-    <!-- POP-UP PILIHAN VENDOR (SATU POP UP DENGAN PILIHAN DI DALAMNYA)        -->
-    <!-- ===================================================================== -->
-    <div id="vendorChoiceModal" class="modal-overlay hidden">
+    <!-- MODAL ABSENSI CLOUD + HISTORY ABSEN + DOWNLOAD PDF -->
+    <div class="modal-overlay" id="absensiModal">
         <div class="modal-card">
             <div class="modal-header">
-                <div>
-                    <h3 id="vendorChoiceTitle">PILIH VENDOR EXCEL DMS</h3>
-                    <p id="vendorChoiceSub" style="font-size:12px; color:#64748b; font-weight:600; margin-top:2px;">Pilih vendor CARTRACK atau SOLO SYSTEM di dalam pop-up ini</p>
-                </div>
-                <button type="button" class="modal-close" onclick="toggleModal('vendorChoiceModal', false)"><i class="fa-solid fa-xmark"></i></button>
+                <h3>Absensi Duty RIC</h3>
+                <button class="modal-close" onclick="closeAbsensiModal()"><i class="fa-solid fa-xmark"></i></button>
             </div>
-
-            <div class="vendor-choice-grid">
-                <div class="vendor-choice-card">
-                    <i class="fa-solid fa-satellite"></i>
-                    <h4>CARTRACK</h4>
-                    <p>Baca Kolom A (Vehicle Name), D (Status), H (Speed), J (Location)</p>
-                    <div class="vendor-choice-actions">
-                        <button type="button" onclick="selectVendorAction('CARTRACK', 'upload')" class="btn-grad" style="padding:9px 14px; font-size:12px;">
-                            <i class="fa-solid fa-file-arrow-up"></i> Upload Excel
-                        </button>
-                        <button type="button" onclick="selectVendorAction('CARTRACK', 'template')" class="btn-outline" style="padding:9px 12px; font-size:12px;">
-                            <i class="fa-solid fa-download"></i> Template
-                        </button>
+            <form id="formAbsensi" onsubmit="submitCloudAbsensi(event)">
+                <div class="absen-form-grid">
+                    <div class="form-group">
+                        <label>Nama Lengkap</label>
+                        <input type="text" id="inputNama" class="form-control" readonly required>
+                    </div>
+                    <div class="form-group">
+                        <label>Shift Kerja</label>
+                        <select id="inputShift" class="form-control" required>
+                            <option value="Shift 1 (Siang)">Shift 1 (Siang)</option>
+                            <option value="Shift 2 (Malam)">Shift 2 (Malam)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Status Kehadiran</label>
+                        <select id="inputStatus" class="form-control" required>
+                            <option value="Hadir - On Duty">Hadir - On Duty</option>
+                            <option value="Serah Terima Shift">Serah Terima Shift</option>
+                        </select>
                     </div>
                 </div>
-
-                <div class="vendor-choice-card">
-                    <i class="fa-solid fa-microchip"></i>
-                    <h4>SOLO SYSTEM</h4>
-                    <p>Baca Kolom B (Alias), C (GPS Time), I (Engine Running)</p>
-                    <div class="vendor-choice-actions">
-                        <button type="button" onclick="selectVendorAction('SOLO SYSTEM', 'upload')" class="btn-grad" style="padding:9px 14px; font-size:12px;">
-                            <i class="fa-solid fa-file-arrow-up"></i> Upload Excel
-                        </button>
-                        <button type="button" onclick="selectVendorAction('SOLO SYSTEM', 'template')" class="btn-outline" style="padding:9px 12px; font-size:12px;">
-                            <i class="fa-solid fa-download"></i> Template
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ===================================================================== -->
-    <!-- POP-UP INPUT LOG ACTIVITY (TANGGAL INPUT > NAMA PENGAWAS > UPLOAD)    -->
-    <!-- ===================================================================== -->
-    <div id="uploadLogModal" class="modal-overlay hidden">
-        <div class="modal-card">
-            <div class="modal-header">
-                <div>
-                    <h3 id="uploadModalTitle">INPUT LOG ACTIVITY REAL TIME DMS (CARTRACK)</h3>
-                    <p style="font-size:12px; color:#64748b; font-weight:600; margin-top:2px;">Validasi otomatis terhadap Master Data Unit & Pengawas RIC</p>
-                </div>
-                <button type="button" class="modal-close" onclick="toggleModal('uploadLogModal', false)"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-
-            <form id="uploadLogForm" onsubmit="processExcelUpload(event)" class="form-grid">
-                <div class="form-group">
-                    <label>Vendor DMS</label>
-                    <select id="inVendorType" onchange="updateUploadVendorHelper()" class="form-control">
-                        <option value="CARTRACK">CARTRACK</option>
-                        <option value="SOLO SYSTEM">SOLO SYSTEM</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>1. Tanggal Input</label>
-                    <input type="date" id="inTanggalInput" required class="form-control">
-                </div>
-                <div class="form-group full">
-                    <label>2. Nama Pengawas (Wajib Master Data)</label>
-                    <input type="text" id="inNamaPengawas" list="masterPengawasList" required placeholder="Pilih / ketik Nama Pengawas..." class="form-control">
-                    <datalist id="masterPengawasList"></datalist>
-                </div>
-                <div class="form-group full">
-                    <label>3. Upload File Excel (.xlsx / .xls)</label>
-                    <div class="upload-dropzone" onclick="document.getElementById('realExcelInput').click()">
-                        <i class="fa-solid fa-file-excel" style="font-size:32px; color:#10b981; margin-bottom:8px; display:block;"></i>
-                        <strong id="selectedExcelLabel" style="font-size:13px; color:#0f172a; display:block;">Klik untuk memilih file Excel DMS</strong>
-                        <span id="uploadColumnHint" style="font-size:11.5px; color:#64748b; display:block; margin-top:4px;">
-                            Wajib membaca: <b>Kolom A</b> (VEHICLE NAME), <b>Kolom D</b> (STATUS), <b>Kolom H</b> (SPEED), <b>Kolom J</b> (LOCATION)
-                        </span>
-                        <input type="file" id="realExcelInput" accept=".xlsx,.xls" required onchange="onExcelFileSelected(event)" style="display:none;">
-                    </div>
-                </div>
-                <div class="form-group full" style="display:flex; gap:10px; margin-top:6px;">
-                    <button type="submit" class="btn-grad" style="flex:1; justify-content:center; padding:13px;">
-                        <i class="fa-solid fa-cloud-arrow-up"></i> Validasi & Submit Data
+                <div class="absen-action-row">
+                    <button type="submit" class="btn-submit" id="btnSubmitAbsensi">
+                        <i class="fa-solid fa-check-circle"></i> Simpan Absensi
                     </button>
-                    <button type="button" onclick="toggleModal('uploadLogModal', false)" class="btn-outline" style="flex:1; justify-content:center; padding:13px;">
-                        Batal
+                    <button type="button" class="btn-pdf-download" onclick="downloadAbsensiPDF()">
+                        <i class="fa-solid fa-file-pdf"></i> Download History PDF
                     </button>
                 </div>
             </form>
-        </div>
-    </div>
 
-    <!-- ===================================================================== -->
-    <!-- POP-UP DETAIL LOG & SELURUH AKTIVITAS / PERINGATAN MASTER DATA        -->
-    <!-- ===================================================================== -->
-    <div id="activityModal" class="modal-overlay hidden">
-        <div class="modal-card activity-modal-card" id="activityModalCard">
-            <div class="activity-icon-box" id="activityIconBox">
-                <i class="fa-solid fa-circle-check" id="activityIconSymbol"></i>
-            </div>
-            <h4 id="activityTitle">Aktivitas Berhasil</h4>
-            <p id="activityMessage">Perubahan data telah diproses.</p>
-            <div id="activityExtraHtml"></div>
-            <div class="activity-modal-actions" id="activityActions">
-                <button type="button" onclick="toggleModal('activityModal', false)" class="btn-grad">OK</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- MODAL DETAIL ISI LOG UPLOAD -->
-    <div id="logDetailModal" class="modal-overlay hidden">
-        <div class="modal-card wide">
-            <div class="modal-header">
-                <div>
-                    <h3 id="logDetailTitle">Detail Upload Log Activity</h3>
-                    <p id="logDetailSub" style="font-size:12px; color:#64748b; font-weight:600; margin-top:2px;">-</p>
+            <!-- TABEL HISTORY ABSEN -->
+            <div class="history-section">
+                <div class="history-header">
+                    <h4><i class="fa-solid fa-clock-rotate-left" style="color:#059669; margin-right:6px;"></i> History Absensi</h4>
+                    <span class="history-badge" id="absensiHistoryCount">0 Data</span>
                 </div>
-                <button type="button" class="modal-close" onclick="toggleModal('logDetailModal', false)"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-            <div id="logDetailRejectedSection"></div>
-            <div class="table-card" style="box-shadow:none;">
-                <div class="table-responsive">
-                    <table style="min-width:100%;">
+                <div class="history-table-wrap">
+                    <table class="history-table">
                         <thead>
                             <tr>
-                                <th>Vehicle Name</th>
-                                <th>Site</th>
-                                <th style="text-align:center;">Status</th>
-                                <th style="text-align:center;">Speed</th>
-                                <th>Location</th>
-                                <th>Last Update Status</th>
+                                <th>No</th>
+                                <th>Tanggal & Jam</th>
+                                <th>Nama Lengkap</th>
+                                <th>Shift</th>
+                                <th>Status</th>
                             </tr>
                         </thead>
-                        <tbody id="logDetailTableBody"></tbody>
+                        <tbody id="absensiHistoryBody">
+                            <tr>
+                                <td colspan="5" style="text-align:center; color:#64748b; padding:18px;">Belum ada data history absensi.</td>
+                            </tr>
+                        </tbody>
                     </table>
                 </div>
-            </div>
-            <div style="margin-top:16px; display:flex; justify-content:flex-end;">
-                <button type="button" onclick="toggleModal('logDetailModal', false)" class="btn-grad">Tutup Detail</button>
             </div>
         </div>
     </div>
 
     <script>
-        // =========================================================================
-        // KONFIGURASI CLOUD & MASTER DATA CONNECTION (DISERAGAMKAN DARI MASTER.HTML)
-        // =========================================================================
-        const CLOUD_API_URL = "https://script.google.com/macros/s/AKfycbz2hiHS3XWrYeBgCgEJQipv8A3ogX-XP2LAw5DsbriE09YcXMNcN0T1ZCe1kP4a0WvRKA/exec";
+        // Konfigurasi Endpoint Cloud (Google Apps Script Web App URL)
+        const CLOUD_API_URL = "https://script.google.com/macros/s/AKfycbzd_3lDShdGs4rdK3NbW47ptnryGY3UF0PU_qOQiz-xmTmg0OVpjQpf6_iGA2d0c4L6/exec";
         const CLOUD_TIMEOUT_MS = 12000;
-        const CLOUD_MASTER_KEY = "ric_master_data_v1";
-        const CLOUD_REALTIME_KEY = "ric_realtime_dms_v1";
+        const ABSENSI_HISTORY_KEY = "ric_absensi_history_v1";
+        const SESSION_STORAGE_KEY = "ric_cloud_session_v1";
+        const ACTIVE_PAGE_KEY = "ric_active_page_v1";
 
-        const MASTER_DB_NAME = "RIC_PT_MIJ_PERMANENT_DB";
-        const MASTER_DB_VERSION = 1;
-        const MASTER_STORE_NAME = "master_store";
-        const MASTER_RECORD_KEY = "ric_master_singleton";
-
-        const STORAGE_KEY_LOGS = "ric_realtime_dms_logs_v1";
-        const STORAGE_KEY_RECORDS = "ric_realtime_dms_records_v1";
-        const STORAGE_KEY_MAINTENANCE = "ric_maintenance_records_v1";
-
-        let connectedMasterData = {
-            units: [],
-            pengawas: []
+        // Daftar Akun Resmi
+        const USERS_DB = {
+            "ODJ39": {
+                password: "ODJ39",
+                fullName: "ADIL MURSIDI GORAN",
+                role: "PIC RIC - PT MIJ"
+            },
+            "KVVLO": {
+                password: "KVVLO",
+                fullName: "SYAHARUDDIN",
+                role: "CO HSE - PT MIJ"
+            }
         };
 
-        function isCloudReady() {
+        // State Memori Sesi & History Absensi
+        let sessionUser = null;
+        let absensiHistory = [];
+        let isCloudSyncing = false;
+
+        // ================= CLOUD TRANSPORT LAYER =================
+        function isCloudConfigured() {
             return typeof CLOUD_API_URL === "string" && CLOUD_API_URL.trim().length > 0;
         }
 
-        function postToParentBridge(msgObj) {
-            try {
-                if (window.parent && window.parent !== window) {
-                    window.parent.postMessage(msgObj, "*");
-                    return true;
-                }
-            } catch (e) {}
-            return false;
-        }
-
-        function safeParseArray(key) {
-            try {
-                const raw = localStorage.getItem(key);
-                const parsed = raw ? JSON.parse(raw) : [];
-                return Array.isArray(parsed) ? parsed : [];
-            } catch (e) {
-                return [];
+        async function cloudGet(params = {}) {
+            if (!isCloudConfigured()) {
+                return { ok: false, offline: true, data: null };
             }
-        }
-
-        let uploadLogs = safeParseArray(STORAGE_KEY_LOGS);
-        let realtimeRecords = safeParseArray(STORAGE_KEY_RECORDS);
-        let pendingVendorMode = "upload";
-        let isSyncingRealtimeCloud = false;
-
-        function getRealtimeStoreSnapshot() {
-            return {
-                logs: uploadLogs,
-                records: realtimeRecords
-            };
-        }
-
-        function persistRealtimeStorage() {
-            try {
-                localStorage.setItem(STORAGE_KEY_LOGS, JSON.stringify(uploadLogs));
-                localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(realtimeRecords));
-            } catch (e) {}
-            try {
-                window.RIC_REALTIME_DATA = getRealtimeStoreSnapshot();
-                if (window.parent && window.parent !== window) {
-                    window.parent.RIC_REALTIME_DATA = window.RIC_REALTIME_DATA;
-                    window.parent.dispatchEvent(new CustomEvent("ricRealtimeUpdated", { detail: window.RIC_REALTIME_DATA }));
-                }
-            } catch (e) {}
-        }
-
-        function mergeById(primaryList = [], secondaryList = [], idSelector = (x) => x && x.id) {
-            const map = new Map();
-            const combined = [...(Array.isArray(secondaryList) ? secondaryList : []), ...(Array.isArray(primaryList) ? primaryList : [])];
-            combined.forEach((item) => {
-                if (!item || typeof item !== "object") return;
-                const key = String(idSelector(item) || "");
-                if (!key) return;
-                const prev = map.get(key);
-                map.set(key, prev ? { ...prev, ...item } : { ...item });
+            const url = new URL(CLOUD_API_URL.trim());
+            Object.entries(params).forEach(([k, v]) => {
+                if (v !== undefined && v !== null) url.searchParams.set(k, String(v));
             });
-            return Array.from(map.values());
-        }
-
-        function escalateLostVisibilityToWaitingList(recordsList) {
-            if (!Array.isArray(recordsList) || recordsList.length === 0) return 0;
-            const lostRecords = recordsList.filter(r => r.status === "LOST VISIBILITY");
-            if (lostRecords.length === 0) return 0;
-
-            const maintenanceList = safeParseArray(STORAGE_KEY_MAINTENANCE);
-            let addedCount = 0;
-
-            lostRecords.forEach((rec, idx) => {
-                const uNorm = normalizeCode(rec.noLambung);
-                const alreadyActive = maintenanceList.some(m =>
-                    normalizeCode(m.noLambung) === uNorm &&
-                    (m.stage === "WAITING" || m.stage === "PROGRESS")
-                );
-                if (alreadyActive) return;
-
-                const masterUnit = findMasterUnit(rec.noLambung);
-                maintenanceList.unshift({
-                    id: "MNT-LV-" + Date.now() + "-" + idx,
-                    noLambung: rec.noLambung,
-                    site: rec.site || (masterUnit && masterUnit.site) || "-",
-                    vendor: rec.vendor || (masterUnit && masterUnit.vendor) || "-",
-                    jenisUnit: (masterUnit && masterUnit.jenis) || "Unit",
-                    type: "IMMEDIATE",
-                    description: `Eskalasi otomatis dari Real Time DMS: Status LOST VISIBILITY (${rec.location || "-"}) oleh ${rec.pengawas || "-"}`,
-                    securityStatus: "NEED TO BE REPAIRED",
-                    startImmediate: true,
-                    startDate: rec.tanggalInput || getTodayStr(),
-                    endUnknown: true,
-                    endDate: "UNKNOWN",
-                    stage: "WAITING",
-                    createdAt: new Date().toISOString()
-                });
-                addedCount++;
-            });
-
-            if (addedCount > 0) {
-                try {
-                    localStorage.setItem(STORAGE_KEY_MAINTENANCE, JSON.stringify(maintenanceList));
-                } catch (e) {}
-            }
-            return addedCount;
-        }
-
-        function normalizeCode(val) {
-            return (val || "").toString().trim().toUpperCase().replace(/[\s\-_]/g, "");
-        }
-
-        function normalizeStatus(rawStatus) {
-            const s = (rawStatus || "").toString().trim().toUpperCase();
-            if (s.includes("LOST")) return "LOST VISIBILITY";
-            if (s.includes("DRIV")) return "DRIVING";
-            if (s.includes("STAT")) return "STATIONARY";
-            if (s.includes("STANDBY")) return "STANDBY";
-            if (s.includes("IGNITION") || s.includes("OFF")) return "IGNITION OFF";
-            return s || "UNKNOWN";
-        }
-
-        function parseExcelDateTime(val) {
-            if (val === undefined || val === null || val === "") return null;
-            if (val instanceof Date && !isNaN(val.getTime())) return val;
-            if (typeof val === "number") {
-                const parsed = XLSX.SSF.parse_date_code(val);
-                if (parsed) {
-                    return new Date(parsed.y, (parsed.m || 1) - 1, parsed.d || 1, parsed.H || 0, parsed.M || 0, parsed.S || 0);
-                }
-            }
-            const str = String(val).trim();
-            const direct = new Date(str);
-            if (!isNaN(direct.getTime())) return direct;
-            const m = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})(?:\s+(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?/);
-            if (m) {
-                return new Date(
-                    parseInt(m[3], 10),
-                    parseInt(m[2], 10) - 1,
-                    parseInt(m[1], 10),
-                    parseInt(m[4] || "0", 10),
-                    parseInt(m[5] || "0", 10),
-                    parseInt(m[6] || "0", 10)
-                );
-            }
-            return null;
-        }
-
-        function evaluateSoloSystemStatus(colC_GpsTime, colI_EngineRunning, referenceDateStr) {
-            const refDate = referenceDateStr ? new Date(referenceDateStr + "T23:59:59") : new Date();
-            const gpsDate = parseExcelDateTime(colC_GpsTime);
-
-            if (gpsDate) {
-                const diffDaysGps = (refDate.getTime() - gpsDate.getTime()) / (1000 * 60 * 60 * 24);
-                if (diffDaysGps > 7) {
-                    return "LOST VISIBILITY";
-                }
-            }
-
-            const engRaw = (colI_EngineRunning !== undefined && colI_EngineRunning !== null ? colI_EngineRunning : "").toString().trim();
-            const engUpper = engRaw.toUpperCase();
-
-            const dayMatch = engUpper.match(/(\d+(?:[.,]\d+)?)\s*(HARI|DAY|D)/);
-            if (dayMatch) {
-                const days = parseFloat(dayMatch[1].replace(",", "."));
-                if (days >= 2 && days < 7) return "STANDBY";
-                if (days < 1) return "IGNITION OFF";
-            }
-
-            const numVal = parseFloat(engUpper.replace(",", "."));
-            if (!isNaN(numVal) && /^-?\d+(?:[.,]\d+)?$/.test(engUpper)) {
-                if (engUpper.includes("STOP") || engUpper.includes("OFF")) {
-                    if (numVal >= 2 && numVal < 7) return "STANDBY";
-                    if (numVal < 1) return "IGNITION OFF";
-                }
-            }
-
-            if (engUpper.includes("STANDBY")) return "STANDBY";
-            if (engUpper.includes("OFF") || engUpper.includes("MATI") || engUpper === "0" || engUpper === "FALSE" || engUpper === "NO") {
-                return "IGNITION OFF";
-            }
-            if (engUpper.includes("RUNNING") || engUpper.includes("ON") || engUpper.includes("HIDUP") || engUpper === "1" || engUpper === "TRUE" || engUpper === "YES") {
-                return "DRIVING";
-            }
-
-            return normalizeStatus(engRaw);
-        }
-
-        function formatDateTimeDisplay(isoOrStr) {
-            if (!isoOrStr) return "-";
-            const d = new Date(isoOrStr);
-            if (isNaN(d.getTime())) return isoOrStr;
-            const yyyy = d.getFullYear();
-            const mm = String(d.getMonth() + 1).padStart(2, "0");
-            const dd = String(d.getDate()).padStart(2, "0");
-            const hh = String(d.getHours()).padStart(2, "0");
-            const min = String(d.getMinutes()).padStart(2, "0");
-            return `${yyyy}-${mm}-${dd} ${hh}:${min}`;
-        }
-
-        function getTodayStr() {
-            const d = new Date();
-            const yyyy = d.getFullYear();
-            const mm = String(d.getMonth() + 1).padStart(2, "0");
-            const dd = String(d.getDate()).padStart(2, "0");
-            return `${yyyy}-${mm}-${dd}`;
-        }
-
-        function applyMasterData(dataObj) {
-            if (!dataObj || typeof dataObj !== "object") return;
-            connectedMasterData = {
-                units: Array.isArray(dataObj.units) ? dataObj.units : [],
-                pengawas: Array.isArray(dataObj.pengawas) ? dataObj.pengawas : []
-            };
-
-            const pengawasDatalist = document.getElementById("masterPengawasList");
-            if (pengawasDatalist) {
-                pengawasDatalist.innerHTML = connectedMasterData.pengawas.map(p =>
-                    `<option value="${p.nama}">${p.jabatan || "Pengawas"} - ${p.site || "-"}</option>`
-                ).join("");
-            }
-
-            populatePengawasFilterDropdowns();
-        }
-
-        function loadConnectedMasterData() {
-            return new Promise((resolve) => {
-                try {
-                    if (window.parent && window.parent.RIC_MASTER_DATA) {
-                        applyMasterData(window.parent.RIC_MASTER_DATA);
-                    } else if (window.RIC_MASTER_DATA) {
-                        applyMasterData(window.RIC_MASTER_DATA);
-                    }
-                } catch (e) {}
-
-                try {
-                    const req = indexedDB.open(MASTER_DB_NAME, MASTER_DB_VERSION);
-                    req.onupgradeneeded = (e) => {
-                        const db = e.target.result;
-                        if (!db.objectStoreNames.contains(MASTER_STORE_NAME)) {
-                            db.createObjectStore(MASTER_STORE_NAME);
-                        }
-                    };
-                    req.onsuccess = (e) => {
-                        const db = e.target.result;
-                        const tx = db.transaction(MASTER_STORE_NAME, "readonly");
-                        const store = tx.objectStore(MASTER_STORE_NAME);
-                        const getReq = store.get(MASTER_RECORD_KEY);
-                        getReq.onsuccess = () => {
-                            if (getReq.result) {
-                                applyMasterData(getReq.result);
-                            }
-                            resolve(connectedMasterData);
-                        };
-                        getReq.onerror = () => resolve(connectedMasterData);
-                    };
-                    req.onerror = () => resolve(connectedMasterData);
-                } catch (err) {
-                    resolve(connectedMasterData);
-                }
-            });
-        }
-
-        try {
-            if (window.parent && window.parent !== window) {
-                window.parent.addEventListener("ricMasterUpdated", (e) => {
-                    if (e.detail) {
-                        applyMasterData(e.detail);
-                        renderAllViews();
-                    }
-                });
-            }
-        } catch (e) {}
-
-        function findMasterUnit(vehicleName) {
-            const targetNorm = normalizeCode(vehicleName);
-            if (!targetNorm) return null;
-            return connectedMasterData.units.find(u => {
-                const uNorm = normalizeCode(u.lambung);
-                return uNorm && (uNorm === targetNorm || targetNorm.includes(uNorm) || uNorm.includes(targetNorm));
-            }) || null;
-        }
-
-        function findMasterPengawas(namaInput) {
-            const clean = (namaInput || "").toString().trim().toUpperCase();
-            if (!clean) return null;
-            return connectedMasterData.pengawas.find(p =>
-                (p.nama || "").toString().trim().toUpperCase() === clean
-            ) || null;
-        }
-
-        // =========================================================================
-        // POP-UP NOTIFIKASI & KONFIRMASI SEMUA AKTIVITAS
-        // =========================================================================
-        function toggleModal(id, show) {
-            const el = document.getElementById(id);
-            if (el) el.classList.toggle("hidden", !show);
-        }
-
-        function showActivityPopup({ title, message, type = "success", extraHtml = "", onConfirm = null, confirmLabel = "Ya, Lanjutkan" }) {
-            const iconBox = document.getElementById("activityIconBox");
-            const iconSym = document.getElementById("activityIconSymbol");
-            const extraBox = document.getElementById("activityExtraHtml");
-            const actionsBox = document.getElementById("activityActions");
-
-            document.getElementById("activityTitle").innerText = title;
-            document.getElementById("activityMessage").innerText = message;
-            extraBox.innerHTML = extraHtml || "";
-
-            iconBox.classList.remove("danger", "warning");
-            if (type === "danger") {
-                iconBox.classList.add("danger");
-                iconSym.className = "fa-solid fa-circle-xmark";
-            } else if (type === "warning") {
-                iconBox.classList.add("warning");
-                iconSym.className = "fa-solid fa-triangle-exclamation";
-            } else {
-                iconSym.className = "fa-solid fa-circle-check";
-            }
-
-            if (typeof onConfirm === "function") {
-                actionsBox.innerHTML = `
-                    <button type="button" onclick="toggleModal('activityModal', false)" class="btn-outline">Batal</button>
-                    <button type="button" id="btnConfirmPopup" class="btn-danger-outline" style="background:#dc2626; color:#ffffff; border-color:#dc2626;">${confirmLabel}</button>
-                `;
-                document.getElementById("btnConfirmPopup").onclick = async () => {
-                    toggleModal("activityModal", false);
-                    await onConfirm();
-                };
-            } else {
-                actionsBox.innerHTML = `<button type="button" onclick="toggleModal('activityModal', false)" class="btn-grad">OK, Mengerti</button>`;
-            }
-
-            toggleModal("activityModal", true);
-        }
-
-        // =========================================================================
-        // NAVIGASI SUB MENU
-        // =========================================================================
-        function switchSubMenu(tabKey) {
-            document.querySelectorAll(".sub-tab").forEach(btn => btn.classList.remove("active"));
-            document.querySelectorAll(".tab-panel").forEach(panel => panel.classList.remove("active"));
-
-            document.getElementById(`tabBtn-${tabKey}`).classList.add("active");
-            document.getElementById(`panel-${tabKey}`).classList.add("active");
-
-            renderAllViews();
-        }
-
-        // =========================================================================
-        // POP-UP PILIHAN VENDOR & INPUT LOG ACTIVITY
-        // =========================================================================
-        function openVendorChoicePopup(mode = "upload") {
-            pendingVendorMode = mode;
-            if (mode === "template") {
-                document.getElementById("vendorChoiceTitle").innerText = "DOWNLOAD TEMPLATE EXCEL";
-                document.getElementById("vendorChoiceSub").innerText = "Pilih format template Excel untuk vendor CARTRACK atau SOLO SYSTEM";
-            } else {
-                document.getElementById("vendorChoiceTitle").innerText = "PILIH VENDOR UPLOAD EXCEL";
-                document.getElementById("vendorChoiceSub").innerText = "Pilih vendor CARTRACK atau SOLO SYSTEM untuk mengunggah file log";
-            }
-            toggleModal("vendorChoiceModal", true);
-        }
-
-        async function selectVendorAction(vendorName, mode) {
-            toggleModal("vendorChoiceModal", false);
-            if (mode === "template") {
-                if (vendorName === "SOLO SYSTEM") {
-                    downloadTemplateSoloExcel();
-                } else {
-                    downloadTemplateRealExcel();
-                }
-                return;
-            }
-            await openUploadPopup(vendorName);
-        }
-
-        function updateUploadVendorHelper() {
-            const vendor = document.getElementById("inVendorType").value;
-            document.getElementById("uploadModalTitle").innerText = `INPUT LOG ACTIVITY REAL TIME DMS (${vendor})`;
-            const hint = document.getElementById("uploadColumnHint");
-            if (vendor === "SOLO SYSTEM") {
-                hint.innerHTML = `Wajib membaca: <b>Kolom B</b> (ALIAS / No Lambung), <b>Kolom C</b> (GPS TIME), <b>Kolom I</b> (ENGINE RUNNING)`;
-            } else {
-                hint.innerHTML = `Wajib membaca: <b>Kolom A</b> (VEHICLE NAME), <b>Kolom D</b> (STATUS), <b>Kolom H</b> (SPEED), <b>Kolom J</b> (LOCATION)`;
-            }
-        }
-
-        async function openUploadPopup(defaultVendor = "CARTRACK") {
-            await loadConnectedMasterData();
-            document.getElementById("uploadLogForm").reset();
-            document.getElementById("inVendorType").value = defaultVendor;
-            updateUploadVendorHelper();
-            document.getElementById("inTanggalInput").value = getTodayStr();
-            const savedUser = localStorage.getItem("dms_pv_user_name");
-            if (savedUser && findMasterPengawas(savedUser)) {
-                document.getElementById("inNamaPengawas").value = findMasterPengawas(savedUser).nama;
-            }
-            document.getElementById("selectedExcelLabel").innerText = `Klik untuk memilih file Excel ${defaultVendor}`;
-            toggleModal("uploadLogModal", true);
-        }
-
-        function onExcelFileSelected(e) {
-            const file = e.target.files[0];
-            const vendor = document.getElementById("inVendorType").value;
-            document.getElementById("selectedExcelLabel").innerText = file ? `File dipilih: ${file.name}` : `Klik untuk memilih file Excel ${vendor}`;
-        }
-
-        function processExcelUpload(e) {
-            e.preventDefault();
-            const vendorType = document.getElementById("inVendorType").value || "CARTRACK";
-            const tanggalInput = document.getElementById("inTanggalInput").value;
-            const namaPengawasInput = document.getElementById("inNamaPengawas").value.trim();
-            const fileInput = document.getElementById("realExcelInput");
-            const file = fileInput.files[0];
-
-            if (!connectedMasterData.pengawas || connectedMasterData.pengawas.length === 0) {
-                showActivityPopup({
-                    title: "Master Data Kosong!",
-                    message: "Data Unit & Nama Pengawas pada Master Data (DATA.HTML) belum tersedia. Silakan isi Master Data terlebih dahulu.",
-                    type: "danger"
-                });
-                return;
-            }
-
-            const validPengawas = findMasterPengawas(namaPengawasInput);
-            if (!validPengawas) {
-                showActivityPopup({
-                    title: "Pengawas Ditolak (Tidak Terdaftar)!",
-                    message: `Nama Pengawas "${namaPengawasInput}" tidak ditemukan dalam Master Data RIC. Upload dibatalkan.`,
-                    type: "danger"
-                });
-                return;
-            }
-
-            if (!file) {
-                showActivityPopup({
-                    title: "File Excel Belum Dipilih",
-                    message: "Silakan pilih file Excel (.xlsx / .xls) terlebih dahulu.",
-                    type: "warning"
-                });
-                return;
-            }
-
-            const reader = new FileReader();
-            reader.onload = async function(evt) {
-                try {
-                    const data = new Uint8Array(evt.target.result);
-                    const workbook = XLSX.read(data, { type: "array" });
-                    const sheet = workbook.Sheets[workbook.SheetNames[0]];
-                    const matrix = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
-
-                    if (!matrix || matrix.length === 0) {
-                        showActivityPopup({
-                            title: "File Excel Kosong",
-                            message: "Tidak ada baris data yang dapat dibaca pada file Excel tersebut.",
-                            type: "danger"
-                        });
-                        return;
-                    }
-
-                    let startRow = 0;
-                    const firstRowA = (matrix[0][0] || "").toString().trim().toUpperCase();
-                    const firstRowB = (matrix[0][1] || "").toString().trim().toUpperCase();
-                    const firstRowC = (matrix[0][2] || "").toString().trim().toUpperCase();
-                    const firstRowD = (matrix[0][3] || "").toString().trim().toUpperCase();
-                    const firstRowI = (matrix[0][8] || "").toString().trim().toUpperCase();
-                    if (
-                        firstRowA.includes("VEHICLE") || firstRowA.includes("LAMBUNG") ||
-                        firstRowB.includes("ALIAS") || firstRowB.includes("LAMBUNG") ||
-                        firstRowC.includes("GPS") || firstRowD.includes("STATUS") || firstRowI.includes("ENGINE")
-                    ) {
-                        startRow = 1;
-                    }
-
-                    const uploadTimestamp = new Date().toISOString();
-                    const logId = "LOG-" + Date.now();
-                    const acceptedRows = [];
-                    const rejectedUnits = [];
-
-                    for (let r = startRow; r < matrix.length; r++) {
-                        const row = matrix[r];
-                        let vehicleNameRaw = "";
-                        let normalizedSt = "";
-                        let speedVal = "0";
-                        let locationVal = "-";
-
-                        if (vendorType === "SOLO SYSTEM") {
-                            const colB_Alias = (row[1] !== undefined ? row[1] : "").toString().trim();
-                            const colC_GpsTime = row[2];
-                            const colI_EngineRunning = row[8];
-
-                            if (!colB_Alias && !colC_GpsTime && !colI_EngineRunning) {
-                                continue;
-                            }
-
-                            vehicleNameRaw = colB_Alias;
-                            const masterUnit = findMasterUnit(vehicleNameRaw);
-                            if (!masterUnit) {
-                                rejectedUnits.push({
-                                    rowNum: r + 1,
-                                    vehicleName: vehicleNameRaw || "(Kosong)",
-                                    status: (colI_EngineRunning || "-").toString()
-                                });
-                                continue;
-                            }
-
-                            normalizedSt = evaluateSoloSystemStatus(colC_GpsTime, colI_EngineRunning, tanggalInput);
-                            speedVal = "0";
-                            const gpsLabel = colC_GpsTime ? formatDateTimeDisplay(parseExcelDateTime(colC_GpsTime) || colC_GpsTime) : "-";
-                            const engLabel = colI_EngineRunning ? String(colI_EngineRunning).trim() : "-";
-                            locationVal = `GPS: ${gpsLabel} | Engine: ${engLabel}`;
-
-                            const prevUnitRecords = realtimeRecords
-                                .filter(rec => normalizeCode(rec.noLambung) === normalizeCode(masterUnit.lambung))
-                                .sort((a, b) => new Date(b.uploadedAt) - new Date(a.uploadedAt));
-
-                            const latestPrev = prevUnitRecords[0] || null;
-                            let effectiveLastUpdate = uploadTimestamp;
-                            let statusChanged = true;
-
-                            if (latestPrev) {
-                                if (latestPrev.status === normalizedSt) {
-                                    statusChanged = false;
-                                    if (normalizedSt === "LOST VISIBILITY") {
-                                        effectiveLastUpdate = latestPrev.effectiveLastUpdate || latestPrev.uploadedAt;
-                                    } else {
-                                        effectiveLastUpdate = uploadTimestamp;
-                                    }
-                                } else {
-                                    statusChanged = true;
-                                    effectiveLastUpdate = uploadTimestamp;
-                                }
-                            }
-
-                            const recordObj = {
-                                id: `REC-${Date.now()}-${r}`,
-                                logId: logId,
-                                tanggalInput: tanggalInput,
-                                uploadedAt: uploadTimestamp,
-                                effectiveLastUpdate: effectiveLastUpdate,
-                                statusChanged: statusChanged,
-                                pengawas: validPengawas.nama,
-                                noLambung: masterUnit.lambung,
-                                vehicleNameRaw: vehicleNameRaw,
-                                site: masterUnit.site || "-",
-                                vendor: masterUnit.vendor || vendorType,
-                                status: normalizedSt,
-                                speed: speedVal,
-                                location: locationVal
-                            };
-
-                            acceptedRows.push(recordObj);
-                            realtimeRecords.push(recordObj);
-                        } else {
-                            const colA_VehicleName = (row[0] !== undefined ? row[0] : "").toString().trim();
-                            const colD_Status = (row[3] !== undefined ? row[3] : "").toString().trim();
-                            const colH_Speed = (row[7] !== undefined ? row[7] : "").toString().trim();
-                            const colJ_Location = (row[9] !== undefined ? row[9] : "").toString().trim();
-
-                            if (!colA_VehicleName && !colD_Status && !colH_Speed && !colJ_Location) {
-                                continue;
-                            }
-
-                            vehicleNameRaw = colA_VehicleName;
-                            const masterUnit = findMasterUnit(vehicleNameRaw);
-                            if (!masterUnit) {
-                                rejectedUnits.push({
-                                    rowNum: r + 1,
-                                    vehicleName: vehicleNameRaw || "(Kosong)",
-                                    status: colD_Status || "-"
-                                });
-                                continue;
-                            }
-
-                            normalizedSt = normalizeStatus(colD_Status);
-                            speedVal = colH_Speed === "" ? "0" : colH_Speed;
-                            locationVal = colJ_Location || "-";
-
-                            const prevUnitRecords = realtimeRecords
-                                .filter(rec => normalizeCode(rec.noLambung) === normalizeCode(masterUnit.lambung))
-                                .sort((a, b) => new Date(b.uploadedAt) - new Date(a.uploadedAt));
-
-                            const latestPrev = prevUnitRecords[0] || null;
-                            let effectiveLastUpdate = uploadTimestamp;
-                            let statusChanged = true;
-
-                            if (latestPrev) {
-                                if (latestPrev.status === normalizedSt) {
-                                    statusChanged = false;
-                                    if (normalizedSt === "LOST VISIBILITY") {
-                                        effectiveLastUpdate = latestPrev.effectiveLastUpdate || latestPrev.uploadedAt;
-                                    } else {
-                                        effectiveLastUpdate = uploadTimestamp;
-                                    }
-                                } else {
-                                    statusChanged = true;
-                                    effectiveLastUpdate = uploadTimestamp;
-                                }
-                            }
-
-                            const recordObj = {
-                                id: `REC-${Date.now()}-${r}`,
-                                logId: logId,
-                                tanggalInput: tanggalInput,
-                                uploadedAt: uploadTimestamp,
-                                effectiveLastUpdate: effectiveLastUpdate,
-                                statusChanged: statusChanged,
-                                pengawas: validPengawas.nama,
-                                noLambung: masterUnit.lambung,
-                                vehicleNameRaw: vehicleNameRaw,
-                                site: masterUnit.site || "-",
-                                vendor: masterUnit.vendor || vendorType,
-                                status: normalizedSt,
-                                speed: speedVal,
-                                location: locationVal
-                            };
-
-                            acceptedRows.push(recordObj);
-                            realtimeRecords.push(recordObj);
-                        }
-                    }
-
-                    if (acceptedRows.length === 0) {
-                        const rejPreview = rejectedUnits.slice(0, 10).map(u => `• Baris ${u.rowNum}: <b>${u.vehicleName}</b> (${u.status})`).join("<br>");
-                        showActivityPopup({
-                            title: "Semua Data Ditolak!",
-                            message: "Tidak ada No. Lambung pada file Excel yang cocok dengan Master Data Unit PT MIJ.",
-                            type: "danger",
-                            extraHtml: rejectedUnits.length > 0 ? `<div class="rejected-list-box"><b>Daftar Unit Tidak Terdaftar (${rejectedUnits.length}):</b><br>${rejPreview}</div>` : ""
-                        });
-                        return;
-                    }
-
-                    const escalatedCount = escalateLostVisibilityToWaitingList(acceptedRows);
-
-                    const logEntry = {
-                        id: logId,
-                        tanggalInput: tanggalInput,
-                        uploadedAt: uploadTimestamp,
-                        pengawas: validPengawas.nama,
-                        fileName: `[${vendorType}] ${file.name}`,
-                        acceptedCount: acceptedRows.length,
-                        rejectedCount: rejectedUnits.length,
-                        rejectedUnits: rejectedUnits
-                    };
-
-                    uploadLogs.unshift(logEntry);
-                    persistRealtimeStorage();
-                    try {
-                        localStorage.setItem("dms_pv_user_name", validPengawas.nama);
-                    } catch (e) {}
-
-                    toggleModal("uploadLogModal", false);
-                    populatePengawasFilterDropdowns();
-                    renderAllViews();
-
-                    await syncCloudPayload({
-                        action: "realtimeUpload",
-                        module: "realtime",
-                        vendor: vendorType,
-                        log: logEntry,
-                        records: acceptedRows,
-                        store: getRealtimeStoreSnapshot()
-                    });
-
-                    const escNote = escalatedCount > 0 ? ` ${escalatedCount} unit berstatus LOST VISIBILITY otomatis dieskalasikan ke Waiting List STATUS.HTML.` : "";
-
-                    if (rejectedUnits.length > 0) {
-                        const rejPreview = rejectedUnits.map(u => `• Baris ${u.rowNum}: <b>${u.vehicleName}</b> (Tidak ada di Master Data)`).join("<br>");
-                        showActivityPopup({
-                            title: "Submit Berhasil dengan Peringatan!",
-                            message: `${acceptedRows.length} unit sesuai Master Data berhasil disubmit, namun ${rejectedUnits.length} unit ditolak karena tidak terdaftar di Master Data.${escNote}`,
-                            type: "warning",
-                            extraHtml: `<div class="rejected-list-box">${rejPreview}</div>`
-                        });
-                    } else {
-                        showActivityPopup({
-                            title: "Log Activity Berhasil Disubmit",
-                            message: `Sebanyak ${acceptedRows.length} data unit valid (${vendorType}) berhasil diproses oleh Pengawas ${validPengawas.nama}.${escNote}`,
-                            type: "success"
-                        });
-                    }
-                } catch (err) {
-                    console.error(err);
-                    const errMsg = vendorType === "SOLO SYSTEM"
-                        ? "Pastikan file berformat .xlsx / .xls dan memiliki Kolom B (ALIAS), Kolom C (GPS TIME), dan Kolom I (ENGINE RUNNING)."
-                        : "Pastikan file berformat .xlsx / .xls dan memiliki Kolom A (VEHICLE NAME), Kolom D (STATUS), Kolom H (SPEED), Kolom J (LOCATION).";
-                    showActivityPopup({
-                        title: "Gagal Membaca File Excel",
-                        message: errMsg,
-                        type: "danger"
-                    });
-                }
-            };
-            reader.readAsArrayBuffer(file);
-        }
-
-        // =========================================================================
-        // RENDER SUB MENU 1 : LOG ACTIVITY
-        // =========================================================================
-        function renderLogActivity() {
-            const q = (document.getElementById("logSearchInput").value || "").toLowerCase();
-            const fDate = document.getElementById("logFilterDate").value;
-            const fPengawas = document.getElementById("logFilterPengawas").value;
-
-            const filteredLogs = uploadLogs.filter(log => {
-                const matchText = (log.pengawas || "").toLowerCase().includes(q) || (log.fileName || "").toLowerCase().includes(q);
-                const matchDate = !fDate || log.tanggalInput === fDate;
-                const matchPengawas = fPengawas === "all" || log.pengawas === fPengawas;
-                return matchText && matchDate && matchPengawas;
-            });
-
-            document.getElementById("logTotalCounter").innerText = filteredLogs.length;
-            const tbody = document.getElementById("logActivityTableBody");
-
-            if (filteredLogs.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:42px; color:#64748b;">Belum ada riwayat Log Activity. Klik <b>Pop-up Upload Excel</b> untuk mengunggah Excel.</td></tr>`;
-                return;
-            }
-
-            tbody.innerHTML = filteredLogs.map(log => `
-                <tr onclick="openLogDetailModal('${log.id}')" style="cursor:pointer;">
-                    <td><strong>${formatDateTimeDisplay(log.uploadedAt)}</strong></td>
-                    <td><span class="badge badge-slate">${log.tanggalInput}</span></td>
-                    <td><strong>${log.pengawas}</strong></td>
-                    <td><i class="fa-solid fa-file-excel" style="color:#059669; margin-right:6px;"></i>${log.fileName}</td>
-                    <td style="text-align:center;"><span class="badge badge-green">${log.acceptedCount} Unit Valid</span></td>
-                    <td style="text-align:center;">
-                        ${log.rejectedCount > 0
-                            ? `<span class="badge badge-red">${log.rejectedCount} Ditolak</span>`
-                            : `<span class="badge badge-slate">0 Ditolak</span>`
-                        }
-                    </td>
-                    <td style="text-align:right;">
-                        <button onclick="deleteLogActivity('${log.id}', event)" class="btn-icon-del" title="Hapus Log Ini"><i class="fa-solid fa-trash"></i></button>
-                    </td>
-                </tr>
-            `).join("");
-        }
-
-        function openLogDetailModal(logId) {
-            const log = uploadLogs.find(l => l.id === logId);
-            if (!log) return;
-
-            const recs = realtimeRecords.filter(r => r.logId === logId);
-            document.getElementById("logDetailTitle").innerText = `Detail Upload: ${log.fileName}`;
-            document.getElementById("logDetailSub").innerText = `Tanggal Input: ${log.tanggalInput} | Pengawas: ${log.pengawas} | Waktu Upload: ${formatDateTimeDisplay(log.uploadedAt)}`;
-
-            const rejBox = document.getElementById("logDetailRejectedSection");
-            if (log.rejectedUnits && log.rejectedUnits.length > 0) {
-                rejBox.innerHTML = `
-                    <div class="rejected-list-box">
-                        <b>Peringatan — ${log.rejectedUnits.length} Unit Ditolak (Tidak Ada di Master Data):</b><br>
-                        ${log.rejectedUnits.map(u => `• Baris ${u.rowNum}: ${u.vehicleName} (${u.status})`).join("<br>")}
-                    </div>
-                `;
-            } else {
-                rejBox.innerHTML = "";
-            }
-
-            document.getElementById("logDetailTableBody").innerHTML = recs.map(r => `
-                <tr>
-                    <td><strong>${r.noLambung}</strong></td>
-                    <td>${r.site}</td>
-                    <td style="text-align:center;">${renderStatusPill(r.status)}</td>
-                    <td style="text-align:center;">${r.speed} km/h</td>
-                    <td>${r.location}</td>
-                    <td><span style="font-size:11.5px; color:#065f46; font-weight:700;">${formatDateTimeDisplay(r.effectiveLastUpdate)}</span></td>
-                </tr>
-            `).join("");
-
-            toggleModal("logDetailModal", true);
-        }
-
-        function deleteLogActivity(logId, event) {
-            if (event) event.stopPropagation();
-            const target = uploadLogs.find(l => l.id === logId);
-            showActivityPopup({
-                title: "Hapus Log Upload?",
-                message: `Hapus riwayat upload "${target ? target.fileName : logId}" beserta seluruh record unit di dalamnya?`,
-                type: "danger",
-                confirmLabel: "Ya, Hapus Log",
-                onConfirm: async () => {
-                    uploadLogs = uploadLogs.filter(l => l.id !== logId);
-                    realtimeRecords = realtimeRecords.filter(r => r.logId !== logId);
-                    persistRealtimeStorage();
-                    renderAllViews();
-                    await syncCloudPayload({
-                        action: "deleteRealtimeLog",
-                        module: "realtime",
-                        logId: logId,
-                        store: getRealtimeStoreSnapshot()
-                    });
-                    showActivityPopup({
-                        title: "Log Dihapus",
-                        message: "Riwayat log upload dan record terkait berhasil dihapus.",
-                        type: "success"
-                    });
-                }
-            });
-        }
-
-        // =========================================================================
-        // RENDER SUB MENU 2 : MONITORING UNIT (BARIS UNIT X KOLOM KALENDER TANGGAL)
-        // =========================================================================
-        function getCalendarDatesForMonitoring() {
-            const startInput = document.getElementById("monStartDate").value;
-            const endInput = document.getElementById("monEndDate").value;
-
-            if (startInput && endInput && startInput <= endInput) {
-                const dates = [];
-                let cur = new Date(startInput + "T00:00:00");
-                const end = new Date(endInput + "T00:00:00");
-                while (cur <= end && dates.length <= 62) {
-                    const yyyy = cur.getFullYear();
-                    const mm = String(cur.getMonth() + 1).padStart(2, "0");
-                    const dd = String(cur.getDate()).padStart(2, "0");
-                    dates.push(`${yyyy}-${mm}-${dd}`);
-                    cur.setDate(cur.getDate() + 1);
-                }
-                return dates;
-            }
-
-            const uniqueDates = new Set(realtimeRecords.map(r => r.tanggalInput).filter(Boolean));
-            uniqueDates.add(getTodayStr());
-            return Array.from(uniqueDates).sort();
-        }
-
-        function renderStatusPill(status) {
-            if (status === "DRIVING") return `<span class="status-pill st-driving"><i class="fa-solid fa-circle-play"></i> DRIVING</span>`;
-            if (status === "STATIONARY") return `<span class="status-pill st-stationary"><i class="fa-solid fa-circle-pause"></i> STATIONARY</span>`;
-            if (status === "STANDBY") return `<span class="status-pill st-standby"><i class="fa-solid fa-hourglass-half"></i> STANDBY</span>`;
-            if (status === "IGNITION OFF") return `<span class="status-pill st-ignition-off"><i class="fa-solid fa-power-off"></i> IGNITION OFF</span>`;
-            if (status === "LOST VISIBILITY") return `<span class="status-pill st-lost"><i class="fa-solid fa-triangle-exclamation"></i> LOST VISIBILITY</span>`;
-            return `<span class="status-pill st-other">${status}</span>`;
-        }
-
-        function renderMonitoringUnit() {
-            const fUnit = (document.getElementById("monFilterUnit").value || "").toLowerCase();
-            const fSite = document.getElementById("monFilterSite").value;
-            const fStatus = document.getElementById("monFilterStatus").value;
-
-            const calendarDates = getCalendarDatesForMonitoring();
-            const masterUnits = connectedMasterData.units || [];
-
-            const latestByUnit = {};
-            realtimeRecords.forEach(rec => {
-                const key = normalizeCode(rec.noLambung);
-                if (!latestByUnit[key] || new Date(rec.uploadedAt) > new Date(latestByUnit[key].uploadedAt)) {
-                    latestByUnit[key] = rec;
-                }
-            });
-
-            const filteredUnits = masterUnits.filter(u => {
-                const matchNo = (u.lambung || "").toLowerCase().includes(fUnit);
-                const matchSite = fSite === "all" || (u.site || "") === fSite;
-                const latestRec = latestByUnit[normalizeCode(u.lambung)];
-                const currentStatus = latestRec ? latestRec.status : "";
-                const matchStatus = fStatus === "all" || currentStatus === fStatus;
-                return matchNo && matchSite && matchStatus;
-            });
-
-            document.getElementById("monUnitCounter").innerText = filteredUnits.length;
-
-            const thead = document.getElementById("monitoringMatrixHead");
-            thead.innerHTML = `
-                <tr>
-                    <th class="sticky-col" style="min-width:210px; width:210px;">Unit Aktif (Master Data)</th>
-                    <th class="sticky-col-2" style="min-width:155px; width:155px; text-align:center;"><i class="fa-solid fa-satellite-dish" style="margin-right:5px;"></i>Hari Lost Visibility</th>
-                    ${calendarDates.map(dt => `<th style="text-align:center; min-width:165px;"><i class="fa-regular fa-calendar" style="margin-right:5px;"></i>${dt}</th>`).join("")}
-                </tr>
-            `;
-
-            const tbody = document.getElementById("monitoringMatrixBody");
-            if (filteredUnits.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="${calendarDates.length + 2}" style="text-align:center; padding:42px; color:#64748b;">Tidak ada unit aktif yang sesuai filter atau Master Data unit masih kosong.</td></tr>`;
-                return;
-            }
-
-            tbody.innerHTML = filteredUnits.map(unit => {
-                const uNorm = normalizeCode(unit.lambung);
-                let lostVisibilityDaysCount = 0;
-
-                const cellsHtml = calendarDates.map(dt => {
-                    const dayRecs = realtimeRecords
-                        .filter(r => normalizeCode(r.noLambung) === uNorm && r.tanggalInput === dt)
-                        .sort((a, b) => new Date(b.uploadedAt) - new Date(a.uploadedAt));
-
-                    if (dayRecs.length === 0) {
-                        return `<td class="matrix-cell" style="text-align:center; color:#cbd5e1; font-size:11px;">-</td>`;
-                    }
-
-                    const rec = dayRecs[0];
-                    const lastUpdLabel = formatDateTimeDisplay(rec.effectiveLastUpdate);
-                    const isLost = rec.status === "LOST VISIBILITY";
-                    if (isLost) {
-                        lostVisibilityDaysCount += 1;
-                    }
-
-                    return `
-                        <td class="matrix-cell" style="${isLost ? "background:#fff5f5;" : ""}">
-                            <div>${renderStatusPill(rec.status)}</div>
-                            <div style="font-size:10.5px; color:${isLost ? "#b91c1c" : "#065f46"}; font-weight:700; margin-top:5px;">
-                                <i class="fa-regular fa-clock"></i> Last Update: ${lastUpdLabel}
-                            </div>
-                            <div style="font-size:10px; color:#64748b; margin-top:2px; white-space:normal; line-height:1.3;">
-                                Speed: <b>${rec.speed}</b> | ${rec.location}
-                            </div>
-                        </td>
-                    `;
-                }).join("");
-
-                const lostBadgeHtml = lostVisibilityDaysCount > 0
-                    ? `<span class="badge badge-red" style="font-size:12px; padding:5px 11px;"><i class="fa-solid fa-triangle-exclamation"></i> ${lostVisibilityDaysCount} Hari</span>`
-                    : `<span class="badge badge-slate" style="font-size:11.5px;">0 Hari</span>`;
-
-                return `
-                    <tr>
-                        <td class="sticky-col">
-                            <div style="font-size:10px; font-weight:700; color:#64748b;">SITE ${unit.site || "-"} • ${unit.vendor || "-"}</div>
-                            <div style="font-size:13.5px; font-weight:800; color:#0f172a; margin-top:2px;">${unit.lambung}</div>
-                            <div style="font-size:10.5px; color:#64748b;">${unit.jenis || "Unit"}</div>
-                        </td>
-                        <td class="sticky-col-2" style="text-align:center;">
-                            ${lostBadgeHtml}
-                        </td>
-                        ${cellsHtml}
-                    </tr>
-                `;
-            }).join("");
-        }
-
-        // =========================================================================
-        // RENDER SUB MENU 3 : ARSIP DATA
-        // =========================================================================
-        function getFilteredArsipRecords() {
-            const q = (document.getElementById("arsipSearch").value || "").toLowerCase();
-            const sDate = document.getElementById("arsipStartDate").value;
-            const eDate = document.getElementById("arsipEndDate").value;
-            const fSite = document.getElementById("arsipFilterSite").value;
-            const fStatus = document.getElementById("arsipFilterStatus").value;
-            const fPengawas = document.getElementById("arsipFilterPengawas").value;
-
-            return realtimeRecords
-                .filter(r => {
-                    const matchQ = (r.noLambung || "").toLowerCase().includes(q) || (r.location || "").toLowerCase().includes(q);
-                    const matchDate = (!sDate || r.tanggalInput >= sDate) && (!eDate || r.tanggalInput <= eDate);
-                    const matchSite = fSite === "all" || r.site === fSite;
-                    const matchStatus = fStatus === "all" || r.status === fStatus;
-                    const matchPengawas = fPengawas === "all" || r.pengawas === fPengawas;
-                    return matchQ && matchDate && matchSite && matchStatus && matchPengawas;
-                })
-                .sort((a, b) => new Date(b.uploadedAt) - new Date(a.uploadedAt));
-        }
-
-        function renderArsipData() {
-            const list = getFilteredArsipRecords();
-            document.getElementById("arsipTotalCounter").innerText = list.length;
-            const tbody = document.getElementById("arsipTableBody");
-
-            if (list.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:42px; color:#64748b;">Tidak ada data arsip yang sesuai dengan filter pencarian.</td></tr>`;
-                return;
-            }
-
-            tbody.innerHTML = list.map(r => `
-                <tr>
-                    <td><span class="badge badge-slate">${r.tanggalInput}</span></td>
-                    <td style="font-size:11.5px; color:#64748b;">${formatDateTimeDisplay(r.uploadedAt)}</td>
-                    <td><strong>${r.noLambung}</strong></td>
-                    <td>${r.site} <span style="color:#64748b; font-size:11px;">(${r.vendor})</span></td>
-                    <td style="text-align:center;">${renderStatusPill(r.status)}</td>
-                    <td style="text-align:center;"><strong>${r.speed}</strong></td>
-                    <td style="max-width:220px; overflow:hidden; text-overflow:ellipsis;" title="${r.location}">${r.location}</td>
-                    <td>${r.pengawas}</td>
-                    <td style="text-align:center;">
-                        <span class="badge ${r.status === "LOST VISIBILITY" && !r.statusChanged ? "badge-amber" : "badge-green"}">
-                            ${formatDateTimeDisplay(r.effectiveLastUpdate)}
-                        </span>
-                    </td>
-                </tr>
-            `).join("");
-        }
-
-        // =========================================================================
-        // KPI SUMMARY & FILTER HELPERS
-        // =========================================================================
-        function updateKpiSummary() {
-            const masterUnits = connectedMasterData.units || [];
-            document.getElementById("kpiTotalUnit").innerText = masterUnits.length;
-
-            const latestByUnit = {};
-            realtimeRecords.forEach(rec => {
-                const key = normalizeCode(rec.noLambung);
-                if (!latestByUnit[key] || new Date(rec.uploadedAt) > new Date(latestByUnit[key].uploadedAt)) {
-                    latestByUnit[key] = rec;
-                }
-            });
-
-            let cDriving = 0, cStat = 0, cOff = 0, cLost = 0;
-            Object.values(latestByUnit).forEach(rec => {
-                if (rec.status === "DRIVING") cDriving++;
-                else if (rec.status === "STATIONARY" || rec.status === "STANDBY") cStat++;
-                else if (rec.status === "IGNITION OFF") cOff++;
-                else if (rec.status === "LOST VISIBILITY") cLost++;
-            });
-
-            document.getElementById("kpiDriving").innerText = cDriving;
-            document.getElementById("kpiStationary").innerText = cStat;
-            document.getElementById("kpiIgnitionOff").innerText = cOff;
-            document.getElementById("kpiLost").innerText = cLost;
-        }
-
-        function populatePengawasFilterDropdowns() {
-            const names = new Set([
-                ...(connectedMasterData.pengawas || []).map(p => p.nama),
-                ...uploadLogs.map(l => l.pengawas)
-            ].filter(Boolean));
-
-            const optionsHtml = `<option value="all">Semua Pengawas</option>` +
-                Array.from(names).map(n => `<option value="${n}">${n}</option>`).join("");
-
-            document.getElementById("logFilterPengawas").innerHTML = optionsHtml;
-            document.getElementById("arsipFilterPengawas").innerHTML = optionsHtml;
-        }
-
-        function resetLogFilter() {
-            document.getElementById("logSearchInput").value = "";
-            document.getElementById("logFilterDate").value = "";
-            document.getElementById("logFilterPengawas").value = "all";
-            renderLogActivity();
-        }
-
-        function resetMonitoringFilter() {
-            document.getElementById("monFilterUnit").value = "";
-            document.getElementById("monStartDate").value = "";
-            document.getElementById("monEndDate").value = "";
-            document.getElementById("monFilterSite").value = "all";
-            document.getElementById("monFilterStatus").value = "all";
-            renderMonitoringUnit();
-        }
-
-        function resetArsipFilter() {
-            document.getElementById("arsipSearch").value = "";
-            document.getElementById("arsipStartDate").value = "";
-            document.getElementById("arsipEndDate").value = "";
-            document.getElementById("arsipFilterSite").value = "all";
-            document.getElementById("arsipFilterStatus").value = "all";
-            document.getElementById("arsipFilterPengawas").value = "all";
-            renderArsipData();
-        }
-
-        function confirmResetAllRealData() {
-            showActivityPopup({
-                title: "Reset Semua Data Real Time DMS?",
-                message: "Seluruh riwayat Log Activity, Monitoring Unit, dan Arsip Data akan dihapus secara permanen. Lanjutkan?",
-                type: "danger",
-                confirmLabel: "Ya, Reset Semua",
-                onConfirm: async () => {
-                    uploadLogs = [];
-                    realtimeRecords = [];
-                    persistRealtimeStorage();
-                    renderAllViews();
-                    await syncCloudPayload({
-                        action: "resetRealtimeData",
-                        module: "realtime",
-                        store: getRealtimeStoreSnapshot()
-                    });
-                    showActivityPopup({
-                        title: "Semua Data Direset",
-                        message: "Seluruh data Real Time DMS PT MIJ telah dibersihkan.",
-                        type: "success"
-                    });
-                }
-            });
-        }
-
-        // =========================================================================
-        // EXPORT & TEMPLATE EXCEL
-        // =========================================================================
-        function downloadTemplateRealExcel() {
-            const u1 = connectedMasterData.units[0] ? connectedMasterData.units[0].lambung : "MIJ-001";
-            const u2 = connectedMasterData.units[1] ? connectedMasterData.units[1].lambung : "MIJ-002";
-
-            const aoa = [
-                ["VEHICLE NAME", "KOLOM B", "KOLOM C", "STATUS", "KOLOM E", "KOLOM F", "KOLOM G", "SPEED", "KOLOM I", "LOCATION"],
-                [u1, "", "", "DRIVING", "", "", "", 42, "", "Hauling Road KM 12 BMO 1"],
-                [u2, "", "", "LOST VISIBILITY", "", "", "", 0, "", "Parkir Workshop BMO 2"]
-            ];
-
-            const ws = XLSX.utils.aoa_to_sheet(aoa);
-            ws["!cols"] = [
-                { wch: 18 }, { wch: 10 }, { wch: 10 }, { wch: 18 },
-                { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 10 },
-                { wch: 10 }, { wch: 30 }
-            ];
-            const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, "Realtime_DMS");
-            XLSX.writeFile(wb, "Template_RealTime_DMS_Cartrack.xlsx");
-
-            showActivityPopup({
-                title: "Template Cartrack Diunduh",
-                message: "Template Excel Cartrack dengan Kolom A (VEHICLE NAME), Kolom D (STATUS), Kolom H (SPEED), dan Kolom J (LOCATION) berhasil diunduh.",
-                type: "success"
-            });
-        }
-
-        function downloadTemplateSoloExcel() {
-            const u1 = connectedMasterData.units[0] ? connectedMasterData.units[0].lambung : "MIJ-001";
-            const u2 = connectedMasterData.units[1] ? connectedMasterData.units[1].lambung : "MIJ-002";
-            const u3 = connectedMasterData.units[2] ? connectedMasterData.units[2].lambung : "MIJ-003";
-
-            const now = new Date();
-            const recentGps = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")} 08:00:00`;
-            const oldDate = new Date(now.getTime() - 10 * 24 * 60 * 60 * 1000);
-            const oldGps = `${oldDate.getFullYear()}-${String(oldDate.getMonth() + 1).padStart(2, "0")}-${String(oldDate.getDate()).padStart(2, "0")} 08:00:00`;
-
-            const aoa = [
-                ["KOLOM A", "ALIAS", "GPS TIME", "KOLOM D", "KOLOM E", "KOLOM F", "KOLOM G", "KOLOM H", "ENGINE RUNNING"],
-                ["", u1, recentGps, "", "", "", "", "", "0.5 HARI STOP"],
-                ["", u2, recentGps, "", "", "", "", "", "3 HARI STOP"],
-                ["", u3, oldGps, "", "", "", "", "", "RUNNING"]
-            ];
-
-            const ws = XLSX.utils.aoa_to_sheet(aoa);
-            ws["!cols"] = [
-                { wch: 12 }, { wch: 18 }, { wch: 22 }, { wch: 12 },
-                { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 20 }
-            ];
-            const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, "Solo_System");
-            XLSX.writeFile(wb, "Template_RealTime_DMS_SoloSystem.xlsx");
-
-            showActivityPopup({
-                title: "Template Solo System Diunduh",
-                message: "Template Excel Solo System dengan Kolom B (ALIAS), Kolom C (GPS TIME), dan Kolom I (ENGINE RUNNING) berhasil diunduh.",
-                type: "success"
-            });
-        }
-
-        function exportMonitoringExcel() {
-            const calendarDates = getCalendarDatesForMonitoring();
-            const masterUnits = connectedMasterData.units || [];
-            if (masterUnits.length === 0) {
-                showActivityPopup({
-                    title: "Data Unit Kosong",
-                    message: "Belum ada data unit pada Master Data untuk diekspor.",
-                    type: "warning"
-                });
-                return;
-            }
-
-            const rows = masterUnits.map(u => {
-                let lostDays = 0;
-                const dateCols = {};
-                calendarDates.forEach(dt => {
-                    const dayRecs = realtimeRecords
-                        .filter(r => normalizeCode(r.noLambung) === normalizeCode(u.lambung) && r.tanggalInput === dt)
-                        .sort((a, b) => new Date(b.uploadedAt) - new Date(a.uploadedAt));
-                    if (dayRecs.length > 0 && dayRecs[0].status === "LOST VISIBILITY") {
-                        lostDays += 1;
-                    }
-                    dateCols[dt] = dayRecs.length > 0
-                        ? `${dayRecs[0].status} (Last Update: ${formatDateTimeDisplay(dayRecs[0].effectiveLastUpdate)})`
-                        : "-";
-                });
-                return {
-                    "No. Lambung": u.lambung,
-                    "Site": u.site || "-",
-                    "Vendor": u.vendor || "-",
-                    "Jumlah Hari Lost Visibility": `${lostDays} Hari`,
-                    ...dateCols
-                };
-            });
-
-            const ws = XLSX.utils.json_to_sheet(rows);
-            const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, "Monitoring_Unit");
-            XLSX.writeFile(wb, `Monitoring_Unit_DMS_${getTodayStr()}.xlsx`);
-
-            showActivityPopup({
-                title: "Export Monitoring Berhasil",
-                message: `File Monitoring_Unit_DMS_${getTodayStr()}.xlsx berhasil diunduh.`,
-                type: "success"
-            });
-        }
-
-        function exportArsipExcel() {
-            const list = getFilteredArsipRecords();
-            if (list.length === 0) {
-                showActivityPopup({
-                    title: "Arsip Data Kosong",
-                    message: "Tidak ada data arsip untuk diunduh ke Excel.",
-                    type: "warning"
-                });
-                return;
-            }
-
-            const rows = list.map(r => ({
-                "Tanggal Input": r.tanggalInput,
-                "Waktu Upload": formatDateTimeDisplay(r.uploadedAt),
-                "Vehicle Name": r.noLambung,
-                "Site": r.site,
-                "Vendor": r.vendor,
-                "Status": r.status,
-                "Speed": r.speed,
-                "Location": r.location,
-                "Pengawas RIC": r.pengawas,
-                "Last Update Status": formatDateTimeDisplay(r.effectiveLastUpdate)
-            }));
-
-            const ws = XLSX.utils.json_to_sheet(rows);
-            const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, "Arsip_Realtime_DMS");
-            XLSX.writeFile(wb, `Arsip_RealTime_DMS_${getTodayStr()}.xlsx`);
-
-            showActivityPopup({
-                title: "Download Arsip Berhasil",
-                message: `Sebanyak ${list.length} record arsip berhasil diunduh ke Excel.`,
-                type: "success"
-            });
-        }
-
-        // =========================================================================
-        // SINKRONISASI CLOUD (SERAGAM DENGAN MASTER.HTML)
-        // =========================================================================
-        async function syncCloudPayload(payload) {
-            if (!isCloudReady()) return false;
-            const enriched = {
-                module: "realtime",
-                timestamp: new Date().toISOString(),
-                ...payload
-            };
-
-            postToParentBridge({
-                type: "RIC_CLOUD_POST",
-                payload: enriched,
-                expectJson: false
-            });
+            url.searchParams.set("_t", String(Date.now()));
 
             const controller = new AbortController();
             const timer = setTimeout(() => controller.abort(), CLOUD_TIMEOUT_MS);
+
             try {
-                await fetch(CLOUD_API_URL.trim(), {
-                    method: "POST",
-                    mode: "no-cors",
-                    headers: { "Content-Type": "text/plain;charset=utf-8" },
-                    body: JSON.stringify(enriched),
+                const res = await fetch(url.toString(), {
+                    method: "GET",
+                    cache: "no-store",
                     signal: controller.signal
                 });
                 clearTimeout(timer);
-
-                if (payload && payload.store) {
-                    const c2 = new AbortController();
-                    const t2 = setTimeout(() => c2.abort(), CLOUD_TIMEOUT_MS);
-                    await fetch(CLOUD_API_URL.trim(), {
-                        method: "POST",
-                        mode: "no-cors",
-                        headers: { "Content-Type": "text/plain;charset=utf-8" },
-                        body: JSON.stringify({
-                            action: "setStore",
-                            key: CLOUD_REALTIME_KEY,
-                            value: payload.store,
-                            timestamp: new Date().toISOString()
-                        }),
-                        signal: c2.signal
-                    }).catch(() => {});
-                    clearTimeout(t2);
-                }
-                return true;
-            } catch (e) {
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const json = await res.json();
+                return { ok: true, data: json };
+            } catch (err) {
                 clearTimeout(timer);
-                console.error(e);
-                return false;
+                console.warn("Cloud GET fallback:", err);
+                return { ok: false, error: err, data: null };
             }
         }
 
-        async function syncFromCloud(showPopup = false) {
-            await loadConnectedMasterData();
-            uploadLogs = safeParseArray(STORAGE_KEY_LOGS);
-            realtimeRecords = safeParseArray(STORAGE_KEY_RECORDS);
+        async function cloudPost(payload = {}, expectJson = false) {
+            if (!isCloudConfigured()) {
+                return { ok: false, offline: true, data: null };
+            }
+            const endpoint = CLOUD_API_URL.trim();
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), CLOUD_TIMEOUT_MS);
 
-            if (isCloudReady() && !isSyncingRealtimeCloud) {
-                isSyncingRealtimeCloud = true;
-                const controller = new AbortController();
-                const timer = setTimeout(() => controller.abort(), CLOUD_TIMEOUT_MS);
-                try {
-                    const url = new URL(CLOUD_API_URL.trim());
-                    url.searchParams.set("action", "getRealtime");
-                    url.searchParams.set("module", "realtime");
-                    url.searchParams.set("key", CLOUD_REALTIME_KEY);
-                    url.searchParams.set("_t", String(Date.now()));
-
-                    const res = await fetch(url.toString(), {
-                        method: "GET",
-                        cache: "no-store",
+            try {
+                if (expectJson) {
+                    const res = await fetch(endpoint, {
+                        method: "POST",
+                        headers: { "Content-Type": "text/plain;charset=utf-8" },
+                        body: JSON.stringify(payload),
                         signal: controller.signal
                     });
                     clearTimeout(timer);
-
-                    const json = await res.json().catch(() => null);
-                    const cloudStore = (json && json.value && typeof json.value === "object") ? json.value : json;
-
-                    if (cloudStore && typeof cloudStore === "object") {
-                        const cloudLogs = Array.isArray(cloudStore.logs) ? cloudStore.logs : [];
-                        const cloudRecords = Array.isArray(cloudStore.records)
-                            ? cloudStore.records
-                            : (Array.isArray(cloudStore.items) ? cloudStore.items : (Array.isArray(cloudStore.data) ? cloudStore.data : []));
-
-                        let changed = false;
-                        if (cloudLogs.length > 0) {
-                            uploadLogs = mergeById(cloudLogs, uploadLogs, (l) => l.id)
-                                .sort((a, b) => new Date(b.uploadedAt || 0) - new Date(a.uploadedAt || 0));
-                            changed = true;
-                        }
-                        if (cloudRecords.length > 0) {
-                            realtimeRecords = mergeById(cloudRecords, realtimeRecords, (r) => r.id);
-                            changed = true;
-                        }
-                        if (changed) {
-                            persistRealtimeStorage();
-                        }
-                    }
-                } catch (e) {
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    const data = await res.json().catch(() => ({}));
+                    return { ok: true, data };
+                } else {
+                    await fetch(endpoint, {
+                        method: "POST",
+                        mode: "no-cors",
+                        headers: { "Content-Type": "text/plain;charset=utf-8" },
+                        body: JSON.stringify(payload),
+                        signal: controller.signal
+                    });
                     clearTimeout(timer);
-                    console.error(e);
-                } finally {
-                    isSyncingRealtimeCloud = false;
+                    return { ok: true, opaque: true };
+                }
+            } catch (err) {
+                clearTimeout(timer);
+                console.warn("Cloud POST fallback:", err);
+                return { ok: false, error: err };
+            }
+        }
+
+        function mergeAbsensiRecords(primaryList = [], secondaryList = []) {
+            const seen = new Set();
+            const merged = [];
+            const combined = [...(Array.isArray(primaryList) ? primaryList : []), ...(Array.isArray(secondaryList) ? secondaryList : [])];
+
+            combined.forEach((item) => {
+                if (!item || typeof item !== "object") return;
+                const recordId = item.id || `${item.timestamp || ""}|${item.username || item.nama || ""}|${item.shift || ""}|${item.status || ""}`;
+                if (!seen.has(recordId)) {
+                    seen.add(recordId);
+                    merged.push({
+                        id: item.id || recordId,
+                        timestamp: item.timestamp || new Date().toISOString(),
+                        username: item.username || "",
+                        nama: item.nama || "-",
+                        shift: item.shift || "-",
+                        status: item.status || "-",
+                        synced: item.synced !== undefined ? item.synced : true
+                    });
+                }
+            });
+
+            merged.sort((a, b) => {
+                const ta = new Date(a.timestamp).getTime() || 0;
+                const tb = new Date(b.timestamp).getTime() || 0;
+                return tb - ta;
+            });
+
+            return merged;
+        }
+
+        async function syncAbsensiFromCloud() {
+            if (!isCloudConfigured() || isCloudSyncing) return;
+            isCloudSyncing = true;
+            try {
+                const res = await cloudGet({ action: "getAbsensi" });
+                if (res.ok && res.data) {
+                    const cloudItems = Array.isArray(res.data)
+                        ? res.data
+                        : (Array.isArray(res.data.records) ? res.data.records : (Array.isArray(res.data.data) ? res.data.data : []));
+                    if (cloudItems.length > 0) {
+                        absensiHistory = mergeAbsensiRecords(cloudItems, absensiHistory);
+                        saveAbsensiHistory();
+                        renderAbsensiHistoryTable();
+                        refreshHeaderAbsensiState();
+                    }
+                }
+            } finally {
+                isCloudSyncing = false;
+            }
+        }
+
+        function refreshHeaderAbsensiState() {
+            if (!sessionUser) return;
+            const todayStr = new Date().toISOString().slice(0, 10);
+            const latestToday = absensiHistory.find((item) => {
+                const sameUser = (item.username && item.username === sessionUser.username) || (item.nama && item.nama === sessionUser.nama);
+                const itemDate = item.timestamp ? new Date(item.timestamp).toISOString().slice(0, 10) : "";
+                return sameUser && itemDate === todayStr;
+            });
+
+            const btnAbsen = document.getElementById('btnAbsensi');
+            const labelAbsen = document.getElementById('absensiLabel');
+            if (latestToday) {
+                sessionUser.absen = true;
+                sessionUser.shift = latestToday.shift || sessionUser.shift;
+                document.getElementById('displayUserShift').textContent = sessionUser.shift;
+                if (btnAbsen) btnAbsen.classList.add('checked-in');
+                if (labelAbsen) labelAbsen.textContent = "Hadir";
+            }
+        }
+
+        function persistSession(userObj) {
+            try {
+                if (userObj) {
+                    sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(userObj));
+                } else {
+                    sessionStorage.removeItem(SESSION_STORAGE_KEY);
+                }
+            } catch (e) {}
+        }
+
+        function loadPersistedSession() {
+            try {
+                const raw = sessionStorage.getItem(SESSION_STORAGE_KEY);
+                if (!raw) return null;
+                const parsed = JSON.parse(raw);
+                if (parsed && parsed.username && parsed.nama) return parsed;
+            } catch (e) {}
+            return null;
+        }
+
+        function saveActivePage(page) {
+            try {
+                if (page) sessionStorage.setItem(ACTIVE_PAGE_KEY, page);
+                else sessionStorage.removeItem(ACTIVE_PAGE_KEY);
+            } catch (e) {}
+        }
+
+        function getSavedActivePage() {
+            try {
+                return sessionStorage.getItem(ACTIVE_PAGE_KEY) || "D.html";
+            } catch (e) {
+                return "DASHBOARD.html";
+            }
+        }
+
+        function loadAbsensiHistory() {
+            try {
+                const raw = localStorage.getItem(ABSENSI_HISTORY_KEY);
+                absensiHistory = raw ? JSON.parse(raw) : [];
+                if (!Array.isArray(absensiHistory)) absensiHistory = [];
+            } catch (e) {
+                absensiHistory = [];
+            }
+            renderAbsensiHistoryTable();
+        }
+
+        function saveAbsensiHistory() {
+            try {
+                localStorage.setItem(ABSENSI_HISTORY_KEY, JSON.stringify(absensiHistory));
+            } catch (e) {}
+        }
+
+        function formatAbsenDateTime(isoStr) {
+            const d = isoStr ? new Date(isoStr) : new Date();
+            if (isNaN(d.getTime())) return isoStr || "-";
+            const pad = (n) => String(n).padStart(2, '0');
+            return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+        }
+
+        function renderAbsensiHistoryTable() {
+            const tbody = document.getElementById('absensiHistoryBody');
+            const badge = document.getElementById('absensiHistoryCount');
+            if (!tbody) return;
+
+            if (badge) badge.textContent = `${absensiHistory.length} Data`;
+
+            if (absensiHistory.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#64748b; padding:18px;">Belum ada data history absensi.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = absensiHistory.map((item, idx) => `
+                <tr>
+                    <td>${idx + 1}</td>
+                    <td>${formatAbsenDateTime(item.timestamp)}</td>
+                    <td><strong>${item.nama || "-"}</strong></td>
+                    <td>${item.shift || "-"}</td>
+                    <td>${item.status || "-"}</td>
+                </tr>
+            `).join("");
+        }
+
+        function downloadAbsensiPDF() {
+            if (!absensiHistory || absensiHistory.length === 0) {
+                alert("Belum ada data history absensi untuk diunduh ke PDF.");
+                return;
+            }
+
+            const jspdfLib = window.jspdf && window.jspdf.jsPDF ? window.jspdf.jsPDF : null;
+            if (!jspdfLib) {
+                alert("Pustaka PDF sedang dimuat, silakan coba beberapa saat lagi.");
+                return;
+            }
+
+            const doc = new jspdfLib({ orientation: "portrait", unit: "mm", format: "a4" });
+            const now = new Date();
+            const pad = (n) => String(n).padStart(2, '0');
+            const dateStamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(14);
+            doc.setTextColor(6, 78, 59);
+            doc.text("HISTORY ABSENSI DUTY - RISK INTERVENTION CENTRE", 14, 16);
+
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(10);
+            doc.setTextColor(71, 85, 105);
+            doc.text("PT Majau Inti Jaya | #SiagaSalingMenjaga", 14, 22);
+            doc.text(`Dicetak pada: ${formatAbsenDateTime(now.toISOString())}`, 14, 27);
+
+            const tableRows = absensiHistory.map((item, index) => [
+                index + 1,
+                formatAbsenDateTime(item.timestamp),
+                item.nama || "-",
+                item.username || "-",
+                item.shift || "-",
+                item.status || "-"
+            ]);
+
+            if (typeof doc.autoTable === "function") {
+                doc.autoTable({
+                    startY: 32,
+                    head: [["No", "Tanggal & Jam", "Nama Lengkap", "ID User", "Shift Kerja", "Status Kehadiran"]],
+                    body: tableRows,
+                    theme: "grid",
+                    headStyles: { fillColor: [6, 95, 70], textColor: [255, 255, 255], fontStyle: "bold" },
+                    styles: { fontSize: 9, cellPadding: 2.5 }
+                });
+            } else {
+                let yPos = 35;
+                tableRows.forEach((r) => {
+                    doc.text(`${r[0]}. ${r[1]} | ${r[2]} | ${r[4]} | ${r[5]}`, 14, yPos);
+                    yPos += 6;
+                });
+            }
+
+            doc.save(`History_Absensi_RIC_PT_MIJ_${dateStamp}.pdf`);
+        }
+
+        function activateAppSession(userObj, targetPage = "DASHBOARD.html") {
+            sessionUser = { ...userObj };
+            persistSession(sessionUser);
+
+            document.getElementById('displayUserName').textContent = sessionUser.nama;
+            document.getElementById('displayUserShift').textContent = sessionUser.role;
+            const initials = sessionUser.nama.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
+            document.getElementById('userInitial').textContent = initials;
+
+            const btnAbsen = document.getElementById('btnAbsensi');
+            btnAbsen.classList.remove('checked-in');
+            document.getElementById('absensiLabel').textContent = "Absensi";
+
+            loadAbsensiHistory();
+            refreshHeaderAbsensiState();
+
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('appShell').classList.add('active');
+
+            const pageToLoad = targetPage || "DASHBOARD.html";
+            saveActivePage(pageToLoad);
+            highlightNavForPage(pageToLoad);
+            document.getElementById('content-frame').src = pageToLoad;
+
+            if (isCloudConfigured()) {
+                syncAbsensiFromCloud();
+            }
+        }
+
+        function highlightNavForPage(targetUrl) {
+            document.querySelectorAll('.nav-item, .submenu-item').forEach(item => {
+                if (item.id !== 'btnActivity') {
+                    item.classList.remove('active');
+                }
+            });
+            const matched = document.querySelector(`[data-page="${targetUrl}"]`);
+            if (matched) {
+                matched.classList.add('active');
+                if (matched.classList.contains('submenu-item')) {
+                    document.getElementById('btnActivity').classList.add('open');
+                    document.getElementById('submenuActivity').classList.add('show');
+                }
+            }
+        }
+
+        // 0. Autentikasi Login (Lokal + Opsional Cloud Auth)
+        function togglePasswordVisibility() {
+            const passInput = document.getElementById('loginPass');
+            const eyeIcon = document.getElementById('eyeIcon');
+            if (passInput.type === 'password') {
+                passInput.type = 'text';
+                eyeIcon.classList.replace('fa-eye', 'fa-eye-slash');
+            } else {
+                passInput.type = 'password';
+                eyeIcon.classList.replace('fa-eye-slash', 'fa-eye');
+            }
+        }
+
+        async function handleLogin(event) {
+            event.preventDefault();
+            const username = document.getElementById('loginUser').value.trim().toUpperCase();
+            const password = document.getElementById('loginPass').value.trim();
+            const errorBox = document.getElementById('loginError');
+
+            let userRecord = USERS_DB[username];
+            let authenticated = Boolean(userRecord && userRecord.password === password);
+
+            if (!authenticated && isCloudConfigured()) {
+                const cloudAuth = await cloudGet({ action: "auth", username, password });
+                if (cloudAuth.ok && cloudAuth.data && cloudAuth.data.authenticated) {
+                    authenticated = true;
+                    userRecord = {
+                        password,
+                        fullName: cloudAuth.data.fullName || username,
+                        role: cloudAuth.data.role || "PIC RIC - PT MIJ"
+                    };
                 }
             }
 
-            populatePengawasFilterDropdowns();
-            renderAllViews();
+            if (authenticated && userRecord) {
+                errorBox.style.display = 'none';
+                const activeUser = {
+                    username: username,
+                    nama: userRecord.fullName,
+                    role: userRecord.role,
+                    shift: "Shift Duty",
+                    absen: false,
+                    loginAt: new Date().toISOString()
+                };
 
-            if (showPopup) {
-                showActivityPopup({
-                    title: "Data Di-refresh",
-                    message: `Sinkronisasi Master Data (${connectedMasterData.units.length} Unit, ${connectedMasterData.pengawas.length} Pengawas) & ${realtimeRecords.length} record selesai.`,
-                    type: "success"
-                });
+                if (isCloudConfigured()) {
+                    cloudPost({
+                        action: "login",
+                        timestamp: activeUser.loginAt,
+                        username: activeUser.username,
+                        nama: activeUser.nama,
+                        role: activeUser.role
+                    });
+                }
+
+                activateAppSession(activeUser, "DASHBOARD.html");
+            } else {
+                errorBox.style.display = 'block';
             }
         }
 
-        async function refreshAllData() {
-            await syncFromCloud(true);
+        // 1. Live Clock
+        function updateClock() {
+            const now = new Date();
+            const pad = (n) => String(n).padStart(2, '0');
+            const timeStr = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+            document.getElementById('liveClock').textContent = timeStr;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // 2. Toggle Sidebar Mobile
+        const sidebar = document.getElementById('appSidebar');
+        const backdrop = document.getElementById('sidebarBackdrop');
+        const toggleBtn = document.getElementById('sidebarToggle');
+
+        function closeMobileSidebar() {
+            sidebar.classList.remove('open');
+            backdrop.classList.remove('active');
         }
 
-        function renderAllViews() {
-            updateKpiSummary();
-            renderLogActivity();
-            renderMonitoringUnit();
-            renderArsipData();
-        }
-
-        window.addEventListener("beforeunload", () => {
-            persistRealtimeStorage();
+        toggleBtn.addEventListener('click', () => {
+            sidebar.classList.toggle('open');
+            backdrop.classList.toggle('active');
         });
 
-        window.onload = async () => {
-            await loadConnectedMasterData();
-            populatePengawasFilterDropdowns();
-            renderAllViews();
-            if (isCloudReady()) {
-                await syncFromCloud(false);
+        backdrop.addEventListener('click', closeMobileSidebar);
+
+        // 3. Toggle Submenu Activity
+        function toggleActivityMenu(btn) {
+            btn.classList.toggle('open');
+            const submenu = document.getElementById('submenuActivity');
+            submenu.classList.toggle('show');
+        }
+
+        // 4. Navigasi Halaman Dinamis ke Main Content
+        function navigatePage(event, el) {
+            event.preventDefault();
+            const targetUrl = el.getAttribute('data-page');
+
+            highlightNavForPage(targetUrl);
+            saveActivePage(targetUrl);
+            document.getElementById('content-frame').src = targetUrl;
+            closeMobileSidebar();
+        }
+
+        // 5. Log Out kembali ke halaman login awal (INDEX.html)
+        function handleLogout(event) {
+            event.preventDefault();
+            const prevUser = sessionUser;
+            sessionUser = null;
+            persistSession(null);
+            saveActivePage("DASHBOARD.html");
+
+            if (isCloudConfigured() && prevUser) {
+                cloudPost({
+                    action: "logout",
+                    timestamp: new Date().toISOString(),
+                    username: prevUser.username,
+                    nama: prevUser.nama
+                });
             }
-        };
+
+            document.getElementById('loginUser').value = "";
+            document.getElementById('loginPass').value = "";
+            document.getElementById('content-frame').src = "";
+            closeMobileSidebar();
+
+            document.querySelectorAll('.nav-item, .submenu-item').forEach(item => {
+                item.classList.remove('active', 'open');
+            });
+            document.getElementById('submenuActivity').classList.remove('show');
+            document.querySelector('[data-page="DASHBOARD.html"]').classList.add('active');
+
+            document.getElementById('appShell').classList.remove('active');
+            document.getElementById('loginScreen').classList.remove('hidden');
+        }
+
+        // 6. Modal & Fungsi Absensi Berbasis Cloud + History + PDF
+        function openAbsensiModal() {
+            if (!sessionUser) return;
+            document.getElementById('inputNama').value = sessionUser.nama;
+            loadAbsensiHistory();
+            document.getElementById('absensiModal').classList.add('active');
+            if (isCloudConfigured()) {
+                syncAbsensiFromCloud();
+            }
+        }
+
+        function closeAbsensiModal() {
+            document.getElementById('absensiModal').classList.remove('active');
+        }
+
+        async function submitCloudAbsensi(event) {
+            event.preventDefault();
+            if (!sessionUser) return;
+
+            const btn = document.getElementById('btnSubmitAbsensi');
+            const nama = sessionUser.nama;
+            const shift = document.getElementById('inputShift').value;
+            const status = document.getElementById('inputStatus').value;
+            const nowIso = new Date().toISOString();
+
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Memproses...`;
+
+            const payload = {
+                id: `${nowIso}_${sessionUser.username}`,
+                action: "absensi",
+                timestamp: nowIso,
+                username: sessionUser.username,
+                nama: nama,
+                shift: shift,
+                status: status,
+                synced: false
+            };
+
+            try {
+                if (isCloudConfigured()) {
+                    const cloudRes = await cloudPost(payload, false);
+                    payload.synced = Boolean(cloudRes && cloudRes.ok);
+                }
+
+                absensiHistory = mergeAbsensiRecords([payload], absensiHistory);
+                saveAbsensiHistory();
+                renderAbsensiHistoryTable();
+
+                sessionUser.shift = shift;
+                sessionUser.absen = true;
+                persistSession(sessionUser);
+                document.getElementById('displayUserShift').textContent = shift;
+
+                const btnAbsen = document.getElementById('btnAbsensi');
+                btnAbsen.classList.add('checked-in');
+                document.getElementById('absensiLabel').textContent = "Hadir";
+            } catch (err) {
+                console.error(err);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fa-solid fa-check-circle"></i> Simpan Absensi`;
+            }
+        }
+
+        // Bridge komunikasi Cloud untuk halaman di dalam iframe
+        window.addEventListener("message", async (event) => {
+            const msg = event.data;
+            const frameWin = document.getElementById("content-frame")?.contentWindow;
+            if (!msg || typeof msg !== "object" || !frameWin || event.source !== frameWin) return;
+
+            if (msg.type === "RIC_CLOUD_POST" && msg.payload) {
+                const res = await cloudPost(msg.payload, Boolean(msg.expectJson));
+                frameWin.postMessage({ type: "RIC_CLOUD_POST_RESULT", requestId: msg.requestId || null, result: res }, "*");
+            } else if (msg.type === "RIC_CLOUD_GET") {
+                const res = await cloudGet(msg.params || {});
+                frameWin.postMessage({ type: "RIC_CLOUD_GET_RESULT", requestId: msg.requestId || null, result: res }, "*");
+            } else if (msg.type === "RIC_GET_SESSION") {
+                frameWin.postMessage({ type: "RIC_SESSION_DATA", user: sessionUser, cloudConfigured: isCloudConfigured() }, "*");
+            }
+        });
+
+        // Inisialisasi saat halaman dimuat
+        (function initCloudShell() {
+            loadAbsensiHistory();
+            const existingSession = loadPersistedSession();
+            if (existingSession) {
+                activateAppSession(existingSession, getSavedActivePage());
+            } else if (isCloudConfigured()) {
+                syncAbsensiFromCloud();
+            }
+        })();
     </script>
 </body>
 </html>
