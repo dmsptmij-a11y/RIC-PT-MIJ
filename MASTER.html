@@ -1202,19 +1202,49 @@
             return typeof CLOUD_API_URL === "string" && CLOUD_API_URL.trim().length > 0;
         }
 
+        function saveLocalCache(store) {
+            try {
+                const payload = JSON.stringify(store);
+                localStorage.setItem(CLOUD_MASTER_KEY, payload);
+            } catch (e) {
+                console.warn("Gagal menyimpan cache lokal:", e);
+            }
+        }
+
+        function loadLocalCache() {
+            try {
+                const raw = localStorage.getItem(CLOUD_MASTER_KEY);
+                if (!raw) return null;
+                const parsed = JSON.parse(raw);
+                return normalizeStore(parsed);
+            } catch (e) {
+                return null;
+            }
+        }
+
         function normalizeStore(raw) {
-            const src = raw && raw.value && typeof raw.value === "object" ? raw.value : raw;
-            const units = Array.isArray(src && src.units) ? src.units : [];
-            const pengawas = Array.isArray(src && src.pengawas) ? src.pengawas : [];
+            if (!raw || typeof raw !== "object") {
+                return { units: [], pengawas: [], version: 0, updatedAt: "" };
+            }
+            const candidate =
+                (raw.store && typeof raw.store === "object" && raw.store) ||
+                (raw.value && typeof raw.value === "object" && raw.value) ||
+                (raw.data && typeof raw.data === "object" && raw.data) ||
+                (raw.result && typeof raw.result === "object" && raw.result) ||
+                raw;
+
+            const units = Array.isArray(candidate.units) ? candidate.units : [];
+            const pengawas = Array.isArray(candidate.pengawas) ? candidate.pengawas : [];
             return {
                 units,
                 pengawas,
-                version: Number((src && src.version) || (raw && raw.version) || 0),
-                updatedAt: String((src && src.updatedAt) || (raw && raw.updatedAt) || "")
+                version: Number(candidate.version || raw.version || 0),
+                updatedAt: String(candidate.updatedAt || raw.updatedAt || "")
             };
         }
 
         function broadcastMasterData() {
+            saveLocalCache(masterStore);
             try {
                 if (window.parent && window.parent !== window) {
                     window.parent.RIC_MASTER_DATA = masterStore;
@@ -1222,6 +1252,7 @@
                     window.parent.postMessage({ type: "RIC_MASTER_SYNCED", payload: masterStore }, "*");
                 }
                 window.RIC_MASTER_DATA = masterStore;
+                window.dispatchEvent(new CustomEvent("ricMasterUpdated", { detail: masterStore }));
             } catch (e) {
                 window.RIC_MASTER_DATA = masterStore;
             }
@@ -1270,18 +1301,66 @@
             }
         }
 
+        function applyLocalMutationFallback(payload) {
+            const nextUnits = [...masterStore.units];
+            const nextPengawas = [...masterStore.pengawas];
+
+            if (payload.action === "import_units" && Array.isArray(payload.items)) {
+                const existing = new Set(nextUnits.map(u => String(u.lambung || "").toUpperCase()));
+                payload.items.forEach(item => {
+                    const key = String(item.lambung || "").toUpperCase();
+                    if (key && !existing.has(key)) {
+                        nextUnits.push(item);
+                        existing.add(key);
+                    }
+                });
+            } else if (payload.action === "add_unit" && payload.data) {
+                nextUnits.push(payload.data);
+            } else if (payload.action === "update_unit" && payload.data) {
+                const idx = nextUnits.findIndex(u => u.id === payload.data.id);
+                if (idx >= 0) nextUnits[idx] = payload.data;
+            } else if (payload.action === "delete_unit" && payload.id) {
+                const idx = nextUnits.findIndex(u => u.id === payload.id);
+                if (idx >= 0) nextUnits.splice(idx, 1);
+            } else if (payload.action === "add_pengawas" && payload.data) {
+                nextPengawas.push(payload.data);
+            } else if (payload.action === "update_pengawas" && payload.data) {
+                const idx = nextPengawas.findIndex(p => p.id === payload.data.id);
+                if (idx >= 0) nextPengawas[idx] = payload.data;
+            } else if (payload.action === "delete_pengawas" && payload.id) {
+                const idx = nextPengawas.findIndex(p => p.id === payload.id);
+                if (idx >= 0) nextPengawas.splice(idx, 1);
+            }
+
+            masterStore = {
+                units: nextUnits,
+                pengawas: nextPengawas,
+                version: (masterStore.version || 0) + 1,
+                updatedAt: new Date().toISOString()
+            };
+        }
+
         async function commitCloudMutation(payload) {
             isMutating = true;
             try {
+                // Simpan langsung ke state lokal agar tidak hilang saat proses jaringan
+                applyLocalMutationFallback(payload);
+                saveLocalCache(masterStore);
+                renderTables();
+
                 const res = await cloudRequest("POST", payload);
                 if (res && res.ok === false) {
                     throw new Error(res.error || "Gagal menyimpan ke Cloud.");
                 }
-                if (res && res.store) {
-                    masterStore = normalizeStore(res.store);
-                } else {
-                    await syncFromCloud(false, true);
+                if (res && (res.store || res.data || res.value || res.result)) {
+                    const cloudNormalized = normalizeStore(res);
+                    const hasCloudData = cloudNormalized.units.length > 0 || cloudNormalized.pengawas.length > 0;
+                    const isDelete = payload.action === "delete_unit" || payload.action === "delete_pengawas";
+                    if (hasCloudData || isDelete) {
+                        masterStore = cloudNormalized;
+                    }
                 }
+                saveLocalCache(masterStore);
                 renderTables();
                 return res;
             } finally {
@@ -1877,8 +1956,15 @@
             try {
                 const json = await cloudRequest("GET", { action: "getMaster", key: CLOUD_MASTER_KEY });
                 if (json && json.ok !== false) {
-                    const cloudData = json.store ? json.store : json;
-                    masterStore = normalizeStore(cloudData);
+                    const normalized = normalizeStore(json);
+                    const cloudHasData = normalized.units.length > 0 || normalized.pengawas.length > 0;
+                    const localHasData = masterStore.units.length > 0 || masterStore.pengawas.length > 0;
+
+                    // Jangan timpa data lokal yang sudah ada jika respon cloud kosong
+                    if (cloudHasData || !localHasData) {
+                        masterStore = normalized;
+                        saveLocalCache(masterStore);
+                    }
                     renderTables();
                     if (showPopup) {
                         showActivityPopup("Sinkronisasi Selesai", "Seluruh data Unit dan Pengawas RIC telah diperbarui dari Cloud.");
@@ -1889,7 +1975,7 @@
                     renderTables();
                 }
                 if (showPopup) {
-                    showActivityPopup("Gagal Memuat Cloud", "Tidak dapat mengambil data terbaru dari server Google Apps Script.", true);
+                    showActivityPopup("Gagal Memuat Cloud", "Tidak dapat mengambil data terbaru dari server Google Apps Script. Data lokal tetap ditampilkan.", true);
                 }
             }
         }
@@ -1909,7 +1995,22 @@
             }
         });
 
+        // Sinkronisasi otomatis antar tab / iframe yang sama
+        window.addEventListener("storage", (e) => {
+            if (e.key === CLOUD_MASTER_KEY && e.newValue) {
+                const updated = loadLocalCache();
+                if (updated) {
+                    masterStore = updated;
+                    renderTables();
+                }
+            }
+        });
+
         (async function initMaster() {
+            const cached = loadLocalCache();
+            if (cached && (cached.units.length > 0 || cached.pengawas.length > 0)) {
+                masterStore = cached;
+            }
             renderTables();
             await syncFromCloud(false, false);
             startCloudPolling();
